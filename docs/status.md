@@ -23,12 +23,13 @@ F: The submission draft limits all quantitative claims to the captured local obs
 - node live-run.mjs --authorize-disposable-testnet — successful full HTTP run after correcting early Windows process exit on challenge-only paths.
 - node capture.mjs --refresh — retrieved known receipts again and preserved transfer XDR, payer, ledger, close time and retrieval timestamp.
 - node browser-test.mjs — passed both responsive investigation workflows.
-- npm test — checks event validation, idempotency, conflict handling, source boundaries, precision and archive evidence. Six tests passed, including offline decoding of the archived transfer XDR for both protocols.
+- npm test — checks event validation, idempotency, conflict handling, source boundaries, precision and archive evidence. Seven tests passed, including offline decoding of the archived transfer XDR for both protocols.
 
 ## Remaining engineering work
 Prioritize stronger protocol-to-trace correlation and durable multi-source ownership before exposing a hosted ingestion endpoint. The local verifier supports contract transfer events. Multiple transfers remain unallocated. Ledger success alone cannot identify the protocol, and a matching receipt could be attributed to the wrong request by a faulty client. Resource validation is performed by the client. The collector has a 200-record read cap and one configured source. Persistent distributed merchant replay protection, PostgreSQL deployment, native Stellar CLI integration and external indexing remain open.
 
 ## Release dependencies
 A public repository and deployment need an authorized destination. Competition rules returned a human-verification page (HTTP 405). An owner should confirm eligibility and rules in DoraHacks before submission. No submission or publication has occurred. The implementation uses native Node HTTP, SQLite, a static archive, npm and Node's test runner in place of the preferred Next.js/Supabase/pnpm stack.
+
 
 

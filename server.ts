@@ -17,8 +17,10 @@ createServer(async (req, res) => {
     res.end(JSON.stringify(value));
   };
   try {
-    if (!["127.0.0.1:4318", "localhost:4318"].includes(req.headers.host ?? "")) {
-      send(403, {error:"local requests only"});
+    if (
+      !["127.0.0.1:4318", "localhost:4318"].includes(req.headers.host ?? "")
+    ) {
+      send(403, { error: "local requests only" });
       return;
     }
     const path = new URL(req.url ?? "/", "http://localhost").pathname;
@@ -81,4 +83,3 @@ createServer(async (req, res) => {
 }).listen(4318, "127.0.0.1", () =>
   console.log("OrbitLens listening at http://127.0.0.1:4318"),
 );
-

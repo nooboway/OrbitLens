@@ -4,7 +4,7 @@
   "description": "Payment observability and reconciliation for Stellar testnet",
   "main": "instrument.mjs",
   "scripts": {
-    "test": "node --test tests.mjs archive-test.mjs",
+    "test": "node --test tests.mjs archive-test.mjs api-test.mjs",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js"
   },
