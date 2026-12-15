@@ -1,0 +1,103 @@
+import { createServer } from "node:http";
+import { randomBytes } from "node:crypto";
+import { Store } from "mppx";
+import { Mppx, stellar } from "@stellar/mpp/charge/server";
+import { XLM_SAC_TESTNET as asset } from "@stellar/mpp";
+import { createEd25519Signer } from "@x402/stellar";
+import { ExactStellarScheme } from "@x402/stellar/exact/facilitator";
+import * as wire from "@x402/core/http";
+const network = "stellar:testnet",
+  recipient = process.env.DEMO_RECIPIENT;
+const facilitator = new ExactStellarScheme([
+  createEd25519Signer(process.env.DEMO_SPONSOR, network),
+]);
+const mpp = Mppx.create({
+  secretKey: randomBytes(32).toString("hex"),
+  methods: [
+    stellar.charge({
+      network,
+      recipient,
+      currency: asset,
+      store: Store.memory(),
+    }),
+  ],
+});
+const routes = new Set([
+  "/mpp/forecast",
+  "/x402/forecast",
+  "/mpp/invalid",
+  "/x402/invalid",
+]);
+const origins = "http://127.0.0.1:4319";
+const server = createServer(async (req, res) => {
+  try {
+    if (req.method !== "GET" || !routes.has(req.url)) {
+      res.writeHead(404).end();
+      return;
+    }
+    const url = origins + req.url;
+    const resource = () =>
+      Response.json(
+        req.url.endsWith("/invalid") ? {} : { temperature: 19, unit: "C" },
+      );
+    let response;
+    if (req.url.startsWith("/mpp")) {
+      const result = await mpp.charge({
+        amount: "0.001",
+        description: "Forecast",
+        externalId: req.url,
+      })(new Request(url, { headers: req.headers }));
+      response =
+        result.status === 402
+          ? result.challenge
+          : result.withReceipt(resource());
+    } else {
+      const terms = {
+        scheme: "exact",
+        network,
+        asset,
+        amount: "10000",
+        payTo: recipient,
+        maxTimeoutSeconds: 60,
+        extra: facilitator.getExtra(network) ?? {},
+      };
+      const resourceInfo = {
+        url,
+        description: "Forecast",
+        mimeType: "application/json",
+      };
+      const signed = req.headers["payment-signature"];
+      if (!signed)
+        response = new Response(null, {
+          status: 402,
+          headers: {
+            "payment-required": wire.encodePaymentRequiredHeader({
+              x402Version: 2,
+              resource: resourceInfo,
+              accepts: [terms],
+            }),
+          },
+        });
+      else {
+        const payload = wire.decodePaymentSignatureHeader(signed);
+        if (
+          payload.resource?.url !== url ||
+          !(await facilitator.verify(payload, terms)).isValid
+        )
+          throw Error("Unverified payment");
+        const settled = await facilitator.settle(payload, terms);
+        if (!settled.success) throw Error("Settlement failed");
+        response = resource();
+        response.headers.set(
+          "payment-response",
+          wire.encodePaymentResponseHeader(settled),
+        );
+      }
+    }
+    res.writeHead(response.status, Object.fromEntries(response.headers));
+    res.end(Buffer.from(await response.arrayBuffer()));
+  } catch {
+    res.writeHead(502).end("Payment processing failed");
+  }
+});
+server.listen(4319, "127.0.0.1", () => console.log("Demo merchant ready"));

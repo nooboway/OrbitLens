@@ -1,0 +1,12 @@
+# Research and compatibility
+The [official agentic payments skill](https://github.com/stellar/stellar-dev-skill/tree/main/skills/agentic-payments) describes per-request Charge and x402 exact payments using Stellar asset contracts. The controlled merchant uses the testnet XLM SAC funded by Friendbot. Asset identifiers and atomic units come directly from the challenge.
+
+The installed [MPP implementation](https://github.com/stellar/stellar-mpp-sdk) at 0.7.1 requires mppx 0.6.x and Stellar SDK 15.x. Its server requires an atomic replay store and the network literal stellar:testnet. The installed types take precedence over older README examples. The local merchant uses a process-local atomic store and disposable accounts. Production replay protection across restarts remains open.
+
+The [x402 reference](https://github.com/stellar/x402-stellar) separates merchant, client and facilitator. This demo embeds the official exact-scheme facilitator in the independent merchant process. Both x402 packages are 2.34.0. SDK 15 failed to decode an actual x402 transaction with Soroban credential discriminant 2. The independent verifier uses SDK 17.5.0. npm selected viem 2.51.0 to satisfy mppx peer constraints. See package-lock.json for transitive versions.
+
+[Agent402](https://agent402.tools/stellar) publishes canary settlements and merchant statistics. [MPP Router](https://www.mpprouter.dev/how-it-works) describes service discovery and wallet integration. Protocol classification, refund attribution and third-party delivery verification from public feeds remain unverified. OrbitLens indexes its own observed interactions. External indexers and Stellar CLI plugin compatibility remain unverified.
+
+[Official rules](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules) could not be retrieved in the initial web check. [Lumen Loop](https://lumenloop.com/events/stellar-hacks-full-orbit) reports December 29 at 20:00 UTC, a public repository and verifiable testnet or mainnet deployment. Official confirmation remains outstanding for timezone, eligibility, residency, solo participation, licensing, development window, pre-existing code, AI assistance, submission fields, integration, testnet eligibility, demo, judging and prize verification.
+
+[Starlane](https://github.com/Cassxbt/Starlane) documents a dual-rail proxy, registry and workflow timeline. Its MPP path uses payment channels. The public descriptions do not establish its independent delivery reconciliation or refund capabilities.

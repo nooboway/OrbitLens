@@ -1,0 +1,32 @@
+{
+  "name": "orbitlens",
+  "version": "1.0.0",
+  "description": "Payment observability and reconciliation for Stellar testnet",
+  "main": "instrument.mjs",
+  "scripts": {
+    "test": "node --test tests.mjs archive-test.mjs",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@stellar/mpp": "0.7.1",
+    "@stellar/stellar-sdk": "15.1.0",
+    "@types/node": "26.6.12",
+    "@x402/core": "2.34.0",
+    "@x402/stellar": "2.34.0",
+    "mppx": "0.6.31",
+    "stellar-ledger-sdk": "npm:@stellar/stellar-sdk@17.5.0",
+    "typescript": "7.0.2",
+    "viem": "2.51.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "prettier": "3.10.3"
+  },
+  "bin": {
+    "orbitlens": "./cli.mjs"
+  }
+}
