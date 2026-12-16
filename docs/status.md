@@ -77,3 +77,15 @@ Vercel initially targeted production on project initialization. Both unintended 
 For repeat checks set ORBIT_URL to the production origin and run node hosted-test.mjs. For the two-record private source also supply ORBIT_TOKEN locally and run node connected-test.mjs. These checks initiate no payments.
 
 Production deployment dpl_BaxjCPLTvx2qXEynV5EtHeoSz1er passed both browser suites at 1280 and 390 pixels. The second deployment retrieved the same two private records without repeating the payments. The public API matched the original archive and anonymous private trace access returned 401.
+
+## Design review branch
+
+Baseline e62fac2 remains on main. Preview https://orbitlens-o43e0dk44-nooboway.vercel.app awaits owner review. Production was not promoted. The homepage replays the recorded MPP purchase at ledger 6270219. The service and client observations are illustrative steps in evidence order, not elapsed time.
+
+The old landing page hid the strongest example behind a secondary link. Eleven table columns obscured outcomes on mobile. The revision pairs settlement and delivery, groups exceptions by reason and puts the complete testnet buyer behind disclosure. Source Serif 4 distinguishes the primary question from the compact IBM Plex Sans workspace.
+
+Public reference review informed the choices. Linear and Vercel show how to move from a short introduction to actual work. Stripe pairs concrete product examples with integration paths. Sentry and Datadog connect issues to filtered investigation. Grafana Tempo informed the span sequence, with timing intentionally omitted because the clocks disagree.
+
+Run npm run build, npm run typecheck, npm run lint and npm test. The release build and typecheck passed. Lint exited successfully with 12 CSS warnings and 22 informational diagnostics. All 15 tests passed. node app-test.mjs, node browser-test.mjs and node connected-test.mjs passed at 1280 and 390 pixels against the corresponding local views. Use a trusted loopback server on port 3483 and run node design-test.mjs for keyboard replay, evidence navigation, copy, mainnet reset and a fixture-only refresh from one record to two. No payments were made.
+
+Browser captures of the local production build covered eleven views at 1440, 1280, 1024, 768 and 390 pixels with no measured document overflow. The 32 sampled CSS foreground and background combinations on public pages had a minimum contrast ratio of 5.64 to 1. This is not an accessibility certification. Vercel preview checks confirmed the new home, PostgreSQL health and the complete client example. The full connected browser suite ran locally using the existing private source. No API or historical evidence files changed.
