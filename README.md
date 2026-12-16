@@ -12,7 +12,9 @@ npm run build
 npm start
 ```
 
-Open http://localhost:3000 and choose Inspect a payment discrepancy. The compiled public experience uses the [reviewed archive](public/evidence.json) without credentials. The original [offline edition](public/index.html) is also included. Ten purchases settled in the 15-trace archive. Four forecasts passed validation, four failed, and two lack delivery evidence. [Separate CLI verification](docs/cli-evidence.json) records two further testnet purchases.
+Open http://localhost:3000 and choose Inspect a payment discrepancy. The Next.js historical view combines the [15 original interactions](public/evidence.json) and [two CLI checkouts](docs/cli-evidence.json). Of 12 matched payments, six passed client validation, four failed and two lack delivery observations. The [standalone offline edition](public/index.html) preserves the original 15 interactions only.
+
+For connected mode, configure [PostgreSQL and a private source](docs/status.md). Open Explorer, enter the source token and select Connect. Refresh reads the current source from the API. Select a trace to compare reported terms with independent settlement evidence. Sign out to clear the workspace. The two modes have separate totals.
 
 ## Instrument a Node application
 Build and run npm pack, then install the generated tarball in the buyer project. Set ORBIT_URL to the collector origin and ORBIT_TOKEN to the assigned source credential. Keep tokens on the server.

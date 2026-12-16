@@ -1,27 +1,32 @@
-# Phase III release assessment
-PARTIALLY COMPLETE. Next.js App Router, React, TypeScript, Tailwind, Geist, Recharts, Zod, node-postgres and official Stellar protocol SDKs. Custom UI components implement the visual system. SQLite remains available through npm run collector. The [earlier assessment](phase-ii.md) documents that edition.
+# Phase IV acceptance · PARTIALLY COMPLETE
 
-## Verification matrix
-| Requirement | Evidence and outcome |
-|---|---|
-| Preserve baseline | Git tag phase-ii-preserved. Eleven original tests and both offline Chrome widths passed before migration. |
-| Exact matching and allocation | core.ts shares assess across adapters. tests.mjs and phase2-test.mjs cover precision, conflicts, overlapping claims and unknown outcomes. Batch allocation is deterministic-test coverage only. |
-| Chronology | migration-test.mjs checks all ten offsets. app-test.mjs checks the clock warning and event inspector on a dedicated trace route. |
-| PostgreSQL | migrations/001.sql and postgres.mjs. Two PGlite imports compare every JSON field, including original times, XDR, attribution and integrity. Fifteen traces, ten allocations and fifteen initial assessments. |
-| Authenticated API | collector-test.mjs starts production Next.js and local PostgreSQL via PGlite TCP. An independent SDK process writes an observation. Concurrent identical requests return 201 and 200. Anonymous private reads fail. Reviewed public records stay separate. |
-| Quality | Fourteen Node tests passed. Production build and typecheck passed. Biome lint completed with one warning and informational diagnostics. npm reported seven dependency advisories during installation. Review before public rollout. |
-| UI | app-test.mjs tested landing, analytics, filters, payments, evidence expansion, empty results, developers, playground and reconciliation at 1280 and 390 px. browser-test.mjs checks the original archive. |
-| Genuine checkout | Both CLI payments matched via independent RPC. MPP ledger 6275297 and x402 ledger 6275300. Both clients validated forecast JSON. See cli-evidence.json. |
-| Remaining | Supabase and Vercel deployment unverified. Native stellar orbitlens dispatch blocked by Windows Application Control. No independently verified delivery, merchant telemetry role or cryptographic request binding. No new external MPP feed. |
+The public demo requires no database. The browser reads 15 original records and two CLI records. The legacy offline page and /api/v1/public retain the original 15-record projection. Combined historical totals are 17 attempts, 12 unique matched transactions (six per protocol), 240,000 stroops, six validated, four invalid, two unknown deliveries after settlement and five challenges without receipts. The external Agent402 transaction is separately reported on mainnet. Its protocol attribution comes from the provider.
 
-## Timing investigation
-The recorded client request times follow ledger close by 92.866 to 110.429 seconds. Horizon returned 2026-12-15T22:46:18Z for the sampled ledger, equal to the decoded SDK value. The independent HTTP Date header was 05:43:18 GMT on December 16 while local UTC read 05:45:12.404. This is consistent with local clock skew. HTTP date precision, transit time and historical clock state prevent proving the offset at capture. Original times are preserved. Payment DNA separates ledger evidence from client observation order. No cross-clock latency is calculated. New PostgreSQL rows record ingestion time separately. SDK elapsedMs uses the emitter's monotonic clock.
+## Connected acceptance
+Native Ubuntu PostgreSQL 16.15 on loopback accepted two migrations and imports. The independent buyer submitted both real observations to the production Next.js server. Chromium exercised authorization, refresh, source-specific metrics, discrepancy drill-down and logout at 1280 and 390 pixels. These records are separate from the public archive.
+
+| Controlled testnet purchase | Ledger | Transaction |
+|---|---|---|
+| MPP invalid response | 6276636 | 31d3ae1b7693c60f5d056ba1ca8206d91e7a8d2f2500db15e6d3ca1dba816d60 |
+| x402 validated response | 6276640 | d6eb5ba2e235beab65c5cca70e3ae41cbec2e590b3790e47d194627620162ee6 |
+
+Windows Time was stopped. Horizon HTTP Date was 07:36:41 UTC on 16 December while the host reported 07:38:35.338. The 114-second difference is consistent with earlier skew. Ledger closes preceded recorded client requests by 104.853 and 98.345 seconds. Original observations are unchanged. No cross-system latency is inferred.
+
+## Access and reproducibility
+Connect from Explorer, Payments or Reconciliation using the source bearer token. The token grants ingestion and read access. Keep it private and use HTTPS outside loopback. The React session keeps it in memory, clears on sign-out, full reload or 15 minutes after connection or refresh, and marks snapshots stale after one minute. The URL contains only the trace identifier. Reconnect after opening a private URL directly. Server routes resolve the credential digest to one source. Rotate via the migration command to revoke future access. A previously loaded snapshot can remain visible until refresh or expiry. The workspace loads up to 100 pages of 50 records and reports an error above that bound. Playground and landing previews always use historical data.
+
+For a dedicated empty private source set ORBIT_URL and ORBIT_TOKEN in the buyer, set ORBIT_DEMO_CASE=connected and run node examples/transport-demo.mjs --authorize-disposable-testnet only with authorization. This spends 0.005 test XLM plus fees between ephemeral testnet accounts. Then run node connected-test.mjs with the same origin and token. It expects exactly those two traces. Check the existing receipts before any retry.
+
+## Release review
+The audit initially listed seven entries. Overrides update axios 1.15.0 to 1.22.0 and ws 8.20.1 to 8.23.2. This cleared those runtime findings and the viem 2.51.0 transitive finding. Four remain. Runtime toml 3.0.0 has high-severity parsing advisories. The application does not accept TOML or resolve arbitrary federation domains. Stellar SDK 15.1.0 and @stellar/mpp 0.7.1 inherit high severity. The proposed SDK 17 major change breaks the MPP peer contract. Runtime mppx 0.6.31 has moderate gas-related advisories involving access lists and padding. Checkout is restricted to the controlled Stellar merchant. No compatible automated fix was available. Reassess upstream upgrades before exposing additional payment paths.
+
+Supabase and Vercel verification require an authorized target, PostgreSQL URL, Vercel project access and explicit deployment permission. No paid infrastructure was provisioned. The official DoraHacks detail, ideas and rules pages remained inaccessible. Confirm eligibility, residency, team status, deadline/timezone, submission fields, repository and license, AI assistance, development window, deployment, testnet evidence, demo and judging rules with the organizer.
 
 ## Deployment
 Use an authorized Supabase project. Set DATABASE_URL to its TLS PostgreSQL connection string with certificate validation. Run migrations as the schema owner using a direct or session connection. The private orbit schema enables RLS with no anonymous policies. Server queries require a trusted owner connection and enforce source scope. Keep this credential server-side. Use a compatible pooled connection for Vercel and check provider connection limits.
 
 1. Run npm ci and npm run build. Set ORBIT_SOURCE to private-example or another private- prefixed lowercase slug. Set ORBIT_SOURCE_TOKEN to a fresh random 32-byte hex value. Run node migrate.mjs with these variables and DATABASE_URL exported. Rerun to rotate the source credential. The import processes the reviewed archive and separate external snapshot. SQLite private data and credentials remain local.
-2. Configure the Vercel project root at this repository, Node 24, Next.js preset, DATABASE_URL server secret and the included vercel.json. Deploy only with owner authorization. The frontend uses a reviewed snapshot. New private activity is available by authenticated API and CLI. No signing credentials belong on Vercel.
+2. Configure the Vercel project root at this repository, Node 24, Next.js preset, DATABASE_URL server secret and the included vercel.json. Deploy only with owner authorization. The frontend uses a reviewed snapshot. Private activity is available through the authenticated workspace, API and CLI. No signing credentials belong on Vercel.
 3. Check GET /api/v1/health for postgres mode and /api/v1/public for the archive. Without DATABASE_URL the public app operates in archive mode. Set ORBIT_URL and ORBIT_TOKEN in a separate Node buyer process. POST /api/v1/events with bearer authentication, then GET /api/v1/traces/UUID. Check denial without credentials. GET traces or payments uses zero-based page with 50 records. GET analytics groups source assessments. GET evidence/UUID and POST reconcile/UUID operate on a source-owned trace. Ingestion is capped at 8192 bytes and private access at 300 requests per source per minute. Writes serialize for allocation correctness. Load testing and managed service failover remain open.
 4. Confirm public links and responsive workflows on the deployed URL. Official DoraHacks rules remained inaccessible. Verify eligibility and submission fields manually before publication.
 
@@ -38,4 +43,11 @@ node cli.mjs verify TRANSACTION_HASH
 Set ORBIT_URL and ORBIT_TOKEN for hosted trace reads. Without ORBIT_URL the CLI uses local SQLite. To reproduce the disposable test, set ORBIT_DEMO_CASE=cli and run node live-run.mjs --authorize-disposable-testnet. This funds three temporary accounts and executes both checkouts. Inspect the receipt before considering another attempt after any uncertain outcome. The SDK only retries telemetry. Both executable names share cli.mjs.
 
 ## Scope and review
-The working product connects two real payment rails to transfer verification and application-level validation. The independent merchant operates without OrbitLens. Controlled outcomes demonstrate the diagnostic distinction and cannot measure market adoption. The external Agent402 snapshot confirms public transaction execution only. The hosted collector needs real deployment validation before submission. The public UI uses the fixed archive, with private investigation through API or CLI. The local PostgreSQL test engine does not establish Supabase pooler, RLS role or production concurrency behavior.
+The working product connects two real payment rails to transfer verification and application-level validation. The independent merchant operates without OrbitLens. Controlled outcomes demonstrate the diagnostic distinction and cannot measure market adoption. The external Agent402 snapshot confirms public transaction execution only. The hosted collector needs real deployment validation before submission. The archive remains immutable during private investigations. The local PostgreSQL test engine does not establish Supabase pooler, RLS role or production concurrency behavior.
+
+## Clean release checks
+A fresh Git archive passed npm ci, npm run build, npm run typecheck, npm run lint (informational diagnostics only), all 15 tests and both archival and Next.js browser suites. The separate instance on port 3315 retrieved both private purchases from the same native cluster. The collector regression also passed on PGlite. No production access was available. The reviewed evidence files match phase-iii-preserved byte for byte.
+
+Ubuntu WSL discovered the executable via Stellar CLI 30.1.0 plugin ls and successfully invoked stellar orbitlens doctor with Node 22.22.1. Use Node 24 for normal setup. With cli.mjs executable and linked as stellar-orbitlens on PATH, the standalone argument syntax carries over. Native pay, trace and verify dispatch remain untested.
+
+The original Git checkpoint is b809dc0. The verified application changes are in 66197bb. See the MIT license and package-lock.json for dependency sources. SDK implementations are package dependencies under their respective licenses.
