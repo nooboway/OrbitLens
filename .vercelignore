@@ -1,0 +1,12 @@
+.env*
+*.sqlite*
+*.db
+*.dump
+*.backup
+*.pem
+*.key
+.npmrc
+node_modules
+.next
+dist
+*.tsbuildinfo

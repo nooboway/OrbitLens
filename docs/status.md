@@ -55,3 +55,11 @@ The original Git checkpoint is b809dc0. The verified application changes are in 
 ## Production evidence inventory
 
 The consolidated inventory is evidence-manifest.json. The Phase IV snapshots were recovered from the original local PostgreSQL database. The two controlled test records are documented separately from the historical demonstration. The migration imports the 15 records in public/evidence.json and the separate Agent402 snapshot. The two CLI records and the two Phase IV records are release evidence and are outside the PostgreSQL import.
+
+## Release preflight from aca4bb9
+
+Verified the private GitHub main ref against aca4bb9bdb8bac681286c41041ed6eb65b121523. git fsck --full reported no errors. A filename and pattern review of 112 historical blobs flagged environment templates, a loopback test fixture and the schema migration. No live credential or database dump was identified. This review cannot rule out every possible secret format.
+
+Local Node 24 checks passed with npm run build and npm test (15 passed, zero skipped). npm audit reported three high and one moderate findings, zero critical. The proposed Stellar SDK 17.5.0 change crosses major versions and npm offered no fix for @stellar/mpp or mppx. Retest both payment flows before accepting a major upgrade.
+
+Production uses npm ci and npm run build. Configure DATABASE_URL server-side only after confirming the target database and cost. Keep migration and client tokens out of the build. These checks add no hosted acceptance records.
