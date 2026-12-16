@@ -238,6 +238,8 @@ function Home() {
 							the original request.
 						</p>
 						<Link href={href}>Inspect the transfer →</Link>
+						{"　"}
+						<Link href="/about">Why OrbitLens exists →</Link>
 					</div>
 				</section>
 				<section>

@@ -27,10 +27,17 @@ export function Session({ children }: { children: React.ReactNode }) {
 		mark(false);
 		set((s) => ({ token, version: s.version + 1 }));
 	}
-	const home = path === "/";
+	const home = path === "/" || path === "/about";
 	const links = home
-		? ["Explorer", "Developers", "Playground"]
-		: ["Explorer", "Payments", "Reconciliation", "Developers", "Playground"];
+		? ["Explorer", "Developers", "Playground", "About"]
+		: [
+				"Explorer",
+				"Payments",
+				"Reconciliation",
+				"Developers",
+				"Playground",
+				"About",
+			];
 	return (
 		<Access.Provider value={session}>
 			<div className={home ? "site" : "app"}>
@@ -142,7 +149,8 @@ export function Session({ children }: { children: React.ReactNode }) {
 					<div key={session.version + path}>{children}</div>
 				</main>
 				<footer>
-					OrbitLens <span>Every request. Every payment. Every settlement.</span>
+					<Link href="/about">About OrbitLens</Link>{" "}
+					<span>Every request. Every payment. Every settlement.</span>
 				</footer>
 			</div>
 		</Access.Provider>

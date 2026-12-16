@@ -761,7 +761,7 @@ summary {
 		justify-self: start;
 	}
 	.app .links a:last-child {
-		grid-column: 2 / 4;
+		grid-column: auto;
 	}
 	.signal {
 		font-size: 14px;
