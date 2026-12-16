@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,"declaration":true,
+    "skipLibCheck": true,
+    "outDir": "dist",
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": ["core.ts","server.ts","verify.ts","sdk.ts"]
+}

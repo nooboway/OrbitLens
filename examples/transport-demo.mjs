@@ -24,10 +24,25 @@ try {
     merchant.once("exit", () => reject(Error("Merchant startup failed")));
   });
   for (const protocol of ["mpp", "x402"])
-    for (const scenario of (process.env.ORBIT_DEMO_CASE==="unobserved"?["unobserved"]:["challenge", "forecast", "invalid"])) {
+    for (const scenario of process.env.ORBIT_DEMO_CASE === "cli"
+      ? ["forecast"]
+      : process.env.ORBIT_DEMO_CASE === "unobserved"
+        ? ["unobserved"]
+        : ["challenge", "forecast", "invalid"]) {
       const client = spawn(
         process.execPath,
-        ["examples/client.mjs", protocol, scenario],
+        process.env.ORBIT_DEMO_CASE === "cli"
+          ? [
+              "cli.mjs",
+              "pay",
+              "http://127.0.0.1:4319/" + protocol + "/forecast",
+              "--protocol",
+              protocol,
+              "--max",
+              "30000",
+              "--approve",
+            ]
+          : ["examples/client.mjs", protocol, scenario],
         { env: { ...env, DEMO_PAYER: payer.secret() }, stdio: "inherit" },
       );
       if ((await new Promise((resolve) => client.once("exit", resolve))) !== 0)

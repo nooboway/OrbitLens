@@ -1,0 +1,11 @@
+CREATE SCHEMA IF NOT EXISTS orbit;
+CREATE TABLE IF NOT EXISTS orbit.sources(name text primary key,digest text unique,minute bigint default 0,hits int default 0);
+CREATE TABLE IF NOT EXISTS orbit.traces(source text references orbit.sources, id uuid, protocol text not null, published boolean not null default false, snapshot jsonb, primary key(source,id));
+CREATE TABLE IF NOT EXISTS orbit.events(source text,id uuid,trace uuid,body jsonb not null,received timestamptz default now(), primary key(source,id),foreign key(source,trace) references orbit.traces);
+CREATE INDEX IF NOT EXISTS orbit_trace ON orbit.events(source,trace);
+CREATE INDEX IF NOT EXISTS orbit_tx ON orbit.events((body->'observation'->>'transaction'));
+CREATE TABLE IF NOT EXISTS orbit.ledger(hash text primary key,body jsonb not null,retrieved text not null);
+CREATE TABLE IF NOT EXISTS orbit.allocations(hash text references orbit.ledger,op integer,idx integer,source text,trace uuid,primary key(hash,op,idx),unique(source,trace),foreign key(source,trace) references orbit.traces);
+CREATE TABLE IF NOT EXISTS orbit.history(source text,trace uuid,assessment jsonb,created timestamptz default now(),foreign key(source,trace) references orbit.traces);
+CREATE TABLE IF NOT EXISTS orbit.external(hash text primary key,body jsonb);
+DO $$ DECLARE n text; BEGIN FOR n IN SELECT tablename FROM pg_tables WHERE schemaname='orbit' LOOP EXECUTE format('ALTER TABLE orbit.%I ENABLE ROW LEVEL SECURITY',n); END LOOP; END $$;

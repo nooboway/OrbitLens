@@ -1,7 +1,7 @@
 import { rpc, humanizeEvents } from "stellar-ledger-sdk";
 import { hash, type Ledger, type Store } from "./core.ts";
 export const endpoint = "https://soroban-testnet.stellar.org";
-export async function verify(store: Store, id: string) {
+export async function retrieve(id: string) {
   hash.parse(id);
   const server = new rpc.Server(endpoint);
   const tx = await server.getTransaction(id);
@@ -37,6 +37,11 @@ export async function verify(store: Store, id: string) {
           atomic: amount.toString(),
         });
     }
+  return evidence;
+}
+export async function verify(store: Store, id: string) {
+  const evidence = await retrieve(id);
+  if (!evidence) return;
   store.db
     .prepare("INSERT OR REPLACE INTO ledger VALUES(?,?,?)")
     .run(id, JSON.stringify(evidence), new Date().toISOString());

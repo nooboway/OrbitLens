@@ -14,7 +14,9 @@ if (
 )
   throw Error("Choose mpp|x402 and forecast|invalid|challenge");
 const trace = randomUUID(),
-  emit = observer(trace, protocol),
+  emit = observer(trace, protocol, {
+    onError: (message) => console.error(message),
+  }),
   path =
     "/" +
     protocol +
@@ -101,15 +103,25 @@ if (scenario === "challenge") {
     check:
       protocol === "mpp" ? "mpp-credential-challenge" : "x402-accepted-terms",
   });
+  let delivery = "unknown";
   if (scenario !== "unobserved") {
     const data = await paid.json().catch(() => null);
     await emit({
       kind: "delivery",
-      result:
+      result: (delivery =
         typeof data?.temperature === "number" && data?.unit === "C"
           ? "validated"
-          : "invalid",
+          : "invalid"),
     });
   }
-  console.log(JSON.stringify({ trace, protocol, transaction, scenario }));
+  console.log(
+    JSON.stringify({
+      trace,
+      protocol,
+      transaction,
+      scenario,
+      delivery,
+      financial: "receipt reported; see collector for ledger assessment",
+    }),
+  );
 }

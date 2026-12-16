@@ -2,64 +2,8 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { DatabaseSync } from "node:sqlite";
 
-export const hash = z.string().regex(/^[0-9a-f]{64}$/);
-const terms = z
-  .object({
-    recipient: z.string().regex(/^G[A-Z2-7]{55}$/),
-    asset: z.string().regex(/^C[A-Z2-7]{55}$/),
-    atomic: z
-      .string()
-      .regex(/^[1-9][0-9]{0,38}$/)
-      .refine((v) => /^[1-9][0-9]{0,38}$/.test(v) && BigInt(v) < 2n ** 127n),
-  })
-  .strict();
-export const event = z
-  .object({
-    trace: z.uuid(),
-    id: z.uuid(),
-    at: z.iso.datetime(),
-    protocol: z.enum(["mpp", "x402"]),
-    observation: z.discriminatedUnion("kind", [
-      z
-        .object({
-          kind: z.literal("request"),
-          resource: z.string().regex(/^\/[a-zA-Z0-9/_-]{0,100}$/),
-        })
-        .strict(),
-      terms.extend({ kind: z.literal("challenge") }),
-      z
-        .object({
-          kind: z.literal("receipt"),
-          transaction: hash,
-          check: z
-            .enum(["mpp-credential-challenge", "x402-accepted-terms"])
-            .optional(),
-        })
-        .strict(),
-      z
-        .object({
-          kind: z.literal("delivery"),
-          result: z.enum(["validated", "invalid", "failed"]),
-        })
-        .strict(),
-    ]),
-  })
-  .strict();
-export type Event = z.infer<typeof event>;
-export type Transfer = z.infer<typeof terms> & {
-  payer?: string;
-  operationIndex?: number;
-  eventIndex?: number;
-  eventXdr?: string;
-};
-export type Ledger = {
-  transaction: string;
-  network?: string;
-  closedAt?: string;
-  ledger: number;
-  status: "SUCCESS" | "FAILED";
-  transfers: Transfer[];
-};
+import { event, type Event, type Transfer, type Ledger } from "./schema.ts";
+export * from "./schema.ts";
 function sameTerms(a: Transfer, b: Transfer) {
   return (
     a.asset === b.asset && a.recipient === b.recipient && a.atomic === b.atomic
@@ -230,70 +174,85 @@ export class Store {
     const evidence: Ledger | undefined = row
       ? JSON.parse(String(row.body))
       : undefined;
-    const possible = evidence ? candidates(events, evidence) : [];
-    const collision = peers.some(
-      (p) =>
-        !evidence ||
-        candidates(
-          this.events(String(p.source), String(p.trace)),
-          evidence,
-        ).some((t) => possible.includes(t)),
-    );
-    const integrity = reconcile(events, evidence, collision);
-    const transfer =
-      integrity.financial === "matched" ? possible[0] : undefined;
-    const reasons = {
-      financial: collision
-        ? "COMPETING_TRACE"
-        : integrity.financial === "ambiguous"
-          ? possible.length > 1
-            ? "MULTIPLE_CANDIDATES"
-            : "CONFLICTING_TERMS_OR_RECEIPTS"
-          : integrity.financial === "matched"
-            ? "ONE_EXACT_TRANSFER"
-            : integrity.financial === "mismatch"
-              ? "NO_EXACT_TRANSFER"
-              : integrity.financial === "failed"
-                ? "TRANSACTION_FAILED"
-                : !receipt
-                  ? "NO_RECEIPT"
-                  : !evidence
-                    ? "NO_RPC_RECORD"
-                    : "INSUFFICIENT_TERMS_OR_TRANSFERS",
-      protocol:
-        integrity.protocol === "conflicting"
-          ? "CONFLICTING_REPORTS"
-          : receipt?.check
-            ? "CLIENT_CHECKED_" +
-              receipt.check.toUpperCase().replaceAll("-", "_")
-            : receipt
-              ? "SOURCE_REPORTED_RECEIPT"
-              : integrity.protocol === "unknown"
-                ? "NO_PROTOCOL_EVIDENCE"
-                : "SOURCE_REPORTED_CHALLENGE",
-      delivery:
-        integrity.delivery === "unknown"
-          ? "NO_CLIENT_OUTCOME"
-          : "CLIENT_" + integrity.delivery.toUpperCase(),
-    };
-    return {
+    return assess(
+      source,
       trace,
       events,
       evidence,
-      retrieved: row?.retrieved,
-      source,
-      integrity,
-      reasons,
-      allocation: transfer
-        ? {
-            transaction: tx,
-            operationIndex: transfer.operationIndex,
-            eventIndex: transfer.eventIndex,
-            atomic: transfer.atomic,
-            asset: transfer.asset,
-            recipient: transfer.recipient,
-          }
-        : null,
-    };
+      row?.retrieved,
+      peers.map((p) => this.events(String(p.source), String(p.trace))),
+    );
   }
+}
+export function assess(
+  source: string,
+  trace: string,
+  events: Event[],
+  evidence: Ledger | undefined,
+  retrieved: unknown,
+  peers: Event[][],
+) {
+  const receipt = events
+    .map((e) => e.observation)
+    .find((o) => o.kind === "receipt");
+  const tx = receipt?.transaction ?? "";
+  const possible = evidence ? candidates(events, evidence) : [];
+  const collision = peers.some(
+    (p) =>
+      !evidence || candidates(p, evidence).some((t) => possible.includes(t)),
+  );
+  const integrity = reconcile(events, evidence, collision);
+  const transfer = integrity.financial === "matched" ? possible[0] : undefined;
+  const reasons = {
+    financial: collision
+      ? "COMPETING_TRACE"
+      : integrity.financial === "ambiguous"
+        ? possible.length > 1
+          ? "MULTIPLE_CANDIDATES"
+          : "CONFLICTING_TERMS_OR_RECEIPTS"
+        : integrity.financial === "matched"
+          ? "ONE_EXACT_TRANSFER"
+          : integrity.financial === "mismatch"
+            ? "NO_EXACT_TRANSFER"
+            : integrity.financial === "failed"
+              ? "TRANSACTION_FAILED"
+              : !receipt
+                ? "NO_RECEIPT"
+                : !evidence
+                  ? "NO_RPC_RECORD"
+                  : "INSUFFICIENT_TERMS_OR_TRANSFERS",
+    protocol:
+      integrity.protocol === "conflicting"
+        ? "CONFLICTING_REPORTS"
+        : receipt?.check
+          ? "CLIENT_CHECKED_" + receipt.check.toUpperCase().replaceAll("-", "_")
+          : receipt
+            ? "SOURCE_REPORTED_RECEIPT"
+            : integrity.protocol === "unknown"
+              ? "NO_PROTOCOL_EVIDENCE"
+              : "SOURCE_REPORTED_CHALLENGE",
+    delivery:
+      integrity.delivery === "unknown"
+        ? "NO_CLIENT_OUTCOME"
+        : "CLIENT_" + integrity.delivery.toUpperCase(),
+  };
+  return {
+    trace,
+    events,
+    evidence,
+    retrieved,
+    source,
+    integrity,
+    reasons,
+    allocation: transfer
+      ? {
+          transaction: tx,
+          operationIndex: transfer.operationIndex,
+          eventIndex: transfer.eventIndex,
+          atomic: transfer.atomic,
+          asset: transfer.asset,
+          recipient: transfer.recipient,
+        }
+      : null,
+  };
 }
