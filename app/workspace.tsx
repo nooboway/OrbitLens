@@ -4,32 +4,44 @@ import Link from "next/link";
 import { Access } from "./session";
 import cli from "../docs/cli-evidence.json";
 import original from "../public/evidence.json";
-import outside from "../public/external.json";
-type Row = (typeof original)[number];
+import network from "../public/network.json";
+type Report = {
+	merchant: string;
+	association: string;
+	content: string;
+	record: { observation: { transaction: string } };
+};
+type Row = (typeof original)[number] & { responses?: Report[] };
 const archive: Row[] = [...original, ...(cli as Row[])];
 const path = (r: Row) =>
 	r.events.find((e) => e.observation.kind === "request")?.observation.resource;
 const rail = (r: Row) => r.events[0].protocol;
 const issue = (r: Row) =>
-	r.integrity.protocol === "conflicting"
-		? "Protocol conflict"
-		: r.integrity.financial === "ambiguous"
-			? "Ambiguous"
-			: r.integrity.financial === "mismatch"
-				? "Financial mismatch"
-				: r.integrity.financial === "failed"
-					? "Failed settlement"
-					: r.integrity.delivery === "failed"
-						? "Delivery failed"
-						: r.reasons.financial === "NO_RPC_RECORD"
-							? "Pending verification"
-							: r.integrity.financial !== "matched"
-								? "Missing settlement"
-								: r.integrity.delivery === "invalid"
-									? "Invalid delivery"
-									: r.integrity.delivery === "validated"
-										? "Validated"
-										: "Delivery unknown";
+	r.responses?.some(
+		(x) =>
+			x.association === "conflicting" ||
+			["mismatched", "ambiguous"].includes(x.content),
+	)
+		? "Response conflict"
+		: r.integrity.protocol === "conflicting"
+			? "Protocol conflict"
+			: r.integrity.financial === "ambiguous"
+				? "Ambiguous"
+				: r.integrity.financial === "mismatch"
+					? "Financial mismatch"
+					: r.integrity.financial === "failed"
+						? "Failed settlement"
+						: r.integrity.delivery === "failed"
+							? "Delivery failed"
+							: r.reasons.financial === "NO_RPC_RECORD"
+								? "Pending verification"
+								: r.integrity.financial !== "matched"
+									? "Missing settlement"
+									: r.integrity.delivery === "invalid"
+										? "Invalid delivery"
+										: r.integrity.delivery === "validated"
+											? "Validated"
+											: "Delivery unknown";
 const native = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 const money = (digits?: string, asset?: string) =>
 	asset && asset !== native
@@ -92,10 +104,7 @@ function Home() {
 	const href =
 		(useContext(Access).token ? "/playground/" : "/payments/") + r.trace;
 	const steps = [
-		[
-			"Request",
-			`The buyer requested ${path(r)} from the weather service.`,
-		],
+		["Request", `The buyer requested ${path(r)} from the weather service.`],
 		["Challenge", `The service requested ${fee(r)} for a forecast.`],
 		[
 			"Settlement",
@@ -298,6 +307,26 @@ function DNA({ row: r }: { row: Row }) {
 					Protocol evidence: {r.integrity.protocol}. Stellar verifies transfers
 					only. The client supplies any receipt link.
 				</p>
+				{r.responses?.map((report) => (
+					<div key={report.merchant}>
+						<h3>Merchant response</h3>
+						<p>
+							{report.merchant} reported a response. Receipt and request
+							association: <strong>{report.association}</strong>. Response
+							digest: <strong>{report.content}</strong>. Client validation:{" "}
+							<strong>{r.integrity.delivery}</strong>.
+						</p>
+						<p>
+							Matching bytes can still contain an unusable result. These are
+							separate authenticated reports, not proof of quality or
+							independent ownership.
+						</p>
+						<details>
+							<summary>Merchant observation and digest</summary>
+							<pre>{JSON.stringify(report.record, null, 2)}</pre>
+						</details>
+					</div>
+				))}
 			</section>
 			<div className="investigate">
 				<section>
@@ -560,6 +589,18 @@ function Guide({ example }: { example: string }) {
 			<details>
 				<summary>Controlled testnet CLI</summary>
 				<p>
+					For a configured testnet merchant, approve an exact URL, protocol,
+					recipient, native XLM asset and maximum in stroops in a policy file.
+					Use a local payer only.
+				</p>
+				<Snippet text="orbitlens pay https://merchant.example/forecast --policy checkout.json --approve" />
+				<p>
+					For optional response comparison use merchantObserver with a separate
+					seller token paired by the collector operator. Hash the decoded
+					response bytes using responseDigest. The original examples below
+					remain supported.
+				</p>
+				<p>
 					Configure DEMO_PAYER and DEMO_RECIPIENT for the local merchant. Pay
 					commands spend test XLM. Limits are in stroops. No mainnet checkout or
 					MPP Sessions.
@@ -636,8 +677,7 @@ export default function Workspace({
 					load({
 						version: access.version,
 						data,
-						message:
-							`Private source · Last refresh ${new Date().toISOString()}`,
+						message: `Private source · Last refresh ${new Date().toISOString()}`,
 					});
 			} catch (e) {
 				if (!controller.signal.aborted)
@@ -683,6 +723,8 @@ export default function Workspace({
 	const mainnet = !connected && filters.Network === "Mainnet";
 	const demo = view === "playground";
 	const reasons: Record<string, string> = {
+		"Response conflict":
+			"Compare the authenticated merchant report with the buyer receipt and response bytes.",
 		"Invalid delivery": "The client rejected the response after settlement.",
 		"Delivery unknown":
 			"Settlement matched. Ask the buyer for its delivery result.",
@@ -772,25 +814,7 @@ export default function Workspace({
 				</button>
 			</div>
 			{mainnet ? (
-				<>
-					{outside
-						.filter((x) =>
-							JSON.stringify(x).toLowerCase().includes(q.toLowerCase()),
-						)
-						.map((x) => (
-							<article key={x.hash}>
-								<h2>Agent402 / {x.kind}</h2>
-								<p>
-									{x.protocol}. Horizon confirmed transaction success only.
-									Commercial outcome unknown.
-								</p>
-								<a href={x.verification}>{x.hash}</a>
-							</article>
-						))}
-					{!outside.some((x) =>
-						JSON.stringify(x).toLowerCase().includes(q.toLowerCase()),
-					) && <p>No matching traces. Reset your search.</p>}
-				</>
+				<PublicNetwork query={q} />
 			) : (
 				<>
 					<p role="status">{rows.length} observed interactions</p>
@@ -872,3 +896,86 @@ export default function Workspace({
 		</>
 	);
 }
+
+function PublicNetwork({ query }: { query: string }) {
+	const [now, setNow] = useState(0);
+	useEffect(() => {
+		setNow(Date.now());
+		const timer = setInterval(() => setNow(Date.now()), 60000);
+		return () => clearInterval(timer);
+	}, []);
+	const rows = network.rows.filter((r) =>
+		JSON.stringify(r).toLowerCase().includes(query.toLowerCase()),
+	);
+	const credits = network.rows.reduce((n,r)=>n+r.credits.length,0);
+	return (
+		<section className="ledger">
+			<h2>Stellar mainnet observations</h2>
+			<p>
+				<a href={network.source}>Agent402</a> reports USD {network.externalUsd}{" "}
+				in external Stellar payments in its current reporting window. This is a
+				provider estimate, separate from the wallet sample.
+			</p>
+			<p>
+				Provider as of {network.asOf}. Last successful sync {network.synced}.{" "}
+				{now > 0 &&
+				now - Math.min(Date.parse(network.synced), Date.parse(network.asOf)) >
+					86400000 ? (
+					<strong className="warn">
+						Stale snapshot. Refresh the index before drawing conclusions.
+					</strong>
+				) : (
+					"Manual snapshot."
+				)}
+			</p>
+			<details>
+				<summary>Daily provider totals and scope</summary>
+				<p>
+					Data from <a href={`${network.source}/daily`}>Stellar daily rows</a>.
+					USD estimates exclude other networks. MPP columns are provider
+					aggregates only.
+				</p>
+				<pre>{JSON.stringify(network.daily, null, 2)}</pre>
+			</details>
+			<h3>
+				{network.rows.length} transactions checked · {credits} incoming
+				credits
+			</h3>
+			<p>
+				Horizon confirmed ledger inclusion. Credits to{" "}
+				<code>{network.wallet}</code> may be unrelated to a purchase. Protocol
+				and delivery are unknown unless explicitly attributed. No individual
+				Stellar MPP payment was identified.
+			</p>
+			{rows.length === 0 && <p>No matching traces. Reset your search.</p>}
+			{rows.map((r) => (
+				<details key={r.hash}>
+					<summary>
+						{r.kind} / Ledger {r.ledger} /{" "}
+						{r.credits.map((c) => `${c.amount} ${c.code}`).join(", ") ||
+							"No credit found"}
+					</summary>
+					<p>
+						Protocol: {r.protocol}. Delivery: {r.delivery}. Closed {r.closedAt}.
+						Checked {r.checkedAt}.
+					</p>
+					{r.matched && (
+						<p>
+							USDC issuer, destination and nominal amount agree with the
+							provider reference. No commercial outcome inferred.
+						</p>
+					)}
+					{r.partial && <p>Inspection limited to the first 200 effects.</p>}
+					<a href={r.verification}>{r.hash} ↗</a>
+					<p>
+						<a href={`${r.verification}/effects?limit=200`}>
+							Review Horizon effects ↗
+						</a>
+					</p>
+					<pre>{JSON.stringify(r.credits, null, 2)}</pre>
+				</details>
+			))}
+		</section>
+	);
+}
+

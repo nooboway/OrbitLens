@@ -1,0 +1,370 @@
+{
+  "network": "stellar:pubnet",
+  "wallet": "GDNJXCKW7ZM7GEEVP674TWPU26YJNBQ2FI4ZIPRKTPTNUEJMDHFJWWRL",
+  "source": "https://agent402.tools/api/revenue",
+  "asOf": "2026-12-16T15:39:32.170Z",
+  "externalUsd": 0.017,
+  "daily": [
+    {
+      "date": "2026-11-17",
+      "externalUsd": 0.033,
+      "internalUsd": 0.001,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-18",
+      "externalUsd": 0.001,
+      "internalUsd": 0.003,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-19",
+      "externalUsd": 0.001,
+      "internalUsd": 0.001,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-20",
+      "externalUsd": 0.012,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-21",
+      "externalUsd": 0.015,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-22",
+      "externalUsd": 0.009,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-23",
+      "externalUsd": 0.076,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-24",
+      "externalUsd": 0.002,
+      "internalUsd": 0.003,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-25",
+      "externalUsd": 0.001,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-26",
+      "externalUsd": 0,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-27",
+      "externalUsd": 0.184,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-28",
+      "externalUsd": 0,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-29",
+      "externalUsd": 0,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-11-30",
+      "externalUsd": 0.08,
+      "internalUsd": 0.001,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-01",
+      "externalUsd": 0.093,
+      "internalUsd": 0.003,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-02",
+      "externalUsd": 0.1,
+      "internalUsd": 0.001,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-03",
+      "externalUsd": 0.021,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-04",
+      "externalUsd": 0.008,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-05",
+      "externalUsd": 0.015,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-06",
+      "externalUsd": 0.07,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-07",
+      "externalUsd": 0,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-08",
+      "externalUsd": 0,
+      "internalUsd": 0.001,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-09",
+      "externalUsd": 0.001,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-10",
+      "externalUsd": 0.027,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-11",
+      "externalUsd": 0.024,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-12",
+      "externalUsd": 0.013,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-13",
+      "externalUsd": 0,
+      "internalUsd": 0.002,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-14",
+      "externalUsd": 0,
+      "internalUsd": 0.007,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-15",
+      "externalUsd": 0,
+      "internalUsd": 0.005,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    },
+    {
+      "date": "2026-12-16",
+      "externalUsd": 0.017,
+      "internalUsd": 0.007,
+      "externalMppUsd": 0,
+      "internalMppUsd": 0
+    }
+  ],
+  "cursor": "283593014063443969",
+  "synced": "2026-12-16T19:06:56.878Z",
+  "rows": [
+    {
+      "hash": "57da43bc9a27f8a7d8a0e662792e6a664d50f32ead327320ed5c7aac0b3cadfc",
+      "ledger": 66029144,
+      "closedAt": "2026-12-16T16:03:55Z",
+      "verification": "https://horizon.stellar.org/transactions/57da43bc9a27f8a7d8a0e662792e6a664d50f32ead327320ed5c7aac0b3cadfc",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283593014063443969-0000000002"
+        }
+      ],
+      "kind": "Wallet candidate",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "e93760e10edd511a8eae70119e7e89842ab503ddd94ed7d276368a9088a1bafb",
+      "ledger": 66027684,
+      "closedAt": "2026-12-16T14:02:14Z",
+      "verification": "https://horizon.stellar.org/transactions/e93760e10edd511a8eae70119e7e89842ab503ddd94ed7d276368a9088a1bafb",
+      "credits": [
+        {
+          "amount": "0.0000001",
+          "code": "XLM",
+          "issuer": null,
+          "effect": "0283586743411040310-0000000001"
+        }
+      ],
+      "kind": "Wallet candidate",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": true,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "86d67ec85c2b846e5e0218562ae2bed0704d6730473539618a985c1d81579d38",
+      "ledger": 66026626,
+      "closedAt": "2026-12-16T12:34:03Z",
+      "verification": "https://horizon.stellar.org/transactions/86d67ec85c2b846e5e0218562ae2bed0704d6730473539618a985c1d81579d38",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283582199336632321-0000000002"
+        }
+      ],
+      "kind": "Provider internal",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": 0.001,
+      "matched": true,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "5ca91aced4684927cee02bc2f5673033e7c1df2fe8f5ffe9ab1902993d30a9c2",
+      "ledger": 66025127,
+      "closedAt": "2026-12-16T10:29:05Z",
+      "verification": "https://horizon.stellar.org/transactions/5ca91aced4684927cee02bc2f5673033e7c1df2fe8f5ffe9ab1902993d30a9c2",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283575761179947009-0000000002"
+        }
+      ],
+      "kind": "Wallet candidate",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "ba08db4d7369894555ad733880212abd067857d33ba4ed1277a38b24c941e0b8",
+      "ledger": 66024473,
+      "closedAt": "2026-12-16T09:34:34Z",
+      "verification": "https://horizon.stellar.org/transactions/ba08db4d7369894555ad733880212abd067857d33ba4ed1277a38b24c941e0b8",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283572952271339521-0000000002"
+        }
+      ],
+      "kind": "Wallet candidate",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "218502557d12932435b59ae53032bd046fded17f373b0f08e346601037ff1a06",
+      "ledger": 66023441,
+      "closedAt": "2026-12-16T08:08:34Z",
+      "verification": "https://horizon.stellar.org/transactions/218502557d12932435b59ae53032bd046fded17f373b0f08e346601037ff1a06",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283568519865036801-0000000002"
+        }
+      ],
+      "kind": "Wallet candidate",
+      "protocol": "Unknown",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    },
+    {
+      "hash": "46f9059531c78a43b4da060c058c4049220e92df11de63b959533acbce51f31b",
+      "ledger": 66015024,
+      "closedAt": "2026-12-15T20:27:03Z",
+      "verification": "https://horizon.stellar.org/transactions/46f9059531c78a43b4da060c058c4049220e92df11de63b959533acbce51f31b",
+      "credits": [
+        {
+          "amount": "0.0010000",
+          "code": "USDC",
+          "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          "effect": "0283532369125400577-0000000002"
+        }
+      ],
+      "kind": "Provider canary",
+      "protocol": "x402 (provider reported)",
+      "delivery": "Unknown",
+      "reportedUsd": null,
+      "matched": false,
+      "partial": false,
+      "checkedAt": "2026-12-16T19:06:51.637Z"
+    }
+  ]
+}
