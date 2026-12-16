@@ -33,7 +33,7 @@ const issue = (r: Row) =>
 const native = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
 const money = (digits?: string, asset?: string) =>
 	asset && asset !== native
-		? digits + " units · " + asset
+		? `${digits} units · ${asset}`
 		: digits
 			? (BigInt(digits) / 10000000n).toString() +
 				"." +
@@ -63,10 +63,10 @@ const finance = (r: Row) =>
 		: r.integrity.financial === "unknown"
 			? "Awaiting evidence"
 			: r.integrity.financial;
-const delivery = (r: Row) => "Delivery " + r.integrity.delivery;
+const delivery = (r: Row) => `Delivery ${r.integrity.delivery}`;
 const diagnose = (r: Row) =>
 	!settled(r)
-		? issue(r) + ". A matching Stellar transfer has not been established."
+		? `${issue(r)}. A matching Stellar transfer has not been established.`
 		: "Stellar confirmed " +
 			money(r.allocation?.atomic, r.allocation?.asset) +
 			". " +
@@ -80,7 +80,7 @@ const diagnose = (r: Row) =>
 function Signal({ value, label }: { value: string; label: string }) {
 	const c = color(value);
 	return (
-		<span className={"signal " + c}>
+		<span className={`signal ${c}`}>
 			{c === "good" ? "✓ " : c === "bad" ? "× " : "○ "}
 			{label}
 		</span>
@@ -94,12 +94,12 @@ function Home() {
 	const steps = [
 		[
 			"Request",
-			"The buyer requested " + path(r) + " from the weather service.",
+			`The buyer requested ${path(r)} from the weather service.`,
 		],
-		["Challenge", "The service requested " + fee(r) + " for a forecast."],
+		["Challenge", `The service requested ${fee(r)} for a forecast.`],
 		[
 			"Settlement",
-			"Stellar ledger " + r.evidence?.ledger + " confirms the exact transfer.",
+			`Stellar ledger ${r.evidence?.ledger} confirms the exact transfer.`,
 		],
 		[
 			"Delivery",
@@ -146,7 +146,7 @@ function Home() {
 									cy="130"
 									rx={180 + i * 4}
 									ry={38 + i * 6}
-									transform={"rotate(" + (-15 + i * 2.5) + " 250 130)"}
+									transform={`rotate(${-15 + i * 2.5} 250 130)`}
 								/>
 							))}
 						</g>
@@ -175,7 +175,7 @@ function Home() {
 							[445, 130, "Service"],
 							[250, 221, "Stellar"],
 						].map(([x, y, n]) => (
-							<g key={n} transform={"translate(" + x + " " + y + ")"}>
+							<g key={n} transform={`translate(${x} ${y})`}>
 								<circle r="26" fill="#111b29" stroke="#9bb1ca" />
 								<g fill="none" stroke="white" strokeWidth="2">
 									{n === "Buyer" ? (
@@ -207,7 +207,7 @@ function Home() {
 						/>
 					</svg>
 					<div className="pair results">
-						<Signal value="matched" label={fee(r) + " settled"} />
+						<Signal value="matched" label={`${fee(r)} settled`} />
 						<Signal value="invalid" label="Delivery invalid" />
 					</div>
 					<div className="steps">
@@ -347,7 +347,7 @@ function DNA({ row: r }: { row: Row }) {
 											<summary>
 												{financial
 													? "Transfer event and XDR"
-													: "Original " + k + " fields"}
+													: `Original ${k} fields`}
 											</summary>
 											<pre>
 												{JSON.stringify(
@@ -604,9 +604,9 @@ export default function Workspace({
 				for (let page = 0; page < 100; page++) {
 					const res = await fetch(
 						"/api/v1/traces" +
-							(id ? "/" + encodeURIComponent(id) : "?page=" + page),
+							(id ? `/${encodeURIComponent(id)}` : `?page=${page}`),
 						{
-							headers: { authorization: "Bearer " + access.token },
+							headers: { authorization: `Bearer ${access.token}` },
 							signal: controller.signal,
 							cache: "no-store",
 							redirect: "error",
@@ -637,7 +637,7 @@ export default function Workspace({
 						version: access.version,
 						data,
 						message:
-							"Private source · Last refresh " + new Date().toISOString(),
+							`Private source · Last refresh ${new Date().toISOString()}`,
 					});
 			} catch (e) {
 				if (!controller.signal.aborted)

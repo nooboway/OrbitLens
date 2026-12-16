@@ -50,7 +50,7 @@ export default function About() {
 		payment.allocation.atomic !== "10000"
 	)
 		throw Error("Unexpected archive example");
-	const dna = "/playground/" + payment.trace;
+	const dna = `/playground/${payment.trace}`;
 	return (
 		<article className="about">
 			<section className="opening">
@@ -223,8 +223,8 @@ export default function About() {
 						{[
 							["Request", event("request")?.resource],
 							["Payment challenge", "0.001 XLM"],
-							["Client receipt", receipt.slice(0, 8) + "…" + receipt.slice(-6)],
-							["Stellar settlement", "✓ Ledger " + payment.evidence.ledger],
+							["Client receipt", `${receipt.slice(0, 8)}…${receipt.slice(-6)}`],
+							["Stellar settlement", `✓ Ledger ${payment.evidence.ledger}`],
 							["Client delivery check", "× Invalid"],
 						].map(([name, value]) => (
 							<li key={name}>

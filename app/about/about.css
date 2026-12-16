@@ -142,7 +142,7 @@
 	padding: 0 0 20px 22px;
 	color: #c5d2e2;
 }
-.about li b {
+.about .sample li b {
 	font-weight: 600;
 	color: white;
 	text-align: right;

@@ -69,7 +69,7 @@ export function Session({ children }: { children: React.ReactNode }) {
 							{links.map((n) => (
 								<Link
 									key={n}
-									href={"/" + n.toLowerCase()}
+									href={`/${n.toLowerCase()}`}
 									aria-current={
 										path.split("/")[1] === n.toLowerCase() ? "page" : undefined
 									}

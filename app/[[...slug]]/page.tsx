@@ -10,7 +10,7 @@ export default async function Page({
 		<Workspace
 			example={
 				slug[0] === "developers"
-					? readFileSync(process.cwd() + "/examples/client.mjs", "utf8")
+					? readFileSync(`${process.cwd()}/examples/client.mjs`, "utf8")
 					: ""
 			}
 			view={slug[0] ?? "home"}

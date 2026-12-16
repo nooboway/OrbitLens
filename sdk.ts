@@ -49,7 +49,7 @@ export function observer(
           redirect: "error",
           signal: AbortSignal.timeout(options.timeout ?? 3000),
           headers: {
-            authorization: "Bearer " + token,
+            authorization: `Bearer ${token}`,
             "content-type": "application/json",
           },
           body,
@@ -62,7 +62,7 @@ export function observer(
             elapsedMs: performance.now() - start,
           };
         if (result.status < 500)
-          return error("collector HTTP " + result.status);
+          return error(`collector HTTP ${result.status}`);
       } catch {}
     }
     return error("telemetry unavailable");

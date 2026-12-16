@@ -15,7 +15,7 @@ export async function transaction(db, fn) {
 }
 export async function put(db, source, input, published = false) {
   const e = event.parse(input);
-  if (e.observation.check && !e.observation.check.startsWith(e.protocol + "-"))
+  if (e.observation.check && !e.observation.check.startsWith(`${e.protocol}-`))
     throw Error("conflict");
   await db.query(
     "INSERT INTO orbit.traces(source,id,protocol,published) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING",
@@ -136,7 +136,7 @@ export async function importArchive(db, rows, external) {
         "SELECT 1 FROM orbit.traces WHERE source=$1 AND id=$2 AND snapshot=$3",
         [r.source, r.trace, JSON.stringify(r)],
       );
-      if (!check.rows.length) throw Error("Archive mismatch " + r.trace);
+      if (!check.rows.length) throw Error(`Archive mismatch ${r.trace}`);
     }
     for (const e of external)
       await db.query(

@@ -24,7 +24,7 @@ const sans = localFont({
 export const metadata = { title: "OrbitLens | Machine payments on Stellar" };
 export default function Layout({ children }: { children: React.ReactNode }) {
 	return (
-		<html lang="en" className={serif.variable + " " + sans.variable}>
+		<html lang="en" className={`${serif.variable} ${sans.variable}`}>
 			<body>
 				<Session>{children}</Session>
 			</body>
