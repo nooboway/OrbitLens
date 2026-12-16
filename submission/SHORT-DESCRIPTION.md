@@ -1,0 +1,1 @@
+OrbitLens follows x402 and MPP purchases on Stellar from request to receipt. Payment DNA compares independently matched transfers with client-reported delivery, so developers can find payments that settled but returned unusable results.

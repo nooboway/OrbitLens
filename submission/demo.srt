@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:00:04,000
+The payment succeeded. Did the purchase?
+
+2
+00:00:04,000 --> 00:00:08,000
+A machine bought a forecast on Stellar testnet.
+
+3
+00:00:08,000 --> 00:00:13,000
+The transfer settled. The response failed the buyer’s checks.
+
+4
+00:00:13,000 --> 00:00:18,000
+Open Payment DNA. No login or wallet required.
+
+5
+00:00:18,000 --> 00:00:23,000
+The service requested 0.001 XLM through MPP Charge.
+
+6
+00:00:23,000 --> 00:00:28,000
+The client’s receipt links this request to a transaction.
+
+7
+00:00:28,000 --> 00:00:33,000
+OrbitLens independently matched the amount, asset and recipient.
+
+8
+00:00:33,000 --> 00:00:39,000
+Ledger 6270219 confirms the transfer. Only the buyer checked the forecast.
+
+9
+00:00:39,000 --> 00:00:45,000
+Explorer separates settlement from delivery across 17 controlled interactions.
+
+10
+00:00:45,000 --> 00:00:51,000
+Twelve settled. Four of those responses failed validation.
+
+11
+00:00:51,000 --> 00:00:57,000
+Reconciliation groups exceptions so developers can investigate each cause.
+
+12
+00:00:57,000 --> 00:01:03,000
+Instrument an existing x402 Exact or MPP Charge buyer with the Node SDK.
+
+13
+00:01:03,000 --> 00:01:09,000
+The controlled CLI can also buy from a local service using test XLM.
+
+14
+00:01:09,000 --> 00:01:14,000
+The collector stores observations. Payment keys stay with the buyer.
+
+15
+00:01:14,000 --> 00:01:20,000
+OrbitLens combines agent payment observability and command-line checkout.
+
+16
+00:01:20,000 --> 00:01:27,000
+Non-custodial. Evidence-driven. Protocol-aware. Built on Stellar.

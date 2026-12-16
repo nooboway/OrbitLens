@@ -1,3 +1,7 @@
+# Engineering history
+
+For current results see [final acceptance](../submission/FINAL-ACCEPTANCE.md). Earlier entries below describe their original checkpoints.
+
 # Phase IV acceptance · PARTIALLY COMPLETE
 
 The public demo requires no database. The browser reads 15 original records and two CLI records. The legacy offline page and /api/v1/public retain the original 15-record projection. Combined historical totals are 17 attempts, 12 unique matched transactions (six per protocol), 240,000 stroops, six validated, four invalid, two unknown deliveries after settlement and five challenges without receipts. The external Agent402 transaction is separately reported on mainnet. Its protocol attribution comes from the provider.

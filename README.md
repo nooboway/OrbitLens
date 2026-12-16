@@ -1,39 +1,51 @@
 # OrbitLens
-The machine economy, in focus.
+Observability infrastructure for Stellar’s machine economy.
 
-An agent can pay for a forecast and receive unusable JSON. OrbitLens connects client observations from x402 Exact and MPP Charge to independently retrieved Stellar transfer events. Payment DNA explains the financial match, reported protocol evidence and observed delivery separately.
+**The payment succeeded. Did the purchase?**
 
-[Live OrbitLens](https://orbitlens-gamma.vercel.app) · [Release checks](docs/status.md) · [Evidence inventory](docs/evidence-manifest.json)
+An agent pays for a weather forecast. Stellar confirms the transfer. The response fails the buyer’s validation. [Inspect that purchase in Payment DNA](https://orbitlens-gamma.vercel.app/playground/2cfd9c64-5482-4107-baad-6d7335532455) without an account, wallet or new payment.
 
-The public explorer covers historical examples. Connect with a private source token to investigate hosted activity. The two hosted acceptance payments are separate from the historical totals. The [offline edition](public/index.html) is distributed in Git only.
+[Live app](https://orbitlens-gamma.vercel.app) · [About](https://orbitlens-gamma.vercel.app/about) · [Developer guide](https://orbitlens-gamma.vercel.app/developers) · [Submission materials](submission/README.md)
 
-## Run the application
-Use Node 24 and npm. From the repository root run:
+## Follow a purchase
+
+OrbitLens combines the Agent Payments Dashboard and Checkout for the CLI ideas from Stellar Hacks: Full Orbit. A Node SDK records requests, challenges, receipts and delivery observations for x402 Exact and MPP Charge. The controlled CLI can execute testnet purchases. Explorer shows outcomes across a source. Reconciliation groups exceptions for investigation.
+
+Payment DNA asks three questions. Did a specific Stellar transfer match the amount, asset and recipient? What evidence connects the receipt to the request? Did the client validate the resource? Only the first question can be checked independently on-chain.
+
+![Payment, observation, verification and investigation flow](submission/ARCHITECTURE.svg)
+
+## Run locally
+
+Use Node 24 and npm 11. No database or credentials are required for the historical workspace.
 
 ```sh
+git clone https://github.com/nooboway/OrbitLens.git
+cd OrbitLens
 npm ci
 npm run build
 npm start
 ```
 
-Open http://localhost:3000 and choose Inspect a payment discrepancy. The Next.js historical view combines the [15 original interactions](public/evidence.json) and [two CLI checkouts](docs/cli-evidence.json). Of 12 matched payments, six passed client validation, four failed and two lack delivery observations. The [standalone offline edition](public/index.html) preserves the original 15 interactions only.
+Open [localhost](http://localhost:3000). Choose **Explore a real payment** and expand **Transfer event and XDR**. Compare [MPP with invalid delivery](https://stellar.expert/explorer/testnet/tx/763e030f08e6d32181356392a24a2741205cc5fd30cc343d702500d02b75bebc) and [x402 with validated delivery](https://stellar.expert/explorer/testnet/tx/c3e8b3a97a99c4d943c72c480588fa0e36419eb6ec3f81c07dfe2a1173e6a7ac).
 
-For connected mode, configure [PostgreSQL and a private source](docs/status.md). Open Explorer, enter the source token and select Connect. Refresh reads the current source from the API. Select a trace to compare reported terms with independent settlement evidence. Sign out to clear the workspace. The two modes have separate totals.
+Run `npm test` and `node submission/verify.mjs` for the assessment tests and archive checks. Add `--live` to the latter for testnet RPC lookups while records are retained.
 
-## Instrument a Node application
-Build and run npm pack, then install the generated tarball in the buyer project. Set ORBIT_URL to the collector origin and ORBIT_TOKEN to the assigned source credential. Keep tokens on the server.
+## Connect an existing Node buyer
+
+From the built checkout, run `npm pack`. Install the resulting tarball in the buyer using `npm install /path/to/orbitlens-1.0.0.tgz`. Configure ORBIT_URL and ORBIT_TOKEN on the buyer server.
 
 ```js
-import { observer } from 'orbitlens'
-const emit = observer(crypto.randomUUID(), 'mpp', { timeout: 3000, onError: console.warn })
-await emit({kind:'request',resource:'/forecast'})
-// Use the same emitter after the real payment call.
-await emit({kind:'receipt',transaction:receipt.reference})
+import { observer } from "orbitlens"
+const trace = crypto.randomUUID()
+const emit = observer(trace, "x402", { onError: console.warn })
+await emit({ kind: "request", resource: "/forecast" })
 ```
 
-For x402 use protocol x402 and the settlement response transaction field. See [client](examples/client.mjs) and [merchant](examples/merchant.mjs). The SDK validates allowlisted events, returns an outcome and retries telemetry with the same event ID. It never resubmits a payment.
+Reuse that emitter throughout the purchase. The [complete client](examples/client.mjs) handles both rails. See [configuration and investigation](submission/INTEGRATION.md) and [architecture](docs/architecture.md).
 
-## CLI and tests
-Run node cli.mjs doctor. Follow [deployment and checkout instructions](docs/status.md) to configure PostgreSQL, run controlled payments and inspect private traces. The local merchant accepts testnet XLM only. Keep credentials out of client bundles.
+## Scope
 
-Run npm run lint, npm run typecheck, npm test, npm run build, node app-test.mjs, node collector-test.mjs and node browser-test.mjs. Browser tests use Chrome. See [the demonstration script](docs/submission.md) and [MIT license](LICENSE).
+The public historical view includes 15 original interactions plus two CLI checkouts. Two local and two hosted acceptance traces are separate [evidence sets](submission/EVIDENCE.md). All 21 are controlled testnet interactions. The external mainnet snapshot is limited and excluded. Delivery and protocol observations rely on clients. Clock differences prevent reliable latency inference. No unrestricted checkout, MPP Sessions or mainnet signing.
+
+[MIT](LICENSE) · [Third-party notices](submission/NOTICES.md) · [Dependency review](submission/DEPENDENCIES.md)

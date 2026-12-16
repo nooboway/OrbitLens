@@ -9,7 +9,7 @@
     "start": "next start",
     "dev": "tsc -p tsconfig.core.json && next dev --webpack",
     "collector": "node --env-file-if-exists=.env dist/server.js",
-    "typecheck": "tsc -p tsconfig.core.json && tsc --noEmit",
+    "typecheck": "next typegen && tsc -p tsconfig.core.json && tsc --noEmit",
     "lint": "biome lint app sdk.ts postgres.mjs",
     "pretest": "tsc -p tsconfig.core.json"
   },
