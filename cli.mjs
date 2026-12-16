@@ -2,7 +2,14 @@
 import { Store } from "./dist/core.js";
 import { verify } from "./dist/verify.js";
 const [action, id] = process.argv.slice(2);
-if (action === "pay") {
+if(action==="pay" && process.argv[4]==="--policy"){
+ const {readFileSync}=await import("node:fs")
+ const {authorize}=await import("./examples/payment-policy.mjs")
+ if(process.argv.length!==7||!process.env.DEMO_PAYER)throw Error("Local testnet payer, policy and explicit --approve required")
+ const policy=authorize(JSON.parse(readFileSync(process.argv[5],"utf8")),id,process.argv[6])
+ process.argv=[process.execPath,"buyer",policy.protocol,"configured",JSON.stringify(policy), process.argv[6]]
+ await import("./examples/client.mjs")
+} else if (action === "pay") {
   const [flag, protocol, maxFlag, max, approval, ...extra] =
     process.argv.slice(4);
   const url = new URL(id);

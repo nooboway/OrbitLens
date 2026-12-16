@@ -22,13 +22,14 @@ const mpp = Mppx.create({
     }),
   ],
 });
-const routes = new Set([
+const port=Number(process.env.DEMO_PORT??4319);
+const routes = new Set([...(process.env.DEMO_RESOURCE?[process.env.DEMO_RESOURCE]:[]),
   "/mpp/forecast",
   "/x402/forecast",
   "/mpp/invalid",
   "/x402/invalid",
 ]);
-const origins = "http://127.0.0.1:4319";
+const origins = "http://127.0.0.1:"+port;
 const server = createServer(async (req, res) => {
   try {
     if (req.method !== "GET" || !routes.has(req.url)) {
@@ -43,7 +44,7 @@ const server = createServer(async (req, res) => {
     let response;
     if (req.url.startsWith("/mpp")) {
       const result = await mpp.charge({
-        amount: "0.002",
+        amount: process.env.DEMO_MPP_AMOUNT??"0.002",
         description: "Forecast",
         externalId: req.url,
       })(new Request(url, { headers: req.headers }));
@@ -56,7 +57,7 @@ const server = createServer(async (req, res) => {
         scheme: "exact",
         network,
         asset,
-        amount: "30000",
+        amount: process.env.DEMO_X402_AMOUNT??"30000",
         payTo: recipient,
         maxTimeoutSeconds: 60,
         extra: facilitator.getExtra(network) ?? {},
@@ -100,4 +101,4 @@ const server = createServer(async (req, res) => {
     res.writeHead(502).end("Payment processing failed");
   }
 });
-server.listen(4319, "127.0.0.1", () => console.log("Demo merchant ready"));
+server.listen(port, "127.0.0.1", () => console.log("Demo merchant ready"));

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Mppx, stellar } from "@stellar/mpp/charge/client";
-import { checkTerms } from "./payment-policy.mjs";
+import { authorize,checkTerms } from "./payment-policy.mjs";
 import { Challenge, Receipt, Credential } from "mppx";
 import * as wire from "@x402/core/http";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
@@ -8,21 +8,23 @@ import { createEd25519Signer } from "@x402/stellar";
 import { observer } from "../instrument.mjs";
 const [protocol, scenario] = process.argv.slice(2),
   network = "stellar:testnet";
-if (
+const policy=scenario==="configured"?JSON.parse(process.argv[4]):null
+if(policy)authorize(policy,policy.url,process.argv[5])
+if (!policy && (
   !["mpp", "x402"].includes(protocol) ||
   !["forecast", "invalid", "challenge", "unobserved"].includes(scenario)
-)
+))
   throw Error("Choose mpp|x402 and forecast|invalid|challenge");
 const trace = randomUUID(),
   emit = observer(trace, protocol, {
     onError: (message) => console.error(message),
   }),
-  path =
+  path = policy ? new URL(policy.url).pathname :
     "/" +
     protocol +
     "/" +
     (["challenge", "unobserved"].includes(scenario) ? "forecast" : scenario);
-const url = "http://127.0.0.1:4319" + path,
+const url = policy?.url ?? "http://127.0.0.1:4319" + path,
   init = { redirect: "error" };
 await emit({ kind: "request", resource: path });
 const challenge = await fetch(url, init);
@@ -47,7 +49,8 @@ if (
 )
   throw Error("Unexpected x402 challenge");
 const r = parsed ? parsed[0].request : required.accepts[0];
-checkTerms(protocol, r, process.env.DEMO_RECIPIENT);
+checkTerms(protocol,r,policy?.recipient??process.env.DEMO_RECIPIENT,policy);
+if(policy)console.log(JSON.stringify({resource:url,network,protocol,asset:policy.asset,recipient:policy.recipient,authorizedMax:policy.max,advertised:r.amount,trace,authorization:"local --approve"}))
 const recipient = r.recipient ?? r.payTo,
   currency = r.currency ?? r.asset;
 await emit({ kind: "challenge", recipient, asset: currency, atomic: r.amount });
@@ -76,8 +79,8 @@ if (scenario === "challenge") {
         accepted: r,
         resource: {
           url,
-          description: "Forecast",
-          mimeType: "application/json",
+          description: required.resource.description,
+          mimeType: required.resource.mimeType,
         },
       }),
     };
@@ -104,12 +107,12 @@ if (scenario === "challenge") {
       protocol === "mpp" ? "mpp-credential-challenge" : "x402-accepted-terms",
   });
   let delivery = "unknown";
-  if (scenario !== "unobserved") {
-    const data = await paid.json().catch(() => null);
+  if (scenario !== "unobserved" && (!policy || (policy.validation??"none")!=="none")) {
+    const data = await paid.json().catch(() => undefined);
     await emit({
       kind: "delivery",
       result: (delivery =
-        typeof data?.temperature === "number" && data?.unit === "C"
+        policy?.validation==="json" ? (data===undefined?"invalid":"validated") : typeof data?.temperature === "number" && data?.unit === "C"
           ? "validated"
           : "invalid"),
     });
@@ -121,6 +124,7 @@ if (scenario === "challenge") {
       transaction,
       scenario,
       delivery,
+      investigation: process.env.ORBIT_URL ? new URL("/payments/"+trace,process.env.ORBIT_URL).href:undefined,
       financial: "receipt reported; see collector for ledger assessment",
     }),
   );
