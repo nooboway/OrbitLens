@@ -95,6 +95,12 @@ export async function refresh(db, source, trace) {
       row?.retrieved,
       await Promise.all(peers.map((p) => read(p.source, p.trace))),
     );
+    const sellers=Object.keys(JSON.parse(process.env.ORBIT_MERCHANT_PAIRS??"{}")).filter(m=>pairedBuyer(m)===g.source)
+    if(sellers.length){
+      const reports=await db.query("SELECT merchant,body FROM orbit.responses WHERE buyer=$1 AND trace=$2 ORDER BY merchant",[g.source,g.trace])
+      const valid=reports.rows.filter(r=>sellers.includes(r.merchant))
+      if(valid.length) result.responses=valid.map(r=>compareResponse(g.events,r.merchant,r.body))
+    }
     const a = result.allocation;
     if (a)
       await db.query("INSERT INTO orbit.allocations VALUES($1,$2,$3,$4,$5)", [
@@ -144,4 +150,28 @@ export async function importArchive(db, rows, external) {
         [e.hash, JSON.stringify(e)],
       );
   });
+}
+
+export function pairedBuyer(merchant) {
+ if(!merchant.startsWith("private-seller-"))return null
+ const buyer=JSON.parse(process.env.ORBIT_MERCHANT_PAIRS??"{}")[merchant]
+ return typeof buyer==="string" && /^private-[a-z0-9-]{1,32}$/.test(buyer)&&!buyer.startsWith("private-seller-")?buyer:null
+}
+export function compareResponse(events,merchant,record){
+ if(!record)return undefined
+ const claims=k=>events.filter(e=>e.observation.kind===k)
+ const receipt=claims("receipt"),delivery=claims("delivery"),requests=claims("request")
+ const client=delivery[0]?.observation.proof
+ const {proof,transaction,resource}=record.observation
+ const conflict=events.some(e=>e.protocol!==record.protocol)||requests.some(e=>e.observation.resource!==resource)||receipt.some(e=>e.observation.transaction!==transaction)
+ const association=conflict?"conflicting":receipt.length&&requests.length?"consistent":"unresolved"
+ const content=association!=="consistent"||!client?"unavailable":delivery.length!==1?"ambiguous":client.bytes===proof.bytes&&client.sha256===proof.sha256&&client.media===proof.media?"matched":"mismatched"
+ return {merchant,role:"merchant",association,content,record}
+}
+export async function storeResponse(db,merchant,buyer,record){
+ const params=[merchant,buyer,record.trace,JSON.stringify(record)]
+ const added=await db.query("INSERT INTO orbit.responses(merchant,buyer,trace,body) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING trace",params)
+ if(!added.rows.length&&!(await db.query("SELECT 1 FROM orbit.responses WHERE merchant=$1 AND buyer=$2 AND trace=$3 AND body=$4",params)).rows.length)throw Error("conflict")
+ if(added.rows.length&&(await db.query("SELECT 1 FROM orbit.traces WHERE source=$1 AND id=$2 AND NOT published",[buyer,record.trace])).rows.length)await refresh(db,buyer,record.trace)
+ return !!added.rows.length
 }

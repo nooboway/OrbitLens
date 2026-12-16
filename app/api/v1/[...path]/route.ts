@@ -1,8 +1,8 @@
 import pg from "pg";
 import archive from "../../../../public/evidence.json";
-import { digest, transaction, refresh, put } from "../../../../postgres.mjs";
+import { digest, transaction, refresh, put, pairedBuyer, storeResponse } from "../../../../postgres.mjs";
 import { retrieve } from "../../../../verify.ts";
-import { event } from "../../../../schema.ts";
+import { event,merchantEvent } from "../../../../schema.ts";
 const pool = process.env.DATABASE_URL
   ? new pg.Pool({
       connectionString: process.env.DATABASE_URL,
@@ -50,7 +50,10 @@ async function handle(req: Request) {
     if (!user) return send({ error: "invalid credential" }, 401);
     if (user.hits > 300) return send({ error: "rate limit" }, 429);
     const source = user.name;
-    if (req.method === "POST" && route === "events" && !id) {
+    const seller=source.startsWith("private-seller-");
+    const buyer=pairedBuyer(source);
+    if((seller && (!buyer || route!=="merchant" || req.method!=="POST")) || (!seller&&route==="merchant"))return send({error:"role not permitted"},403)
+    if (req.method === "POST" && (route==="events"||route==="merchant") && !id) {
       const reader = req.body?.getReader();
       let raw = "";
       if (!reader) return send({ error: "body required" }, 400);
@@ -62,9 +65,14 @@ async function handle(req: Request) {
         if (size > 8192) return send({ error: "too large" }, 413);
         raw += Buffer.from(chunk.value).toString("latin1");
       }
-      const parsed = event.safeParse(
-        JSON.parse(Buffer.from(raw, "latin1").toString()),
-      );
+      const body=JSON.parse(Buffer.from(raw,"latin1").toString())
+      if(seller){
+        const report=merchantEvent.safeParse(body)
+        if(!report.success)return send({error:"invalid observation"},400)
+        const added=await transaction(db,()=>storeResponse(db,source,buyer,report.data))
+        return send({added},added?201:200)
+      }
+      const parsed = event.safeParse(body);
       if (!parsed.success) return send({ error: "invalid event" }, 400);
       const e = parsed.data;
       const added = await transaction(db, async () => {

@@ -10,6 +10,9 @@ const terms = z
       .refine((v) => /^[1-9][0-9]{0,38}$/.test(v) && BigInt(v) < 2n ** 127n),
   })
   .strict();
+export const responseProof=z.object({sha256:hash,bytes:z.number().int().nonnegative().safe(),media:z.enum(["application/json","text/plain","other"])}).strict();
+export const merchantEvent=z.object({trace:z.uuid(),id:z.uuid(),at:z.iso.datetime(),protocol:z.enum(["mpp","x402"]),observation:z.object({kind:z.literal("response"),transaction:hash,resource:z.string().regex(/^\/[a-zA-Z0-9/_-]{0,100}$/),proof:responseProof}).strict()}).strict()
+export type MerchantObservation=z.infer<typeof merchantEvent>["observation"]
 export const event = z
   .object({
     trace: z.uuid(),
@@ -36,6 +39,7 @@ export const event = z
       z
         .object({
           kind: z.literal("delivery"),
+          proof:responseProof.optional(),
           result: z.enum(["validated", "invalid", "failed"]),
         })
         .strict(),

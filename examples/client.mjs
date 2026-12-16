@@ -5,7 +5,7 @@ import { Challenge, Receipt, Credential } from "mppx";
 import * as wire from "@x402/core/http";
 import { ExactStellarScheme } from "@x402/stellar/exact/client";
 import { createEd25519Signer } from "@x402/stellar";
-import { observer } from "../instrument.mjs";
+import { observer,responseDigest } from "../instrument.mjs";
 const [protocol, scenario] = process.argv.slice(2),
   network = "stellar:testnet";
 const policy=scenario==="configured"?JSON.parse(process.argv[4]):null
@@ -85,7 +85,7 @@ if (scenario === "challenge") {
       }),
     };
   }
-  const paid = await fetch(url, { ...init, headers });
+  const paid = await fetch(url, { ...init, headers: {...headers, ...(policy?{"orbit-trace-id":trace}:{})} });
   if (!paid.ok) throw Error("Payment response HTTP " + paid.status);
   const receipt =
     protocol === "mpp"
@@ -108,9 +108,12 @@ if (scenario === "challenge") {
   });
   let delivery = "unknown";
   if (scenario !== "unobserved" && (!policy || (policy.validation??"none")!=="none")) {
-    const data = await paid.json().catch(() => undefined);
+    const bytes = new Uint8Array(await paid.arrayBuffer());
+    let data; try {data=JSON.parse(new TextDecoder().decode(bytes))}catch{}
+
     await emit({
       kind: "delivery",
+      ...(policy?{proof:responseDigest(bytes,paid.headers.get("content-type"))}:{}),
       result: (delivery =
         policy?.validation==="json" ? (data===undefined?"invalid":"validated") : typeof data?.temperature === "number" && data?.unit === "C"
           ? "validated"

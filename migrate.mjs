@@ -7,6 +7,7 @@ const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
 await db.connect();
 try {
   await db.query(read("migrations/001.sql"));
+  await db.query(read("migrations/002.sql"));
   await importArchive(
     db,
     JSON.parse(read("public/evidence.json")),

@@ -1,3 +1,5 @@
+import {merchantObserver,responseDigest} from "../instrument.mjs";
+import {Receipt} from "mppx";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { Store } from "mppx";
@@ -95,8 +97,18 @@ const server = createServer(async (req, res) => {
         );
       }
     }
-    res.writeHead(response.status, Object.fromEntries(response.headers));
-    res.end(Buffer.from(await response.arrayBuffer()));
+    const bytes=Buffer.from(await response.arrayBuffer())
+    res.writeHead(response.status,Object.fromEntries(response.headers))
+    res.end(bytes)
+    const trace=req.headers["orbit-trace-id"]
+    if(response.ok && trace && process.env.ORBIT_MERCHANT_TOKEN){
+      try{
+        const mpp=req.url.startsWith("/mpp")
+        const transaction=mpp?Receipt.fromResponse(response).reference:wire.decodePaymentResponseHeader(response.headers.get("payment-response")).transaction
+        const report=merchantObserver(trace,mpp?"mpp":"x402",{onError:console.error})
+        await report({kind:"response",resource:req.url,transaction,proof:responseDigest(bytes,response.headers.get("content-type"))})
+      }catch{console.error("Merchant observation unavailable")}
+    }
   } catch {
     res.writeHead(502).end("Payment processing failed");
   }
