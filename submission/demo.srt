@@ -1,63 +1,40 @@
 1
-00:00:00,000 --> 00:00:04,000
-The payment succeeded. Did the purchase?
+00:00:00,000 --> 00:00:10,000
+An agent buys a forecast. Stellar confirms payment. Did the agent get usable data?
 
 2
-00:00:04,000 --> 00:00:08,000
-A machine bought a forecast on Stellar testnet.
+00:00:10,000 --> 00:00:20,000
+Compare two real testnet checkouts. Both buyers and merchants recorded response fingerprints.
 
 3
-00:00:08,000 --> 00:00:13,000
-The transfer settled. The response failed the buyer’s checks.
+00:00:20,000 --> 00:00:30,000
+The x402 buyer paid 0.0023 test XLM. Its forecast passed validation.
 
 4
-00:00:13,000 --> 00:00:18,000
-Open Payment DNA. No login or wallet required.
+00:00:30,000 --> 00:00:40,000
+Stellar RPC confirms the transfer amount, asset and recipient independently.
 
 5
-00:00:18,000 --> 00:00:23,000
-The service requested 0.001 XLM through MPP Charge.
+00:00:40,000 --> 00:00:50,000
+The buyer and merchant reported the same response digest. This is participant evidence.
 
 6
-00:00:23,000 --> 00:00:28,000
-The client’s receipt links this request to a transaction.
+00:00:50,000 --> 00:01:00,000
+Now compare MPP Charge. The transfer settled, but the forecast failed validation.
 
 7
-00:00:28,000 --> 00:00:33,000
-OrbitLens independently matched the amount, asset and recipient.
+00:01:00,000 --> 00:01:10,000
+Both sides reported the same two bytes. Matching fingerprints cannot prove usefulness.
 
 8
-00:00:33,000 --> 00:00:39,000
-Ledger 6270219 confirms the transfer. Only the buyer checked the forecast.
+00:01:10,000 --> 00:01:20,000
+Follow the receipt to ledger 6284887. Settlement and delivery answer different questions.
 
 9
-00:00:39,000 --> 00:00:45,000
-Explorer separates settlement from delivery across 17 controlled interactions.
+00:01:20,000 --> 00:01:30,000
+The Stellar CLI starts checkout. Developer instrumentation connects it to reconciliation.
 
 10
-00:00:45,000 --> 00:00:51,000
-Twelve settled. Four of those responses failed validation.
+00:01:30,000 --> 00:01:40,000
+Stellar enables machines to pay. OrbitLens helps developers understand what happened when they did.
 
-11
-00:00:51,000 --> 00:00:57,000
-Reconciliation groups exceptions so developers can investigate each cause.
-
-12
-00:00:57,000 --> 00:01:03,000
-Instrument an existing x402 Exact or MPP Charge buyer with the Node SDK.
-
-13
-00:01:03,000 --> 00:01:09,000
-The controlled CLI can also buy from a local service using test XLM.
-
-14
-00:01:09,000 --> 00:01:14,000
-The collector stores observations. Payment keys stay with the buyer.
-
-15
-00:01:14,000 --> 00:01:20,000
-OrbitLens combines agent payment observability and command-line checkout.
-
-16
-00:01:20,000 --> 00:01:27,000
-Non-custodial. Evidence-driven. Protocol-aware. Built on Stellar.

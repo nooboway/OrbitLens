@@ -1,6 +1,10 @@
 # Check the purchases
 
-All five examples use native test XLM. Each receipt is reported by the buyer. Delivery is also a client observation. The ledger independently establishes the transfer.
+23 controlled interactions include 18 unique matches for 380,000 stroops. Nine validated, seven invalid, two unknown and five challenge-only. Mainnet observations are excluded.
+
+[Valid x402 forecast](https://orbitlens-gamma.vercel.app/payments/370d8adc-36c9-45b3-a212-7541755d2e20) · [Invalid MPP forecast](https://orbitlens-gamma.vercel.app/payments/d2881845-0a7a-47f7-a901-7b9e11929895)
+
+The examples use native test XLM. Each receipt is reported by the buyer. Delivery is also a client observation. The ledger independently establishes the transfer.
 
 ## x402 / validated / historical
 

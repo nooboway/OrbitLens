@@ -7,11 +7,15 @@ An agent pays for a weather forecast. Stellar confirms the transfer. The respons
 
 [Live app](https://orbitlens-gamma.vercel.app) · [About](https://orbitlens-gamma.vercel.app/about) · [Developer guide](https://orbitlens-gamma.vercel.app/developers) · [Submission materials](submission/README.md)
 
-## Follow a purchase
+## Built for Stellar's 2026 Evolution
 
-OrbitLens combines the Agent Payments Dashboard and Checkout for the CLI ideas from Stellar Hacks: Full Orbit. A Node SDK records requests, challenges, receipts and delivery observations for x402 Exact and MPP Charge. The controlled CLI can execute testnet purchases. Explorer shows outcomes across a source. Reconciliation groups exceptions for investigation.
+The Stellar Hacks organizers suggested **Agent Payments Dashboard** and **Checkout for the CLI**. OrbitLens connects them through Payment DNA. A developer starts an approved x402 Exact or MPP Charge purchase using Node or the Stellar CLI plugin. Developer instrumentation records the request, receipt and response fingerprints. Reconciliation compares the expected transfer with Stellar RPC events and keeps buyer validation separate from the ledger result.
 
-Payment DNA asks three questions. Did a specific Stellar transfer match the amount, asset and recipient? What evidence connects the receipt to the request? Did the client validate the resource? Only the first question can be checked independently on-chain.
+[Valid x402 forecast](https://orbitlens-gamma.vercel.app/payments/370d8adc-36c9-45b3-a212-7541755d2e20) · [Invalid MPP forecast](https://orbitlens-gamma.vercel.app/payments/d2881845-0a7a-47f7-a901-7b9e11929895)
+
+Both archived purchases settled. Both participants reported matching fingerprints. Only one response contained a usable forecast.
+
+> Stellar enables machines to pay. OrbitLens helps developers understand what happened when they did.
 
 ![Payment, observation, verification and investigation flow](submission/ARCHITECTURE.svg)
 
@@ -46,13 +50,13 @@ Reuse that emitter throughout the purchase. The [complete client](examples/clien
 
 ## Scope
 
-The public historical view includes 15 original interactions plus two CLI checkouts. Two local and two hosted acceptance traces are separate [evidence sets](submission/EVIDENCE.md). All 21 are controlled testnet interactions. The external mainnet snapshot is limited and excluded. Delivery and protocol observations rely on clients. Clock differences prevent reliable latency inference. No unrestricted checkout, MPP Sessions or mainnet signing.
+The public historical view includes 15 original interactions plus two CLI checkouts. Two local and two hosted acceptance traces are separate [evidence sets](submission/EVIDENCE.md). Two public paired investigations bring the total to 23 controlled testnet interactions across five datasets. 18 unique settlements totaled 0.038 XLM. Nine passed client validation, seven failed and two lacked a delivery result. Five challenges stopped before settlement. The external mainnet snapshot is limited and excluded. Commercial evidence relies on participant reports. Clock differences prevent reliable latency inference. No unrestricted checkout, MPP Sessions or mainnet signing.
 
 [MIT](LICENSE) · [Third-party notices](submission/NOTICES.md) · [Dependency review](submission/DEPENDENCIES.md)
 
 
-## Hardening preview
+## Replay and indexing
 
 Use [the sprint walkthrough](submission/PRODUCT-DEMO.md#two-responses-one-failed-validation) for the new views. In Explorer choose Mainnet for a manual Agent402 wallet snapshot. Testnet remains the default. Run `node external-index.mjs` from the repository root to refresh locally before rebuilding. Leave the previous snapshot in place on failure.
 
-After the production build, `node sprint-accept.mjs` replays two separately archived testnet checkouts against temporary local PostgreSQL-compatible storage and Next.js. It needs Chrome, free loopback ports 3498 and 55447 and access to Stellar for ledger lookup. Replay never signs or pays. See [checkout policy and merchant setup](submission/INTEGRATION.md#approved-testnet-checkout). The stable site and historical totals predate this branch.
+After the production build, `node sprint-accept.mjs` replays two separately archived testnet checkouts against temporary local PostgreSQL-compatible storage and Next.js. It needs Chrome, free loopback ports 3498 and 55447 and access to Stellar for ledger lookup. Replay never signs or pays. See [checkout policy and merchant setup](submission/INTEGRATION.md#approved-testnet-checkout).

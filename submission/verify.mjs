@@ -74,6 +74,18 @@ for (const d of read("docs/evidence-manifest.json").datasets) {
 	}
 	console.log(d.mode, rows.length, d.transactions.length);
 }
+assert.equal(seen.size, 23);
+assert.equal(hashes.size, 18);
+assert.equal(sum, 380000n);
+assert.deepEqual(counts, {
+	matched: 18,
+	validated: 9,
+	invalid: 7,
+	unknown: 2,
+	"challenge only": 5,
+	mpp: 9,
+	x402: 9,
+});
 console.log(seen.size, counts, String(sum), "stroops");
 if (process.argv.includes("--live"))
 	for (const l of matched) {

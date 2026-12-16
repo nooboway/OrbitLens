@@ -8,9 +8,9 @@ Start with [the live discrepancy](https://orbitlens-gamma.vercel.app/playground/
 | [Compliance and provenance](COMPLIANCE.md) | Check the countdown, eligibility, rights and rubric |
 | [Public captures](screenshots/) | Six desktop views and a mobile investigation |
 | [Architecture](ARCHITECTURE.svg) | Editable SVG source and rendered diagram |
-| [Demo](PRODUCT-DEMO.md) and [captions](demo.srt) | Shot list and narration for the companion 87-second recording |
+| [Demo](PRODUCT-DEMO.md) and [captions](demo.srt) | Shot list and narration for the companion 100-second recording |
 | [Technical tour](TECHNICAL-WALKTHROUGH.md) | Optional engineering walkthrough |
-| [Evidence](EVIDENCE.md) and [verification script](verify.mjs) | Inspect the five examples and check all four datasets |
+| [Evidence](EVIDENCE.md) and [verification script](verify.mjs) | Inspect the five examples and check all five datasets |
 | [Integration](INTEGRATION.md) | SDK, deployment and CLI |
 | [Dependencies](DEPENDENCIES.md) and [notices](NOTICES.md) | Residual advisories, packages and font licenses |
 | [Acceptance](FINAL-ACCEPTANCE.md) | Test results and outstanding owner decisions |

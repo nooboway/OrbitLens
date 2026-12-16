@@ -2,6 +2,7 @@
 import { useState, useContext, useEffect } from "react";
 import Link from "next/link";
 import { Access } from "./session";
+import paired from "../docs/sprint-testnet.json";
 import cli from "../docs/cli-evidence.json";
 import original from "../public/evidence.json";
 import network from "../public/network.json";
@@ -264,6 +265,20 @@ function Home() {
 							settled purchases failed client validation. Reconciliation
 							separates these from missing evidence and unreported outcomes.
 						</p>
+						<p>
+							Compare two archived testnet purchases with matching buyer and
+							merchant fingerprints.
+						</p>
+						{paired.map((r) => (
+							<p key={r.trace}>
+								<Link href={`/payments/${r.trace}`}>
+									{r.events[0].protocol === "mpp"
+										? "MPP · Invalid forecast"
+										: "x402 · Valid forecast"}{" "}
+									→
+								</Link>
+							</p>
+						))}
 						<Link href="/explorer">Explore payments</Link>　
 						<Link href="/reconciliation">Review exceptions →</Link>
 					</div>
@@ -289,11 +304,26 @@ function DNA({ row: r }: { row: Row }) {
 		ledger && request
 			? Date.parse(request.at) - Date.parse(ledger.closedAt)
 			: 0;
+	const other =
+		paired.find((x) => x.trace === r.trace) &&
+		paired.find((x) => x.trace !== r.trace);
 	const stages = ["request", "challenge", "receipt", "settlement", "delivery"];
 	return (
 		<>
 			<Link href="/payments">← All payments</Link>
 			<h1>Payment DNA</h1>
+			{other && (
+				<p>
+					Archived testnet checkout ·{" "}
+					<Link href={`/payments/${other.trace}`}>
+						Compare the{" "}
+						{other.integrity.delivery === "invalid"
+							? "invalid MPP"
+							: "valid x402"}{" "}
+						forecast →
+					</Link>
+				</p>
+			)}
 			<div className="meta">
 				{proto(r)} / {path(r)} / {r.source} / Testnet
 			</div>
@@ -699,7 +729,11 @@ export default function Workspace({
 
 	if (view === "home") return <Home />;
 	if (id) {
-		const r = records.find((x) => x.trace === id);
+		const r =
+			records.find((x) => x.trace === id) ??
+			(!connected && view === "payments"
+				? (paired as Row[]).find((x) => x.trace === id)
+				: undefined);
 		return r ? (
 			<DNA row={r} />
 		) : (
@@ -907,7 +941,7 @@ function PublicNetwork({ query }: { query: string }) {
 	const rows = network.rows.filter((r) =>
 		JSON.stringify(r).toLowerCase().includes(query.toLowerCase()),
 	);
-	const credits = network.rows.reduce((n,r)=>n+r.credits.length,0);
+	const credits = network.rows.reduce((n, r) => n + r.credits.length, 0);
 	return (
 		<section className="ledger">
 			<h2>Stellar mainnet observations</h2>
@@ -938,8 +972,7 @@ function PublicNetwork({ query }: { query: string }) {
 				<pre>{JSON.stringify(network.daily, null, 2)}</pre>
 			</details>
 			<h3>
-				{network.rows.length} transactions checked · {credits} incoming
-				credits
+				{network.rows.length} transactions checked · {credits} incoming credits
 			</h3>
 			<p>
 				Horizon confirmed ledger inclusion. Credits to{" "}

@@ -88,34 +88,27 @@ export default function About() {
 			<div className="light">
 				<section className="split">
 					<div>
-						<h2>
-							Built for Stellar.
-							<br />
-							Designed for the machine economy.
-						</h2>
+						<h2>Built for Stellar&apos;s 2026 Evolution</h2>
 						<p>
-							OrbitLens draws inspiration from two project ideas proposed for
-							Stellar Hacks: Full Orbit.
-						</p>
-						<p>
-							Rather than treating these as separate applications, OrbitLens
-							brings them together into a unified payment intelligence platform
-							and introduces an additional innovation:{" "}
-							<strong>Payment DNA</strong>.
+							OrbitLens connects two ideas suggested by the Stellar Hacks
+							organizers. Payment DNA links a checkout to its investigation.
+							Developer instrumentation captures buyer and merchant reports.
+							Reconciliation compares those reports with transfers verified
+							through Stellar RPC.
 						</p>
 					</div>
 					<div className="merge">
 						<div>
 							<Link href="/explorer">Agent Payments Dashboard ↗</Link>
 							<p>
-								Making x402 and MPP payment activity observable and measurable.
+								Investigate x402 and MPP Charge purchases across a workspace.
 							</p>
 						</div>
 						<div>
 							<Link href="/developers">Checkout for the CLI ↗</Link>
 							<p>
-								Enabling developers to execute machine payments directly from
-								the command line.
+								Run authorized testnet purchases with the Stellar CLI plugin or
+								Node.
 							</p>
 						</div>
 						<svg
@@ -262,24 +255,17 @@ export default function About() {
 						</div>
 					))}
 					<p className="scope">
-						CLI checkout is limited to a controlled testnet merchant. Protocol
+						CLI checkout requires an approved testnet merchant. Protocol
 						correlation depends on available observations. External indexing is
 						limited, and testnet results do not establish mainnet coverage.
 					</p>
 				</section>
 			</div>
 			<section className="closing">
-				<h2>Building the trust layer for machine commerce.</h2>
-				<p>
-					As machines become economic participants, developers will need more
-					than infrastructure that enables payments. They will need
-					infrastructure that helps them understand, investigate and account for
-					those payments.
-				</p>
-				<p>OrbitLens is designed to become that infrastructure.</p>
-				<strong>
-					Non-custodial. Evidence-driven. Protocol-aware. Built on Stellar.
-				</strong>
+				<h2>
+					Stellar enables machines to pay. OrbitLens helps developers understand
+					what happened when they did.
+				</h2>
 				<div className="ctas">
 					<Link className="primary" href={dna}>
 						Explore a real payment →

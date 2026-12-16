@@ -123,7 +123,45 @@
           "retrieved": "2026-12-16T12:42:50.800Z"
         }
       ]
+    },
+    {
+      "path": "docs/sprint-testnet.json",
+      "mode": "paired-testnet",
+      "imported": false,
+      "traces": 2,
+      "transactions": [
+        {
+          "trace": "370d8adc-36c9-45b3-a212-7541755d2e20",
+          "hash": "01d8214237914522c53502f0d04a6b437698af6982ee000299d702c70771aebf",
+          "ledger": 6284884,
+          "protocol": "x402",
+          "observedAtomic": "23000",
+          "delivery": "validated",
+          "financial": "matched",
+          "responseDigest": "matched"
+        },
+        {
+          "trace": "d2881845-0a7a-47f7-a901-7b9e11929895",
+          "hash": "0c4857b8fde81c3586c63862f0b314fa6b1dfab346efcf46982db98cef065ccb",
+          "ledger": 6284887,
+          "protocol": "mpp",
+          "observedAtomic": "17000",
+          "delivery": "invalid",
+          "financial": "matched",
+          "responseDigest": "matched"
+        }
+      ]
     }
   ],
-  "external": "public/external.json"
+  "external": "public/external.json",
+  "mainnetSnapshot": "public/network.json",
+  "controlledTestnet": {
+    "interactions": 23,
+    "matched": 18,
+    "stroops": "380000",
+    "validated": 9,
+    "invalid": 7,
+    "unknown": 2,
+    "challengeOnly": 5
+  }
 }
