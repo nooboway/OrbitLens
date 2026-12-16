@@ -1,33 +1,51 @@
 "use client";
-import { useState } from "react";
+import { useState, useContext, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BarChart, Bar, Tooltip, XAxis, ResponsiveContainer } from "recharts";
-import archive from "../public/evidence.json";
+import { Access } from "./session";
+import cli from "../docs/cli-evidence.json";
+import original from "../public/evidence.json";
 import outside from "../public/external.json";
-type Row = (typeof archive)[number];
+type Row = (typeof original)[number];
+const archive: Row[] = [...original, ...(cli as Row[])];
 const path = (r: Row) =>
   r.events.find((e) => e.observation.kind === "request")?.observation.resource;
 const rail = (r: Row) => r.events[0].protocol;
 const issue = (r: Row) =>
-  r.integrity.financial !== "matched"
-    ? "Missing settlement"
-    : r.integrity.delivery === "invalid"
-      ? "Invalid delivery"
-      : r.integrity.delivery === "validated"
-        ? "Validated"
-        : "Delivery unknown";
-const money = (digits?: string) =>
-  digits
-    ? (BigInt(digits) / 10000000n).toString() +
-      "." +
-      (BigInt(digits) % 10000000n)
-        .toString()
-        .padStart(7, "0")
-        .replace(/0+$/, "")
-        .padEnd(1, "0") +
-      " XLM"
-    : "—";
+  r.integrity.protocol === "conflicting"
+    ? "Protocol conflict"
+    : r.integrity.financial === "ambiguous"
+      ? "Ambiguous"
+      : r.integrity.financial === "mismatch"
+        ? "Financial mismatch"
+        : r.integrity.financial === "failed"
+          ? "Failed settlement"
+          : r.integrity.delivery === "failed"
+            ? "Delivery failed"
+            : r.reasons.financial === "NO_RPC_RECORD"
+              ? "Pending verification"
+              : r.integrity.financial !== "matched"
+                ? "Missing settlement"
+                : r.integrity.delivery === "invalid"
+                  ? "Invalid delivery"
+                  : r.integrity.delivery === "validated"
+                    ? "Validated"
+                    : "Delivery unknown";
+const native = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
+const money = (digits?: string, asset?: string) =>
+  asset && asset !== native
+    ? digits + " units · " + asset
+    : digits
+      ? (BigInt(digits) / 10000000n).toString() +
+        "." +
+        (BigInt(digits) % 10000000n)
+          .toString()
+          .padStart(7, "0")
+          .replace(/0+$/, "")
+          .padEnd(1, "0") +
+        " XLM"
+      : "—";
 const color = (value: string) =>
   ["matched", "validated"].includes(value)
     ? "good"
@@ -49,13 +67,17 @@ function Summary({ row: r }: { row: Row }) {
       ))}
       <p>
         {r.allocation
-          ? "Stellar confirmed " + money(r.allocation.atomic) + ". "
+          ? "Stellar confirmed " +
+            money(r.allocation.atomic, r.allocation.asset) +
+            ". "
           : "No matched transfer. "}
         {r.integrity.delivery === "invalid"
-          ? "The forecast failed the client’s temperature and unit check."
+          ? "The client reported an invalid resource."
           : r.integrity.delivery === "validated"
-            ? "The client validated the forecast."
-            : "No client delivery result was recorded."}
+            ? "The client validated the resource."
+            : r.integrity.delivery === "unknown"
+              ? "No client delivery result was recorded."
+              : "Client delivery reports: " + r.integrity.delivery}
       </p>
     </section>
   );
@@ -80,10 +102,10 @@ function DNA({ row: r }: { row: Row }) {
         <section className="box">
           <h2>Transfer comparison</h2>
           <div className="row">
-            Expected <b>{money(terms?.atomic)}</b>
+            Expected <b>{money(terms?.atomic, terms?.asset)}</b>
           </div>
           <div className="row">
-            Observed <b>{money(r.allocation?.atomic)}</b>
+            Observed <b>{money(r.allocation?.atomic, r.allocation?.asset)}</b>
           </div>
           <small>Expected recipient</small>
           <br />
@@ -112,7 +134,7 @@ function DNA({ row: r }: { row: Row }) {
                 <b className="capitalize">{e.observation.kind}</b>　
                 {("result" in e.observation ? e.observation.result : null) ??
                   e.observation.resource ??
-                  money(e.observation.atomic)}
+                  money(e.observation.atomic, e.observation.asset)}
                 <small>{e.at} · Client reported</small>
               </summary>
               <pre>{JSON.stringify(e, null, 2)}</pre>
@@ -175,6 +197,14 @@ function Activity({ rows }: { rows: Row[] }) {
         {[
           ["Attempts", rows.length],
           [
+            "Challenge only",
+            rows.filter(
+              (r) =>
+                r.events.some((e) => e.observation.kind === "challenge") &&
+                !r.events.some((e) => e.observation.kind === "receipt"),
+            ).length,
+          ],
+          [
             "Matched transactions",
             new Set(settled.map((r) => r.allocation?.transaction)).size,
           ],
@@ -203,10 +233,23 @@ function Activity({ rows }: { rows: Row[] }) {
         <section className="box">
           <h3>
             Matched volume ·{" "}
-            {money(
-              settled
-                .reduce((sum, r) => sum + BigInt(r.allocation?.atomic ?? 0), 0n)
-                .toString(),
+            {[...new Set(settled.map((r) => r.allocation?.asset))].map(
+              (asset) => (
+                <div key={asset}>
+                  <code>
+                    {money(
+                      settled
+                        .filter((r) => r.allocation?.asset === asset)
+                        .reduce(
+                          (sum, r) => sum + BigInt(r.allocation?.atomic ?? 0),
+                          0n,
+                        )
+                        .toString(),
+                      asset,
+                    )}
+                  </code>
+                </div>
+              ),
             )}
           </h3>
           {["x402", "mpp"].map((k) => (
@@ -225,6 +268,79 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
   const [q, search] = useState(""),
     [filters, set] = useState<Record<string, string>>({});
   const router = useRouter();
+  const access = useContext(Access);
+  const connected =
+    access.token !== "" &&
+    view !== "playground" &&
+    view !== "home" &&
+    view !== "developers";
+  const [loaded, load] = useState<{
+    version: number;
+    data: Row[];
+    message: string;
+  }>({ version: -1, data: [], message: "" });
+  useEffect(() => {
+    if (!connected) return;
+    const controller = new AbortController();
+    async function read() {
+      const data: Row[] = [];
+      try {
+        for (let page = 0; page < 100; page++) {
+          const res = await fetch(
+            "/api/v1/traces" +
+              (id ? "/" + encodeURIComponent(id) : "?page=" + page),
+            {
+              headers: { authorization: "Bearer " + access.token },
+              signal: controller.signal,
+              cache: "no-store",
+              redirect: "error",
+            },
+          );
+          if (!res.ok)
+            throw Error(
+              res.status === 401
+                ? "Access denied. Sign out and check your source token."
+                : res.status === 404
+                  ? "Trace unavailable for this source."
+                  : "Collector unavailable. Refresh to retry.",
+            );
+          const batch = await res.json();
+          if (id) {
+            data.push(batch);
+            break;
+          }
+          data.push(...batch);
+          if (batch.length < 50) break;
+          if (page === 99)
+            throw Error(
+              "Workspace exceeds 5,000 traces. Use the paginated API.",
+            );
+        }
+        if (!controller.signal.aborted)
+          load({
+            version: access.version,
+            data,
+            message:
+              "Private source · Last refresh " + new Date().toISOString(),
+          });
+      } catch (e) {
+        if (!controller.signal.aborted)
+          load({
+            version: access.version,
+            data: [],
+            message: e instanceof Error ? e.message : "Unable to load records",
+          });
+      }
+    }
+    void read();
+    return () => controller.abort();
+  }, [connected, access.token, access.version, id]);
+  const records = connected ? loaded.data : archive;
+  if (connected && loaded.version !== access.version)
+    return <p role="status">Loading private workspace…</p>;
+  if (connected && !records.length)
+    return <p role="status">{loaded.message} · No records available</p>;
+
   if (view === "home")
     return (
       <div className="hero">
@@ -256,7 +372,7 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
       </div>
     );
   if (id) {
-    const r = archive.find((x) => x.trace === id);
+    const r = records.find((x) => x.trace === id);
     return r ? (
       <DNA row={r} />
     ) : (
@@ -310,7 +426,7 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
       </>
     );
   const queue = view === "reconciliation";
-  const base = archive.filter((r) => !queue || issue(r) !== "Validated");
+  const base = records.filter((r) => !queue || issue(r) !== "Validated");
   const rows = base
     .filter(
       (r) =>
@@ -323,29 +439,43 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
   return (
     <>
       <div className="label">
-        Historical evidence　/　
-        {filters.Network === "Mainnet" ? "External" : "Controlled testnet"}
+        {connected ? loaded.message : "Historical evidence"} /
+        {!connected && filters.Network === "Mainnet"
+          ? "External"
+          : connected
+            ? "Private testnet"
+            : "Controlled testnet"}
       </div>
       <h1 className="capitalize">{view}</h1>
       <div className="flexline">
         {Object.entries({
-          Network: ["Testnet", "Mainnet"],
+          Network: connected ? ["Testnet"] : ["Testnet", "Mainnet"],
           Protocol: ["x402", "mpp"],
           Source: [...new Set(base.map((r) => r.source))],
           Outcome: [...new Set(base.map(issue))],
-        }).map(([name, values]) => (
-          <select
-            aria-label={name}
-            key={name}
-            value={filters[name] ?? (name === "Network" ? "Testnet" : "")}
-            onChange={(e) => set({ ...filters, [name]: e.target.value })}
-          >
-            {name !== "Network" && <option value="">All · {name}</option>}
-            {values.map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        ))}
+        })
+          .filter(
+            ([name]) =>
+              connected || filters.Network !== "Mainnet" || name === "Network",
+          )
+          .map(([name, values]) => (
+            <select
+              aria-label={name}
+              key={name}
+              value={filters[name] ?? (name === "Network" ? "Testnet" : "")}
+              onChange={(e) => {
+                if (name === "Network") {
+                  search("");
+                  set({ Network: e.target.value });
+                } else set({ ...filters, [name]: e.target.value });
+              }}
+            >
+              {name !== "Network" && <option value="">All · {name}</option>}
+              {values.map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          ))}
         <input
           type="search"
           placeholder="Search traces or hashes"
@@ -353,23 +483,27 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
           onChange={(e) => search(e.target.value)}
         />
       </div>
-      {filters.Network === "Mainnet" ? (
-        outside.map((x) => (
-          <article key={x.hash}>
-            <h2>Agent402 · {x.kind}</h2>
-            <p>
-              {x.protocol} · Horizon confirmed transaction success only.
-              Commercial outcome unknown.
-            </p>
-            <a href={x.verification}>
-              <code>{x.hash}</code>
-            </a>
-          </article>
-        ))
+      {!connected && filters.Network === "Mainnet" ? (
+        outside
+          .filter((x) =>
+            JSON.stringify(x).toLowerCase().includes(q.toLowerCase()),
+          )
+          .map((x) => (
+            <article key={x.hash}>
+              <h2>Agent402 · {x.kind}</h2>
+              <p>
+                {x.protocol} · Horizon confirmed transaction success only.
+                Commercial outcome unknown.
+              </p>
+              <a href={x.verification}>
+                <code>{x.hash}</code>
+              </a>
+            </article>
+          ))
       ) : (
         <>
           <p>
-            {rows.length} controlled interactions · Updated{" "}
+            {rows.length} observed interactions · Updated{" "}
             {rows
               .map((r) => r.retrieved ?? r.events[0].at)
               .sort()
@@ -424,6 +558,8 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
                         {money(
                           r.events.find((e) => e.observation.atomic)
                             ?.observation.atomic,
+                          r.events.find((e) => e.observation.asset)?.observation
+                            .asset,
                         )}
                       </td>
                       <td className={color(r.integrity.financial)}>
@@ -440,7 +576,13 @@ export default function Workspace({ view, id }: { view: string; id?: string }) {
                       </td>
                       <td>{r.events[0].at.slice(11, 19)}</td>
                       <td>{r.source}</td>
-                      <td>{r.reasons.delivery}</td>
+                      <td>
+                        {r.integrity.financial !== "matched"
+                          ? r.reasons.financial
+                          : r.integrity.protocol === "conflicting"
+                            ? r.reasons.protocol
+                            : r.reasons.delivery}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

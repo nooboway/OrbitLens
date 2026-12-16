@@ -60,3 +60,31 @@ test("historical clocks disagree and never imply settlement latency", () => {
   assert.equal(Math.min(...offsets), 92866);
   assert.equal(Math.max(...offsets), 110429);
 });
+
+test("combined historical totals preserve unique settlements and independent delivery states", () => {
+  const all = [...rows, ...JSON.parse(readFileSync("docs/cli-evidence.json"))];
+  const paid = all.filter((r) => r.allocation);
+  assert.equal(all.length, 17);
+  assert.equal(paid.length, 12);
+  assert.equal(new Set(paid.map((r) => r.evidence.transaction)).size, 12);
+  assert.equal(
+    paid.reduce((n, r) => n + BigInt(r.allocation.atomic), 0n),
+    240000n,
+  );
+  for (const rail of ["mpp", "x402"])
+    assert.equal(paid.filter((r) => r.events[0].protocol === rail).length, 6);
+  assert.deepEqual(
+    ["validated", "invalid", "unknown"].map(
+      (k) => paid.filter((r) => r.integrity.delivery === k).length,
+    ),
+    [6, 4, 2],
+  );
+  assert.equal(
+    all.filter(
+      (r) =>
+        !r.allocation &&
+        r.events.some((e) => e.observation.kind === "challenge"),
+    ).length,
+    5,
+  );
+});

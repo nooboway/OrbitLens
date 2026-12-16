@@ -1,4 +1,5 @@
 import "./style.css";
+import { Session } from "./session";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import Link from "next/link";
@@ -26,10 +27,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
         </header>
-        <main>{children}</main>
+        <main>
+          <Session>{children}</Session>
+        </main>
         <footer>
-          OrbitLens　 /　 Stellar testnet　 ·　 Controlled historical
-          observations
+          OrbitLens　 /　 Stellar　 ·　 Source-scoped observations
         </footer>
       </body>
     </html>

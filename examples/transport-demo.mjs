@@ -24,11 +24,13 @@ try {
     merchant.once("exit", () => reject(Error("Merchant startup failed")));
   });
   for (const protocol of ["mpp", "x402"])
-    for (const scenario of process.env.ORBIT_DEMO_CASE === "cli"
-      ? ["forecast"]
-      : process.env.ORBIT_DEMO_CASE === "unobserved"
-        ? ["unobserved"]
-        : ["challenge", "forecast", "invalid"]) {
+    for (const scenario of process.env.ORBIT_DEMO_CASE === "connected"
+      ? [protocol === "mpp" ? "invalid" : "forecast"]
+      : process.env.ORBIT_DEMO_CASE === "cli"
+        ? ["forecast"]
+        : process.env.ORBIT_DEMO_CASE === "unobserved"
+          ? ["unobserved"]
+          : ["challenge", "forecast", "invalid"]) {
       const client = spawn(
         process.execPath,
         process.env.ORBIT_DEMO_CASE === "cli"

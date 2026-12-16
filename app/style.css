@@ -61,8 +61,7 @@ i:after {
   border-radius: 50%;
   height: 11px;
 }
-a:hover,
-summary:hover {
+a:hover {
   color: var(--accent);
 }
 main {
@@ -288,3 +287,6 @@ summary:focus-visible {
     font-size: 13px;
   }
 }
+
+summary:hover {color:var(--accent)}
+button {cursor:pointer}
