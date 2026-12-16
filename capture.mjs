@@ -1,52 +1,61 @@
 import { Store } from "./dist/core.js";
 import { verify } from "./dist/verify.js";
-import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
-const s = new Store("orbit.sqlite");
-const traces = s.db
-  .prepare(
-    "SELECT DISTINCT trace FROM events WHERE source='local' ORDER BY trace",
-  )
-  .all();
+import { readFileSync, writeFileSync } from "node:fs";
+// Offline operator selection. The HTTP ingestion interface cannot modify this list.
+const selected = JSON.parse(
+  readFileSync("docs/archive-selection.json", "utf8"),
+);
+const existing = JSON.parse(readFileSync("public/evidence.json", "utf8"));
+const archive = new Store(":memory:");
+const local = new Store(process.env.ORBIT_DB ?? "orbit.sqlite");
 const records = [];
-for (const { trace } of traces) {
-  let row = s.inspect("local", trace);
-  if (process.argv.includes("--refresh")) {
-    const receipt = row.events.find((e) => e.observation.kind === "receipt");
-    if (receipt) {
-      await verify(s, receipt.observation.transaction);
-      row = s.inspect("local", trace);
-    }
+for (const { source, trace } of selected) {
+  let row = local.inspect(source, trace);
+  if (!row.events.length)
+    row = existing.find(
+      (r) => (r.source ?? "local") === source && r.trace === trace,
+    );
+  if (!row) throw Error("Selected trace missing: " + trace);
+  if (process.argv.includes("--refresh") && row.evidence) {
+    const updated = await verify(local, row.evidence.transaction);
+    if (updated)
+      row = {
+        ...row,
+        evidence: updated,
+        retrieved: local.db
+          .prepare("SELECT retrieved FROM ledger WHERE hash=?")
+          .get(updated.transaction).retrieved,
+      };
   }
-  // Export only the independent HTTP example, excluding earlier in-process engineering runs.
-  if (
-    row.events.some(
-      (e) =>
-        e.observation.kind === "request" &&
-        /^\/(mpp|x402)\//.test(e.observation.resource),
-    )
-  )
-    records.push(row);
+  for (const e of row.events) archive.add(source, e);
+  if (row.evidence)
+    archive.db
+      .prepare("INSERT OR REPLACE INTO ledger VALUES(?,?,?)")
+      .run(
+        row.evidence.transaction,
+        JSON.stringify(row.evidence),
+        row.retrieved,
+      );
+  records.push({ source, trace, row });
 }
-mkdirSync("public", { recursive: true });
-writeFileSync("public/evidence.json", JSON.stringify(records, null, 2) + "\n");
-const html = readFileSync("index.html", "utf8");
+const projected = records.map(({ source, trace, row }) => {
+  const projection = archive.inspect(source, trace);
+  // A collision with a private trace must continue to block allocation after export.
+  if (row.reasons?.financial === "COMPETING_TRACE") {
+    projection.integrity.financial = "ambiguous";
+    projection.reasons.financial = "COMPETING_TRACE";
+    projection.allocation = null;
+  }
+  return projection;
+});
+const html = readFileSync("index.html", "utf8").replace(
+  ">null</script>",
+  () =>
+    ">" + JSON.stringify(projected).replaceAll("<", "\\u003c") + "</script>",
+);
 writeFileSync(
-  "public/index.html",
-  html
-    .replace(
-      "Observed payments from this local source",
-      "Archived demonstration payments from a controlled HTTP merchant",
-    )
-    .replace(
-      ">null</script>",
-      ">" + JSON.stringify(records).replaceAll("<", "\\u003c") + "</script>",
-    ),
+  "public/evidence.json",
+  JSON.stringify(projected, null, 2) + "\n",
 );
-console.log(
-  records.map((r) => [
-    r.events[0].protocol,
-    r.integrity.financial,
-    r.integrity.delivery,
-    r.evidence?.ledger,
-  ]),
-);
+writeFileSync("public/index.html", html);
+console.log("Exported", projected.length, "explicitly selected traces");

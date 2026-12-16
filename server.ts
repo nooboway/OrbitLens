@@ -3,10 +3,9 @@ import { readFileSync } from "node:fs";
 import { Store } from "./core.ts";
 import { verify } from "./verify.ts";
 const token = process.env.ORBIT_TOKEN;
-if (!token || token.length < 32)
-  throw Error("Configure ORBIT_TOKEN (32+ characters)");
+
 const store = new Store(process.env.ORBIT_DB ?? "orbit.sqlite");
-const source = "local";
+if (token) store.register("local", token);
 const limits = new Map<string, number>();
 setInterval(() => limits.clear(), 60000).unref();
 createServer(async (req, res) => {
@@ -29,6 +28,22 @@ createServer(async (req, res) => {
       res.end(readFileSync("index.html"));
       return;
     }
+    if (req.method === "GET" && path === "/external.json") {
+      res.end(readFileSync("public/external.json"));
+      return;
+    }
+    const header = req.headers.authorization ?? "";
+    const source = header.startsWith("Bearer ")
+      ? store.authenticate(header.slice(7))
+      : undefined;
+    if (req.method === "GET" && path === "/api/v1/public") {
+      res.end(readFileSync("public/evidence.json"));
+      return;
+    }
+    if (!source) {
+      send(401, { error: "unauthorized" });
+      return;
+    }
     if (req.method === "GET" && path === "/api/v1/traces") {
       const rows = store.db
         .prepare(
@@ -43,10 +58,6 @@ createServer(async (req, res) => {
     }
     if (req.method !== "POST" || path !== "/api/v1/events") {
       send(404, { error: "unknown route" });
-      return;
-    }
-    if (req.headers.authorization !== "Bearer " + token) {
-      send(401, { error: "unauthorized" });
       return;
     }
     const n = (limits.get(source) ?? 0) + 1;

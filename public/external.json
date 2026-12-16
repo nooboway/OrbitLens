@@ -1,0 +1,15 @@
+[
+  {
+    "source": "https://agent402.tools/stellar",
+    "kind": "provider-reported canary",
+    "network": "stellar:pubnet",
+    "protocol": "x402 (provider reported)",
+    "hash": "46f9059531c78a43b4da060c058c4049220e92df11de63b959533acbce51f31b",
+    "reportedAt": "2026-12-15T20:27:03Z",
+    "ledger": 66015024,
+    "closedAt": "2026-12-15T20:27:03Z",
+    "retrieved": "2026-12-15T23:00:23.789Z",
+    "verification": "https://horizon.stellar.org/transactions/46f9059531c78a43b4da060c058c4049220e92df11de63b959533acbce51f31b",
+    "delivery": "unknown"
+  }
+]

@@ -48,7 +48,7 @@ test("unavailable, conflicting and ambiguous evidence", () => {
       { ...ledger, transfers: [terms, terms] },
       false,
     ).financial,
-    "unknown",
+    "ambiguous",
   );
   assert.equal(
     reconcile([challenge, receipt], ledger, true).financial,

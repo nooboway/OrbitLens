@@ -64,10 +64,24 @@
       ]
     },
     "retrieved": "2026-12-15T22:50:15.047Z",
+    "source": "local",
     "integrity": {
       "financial": "matched",
       "protocol": "receipt reported",
       "delivery": "validated"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_VALIDATED"
+    },
+    "allocation": {
+      "transaction": "c3e8b3a97a99c4d943c72c480588fa0e36419eb6ec3f81c07dfe2a1173e6a7ac",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "10000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAZGSOWMELJPBMM25E5Z4RJBOTVHRCIKHS7RSXIWJVKDDXWAVJ25BWHP"
     }
   },
   {
@@ -135,10 +149,24 @@
       ]
     },
     "retrieved": "2026-12-15T22:50:15.348Z",
+    "source": "local",
     "integrity": {
       "financial": "matched",
       "protocol": "receipt reported",
       "delivery": "invalid"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_INVALID"
+    },
+    "allocation": {
+      "transaction": "763e030f08e6d32181356392a24a2741205cc5fd30cc343d702500d02b75bebc",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "10000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAZGSOWMELJPBMM25E5Z4RJBOTVHRCIKHS7RSXIWJVKDDXWAVJ25BWHP"
     }
   },
   {
@@ -167,11 +195,18 @@
         }
       }
     ],
+    "source": "local",
     "integrity": {
       "financial": "unknown",
       "protocol": "challenge reported",
       "delivery": "unknown"
-    }
+    },
+    "reasons": {
+      "financial": "NO_RECEIPT",
+      "protocol": "SOURCE_REPORTED_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": null
   },
   {
     "trace": "6b1d61e9-5a5c-4f30-ae20-bca183672a7f",
@@ -238,10 +273,24 @@
       ]
     },
     "retrieved": "2026-12-15T22:50:16.313Z",
+    "source": "local",
     "integrity": {
       "financial": "matched",
       "protocol": "receipt reported",
       "delivery": "invalid"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_INVALID"
+    },
+    "allocation": {
+      "transaction": "ff2eba47c75cdff42bcc140d93da8c609db0336e1ed78188223f02b1444fb6ee",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "10000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAZGSOWMELJPBMM25E5Z4RJBOTVHRCIKHS7RSXIWJVKDDXWAVJ25BWHP"
     }
   },
   {
@@ -270,11 +319,18 @@
         }
       }
     ],
+    "source": "local",
     "integrity": {
       "financial": "unknown",
       "protocol": "challenge reported",
       "delivery": "unknown"
-    }
+    },
+    "reasons": {
+      "financial": "NO_RECEIPT",
+      "protocol": "SOURCE_REPORTED_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": null
   },
   {
     "trace": "f158931c-5a03-41c0-9681-7ae36c18d16b",
@@ -302,11 +358,18 @@
         }
       }
     ],
+    "source": "local",
     "integrity": {
       "financial": "unknown",
       "protocol": "challenge reported",
       "delivery": "unknown"
-    }
+    },
+    "reasons": {
+      "financial": "NO_RECEIPT",
+      "protocol": "SOURCE_REPORTED_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": null
   },
   {
     "trace": "fb552139-a63c-4ce1-a82b-e9f135e0317d",
@@ -373,10 +436,594 @@
       ]
     },
     "retrieved": "2026-12-15T22:50:17.185Z",
+    "source": "local",
     "integrity": {
       "financial": "matched",
       "protocol": "receipt reported",
       "delivery": "validated"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_VALIDATED"
+    },
+    "allocation": {
+      "transaction": "ca8294804b74c5280e4bf4103f82f08204ed33f0b6f54ffe6adf9c3161fef84e",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "10000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAZGSOWMELJPBMM25E5Z4RJBOTVHRCIKHS7RSXIWJVKDDXWAVJ25BWHP"
+    }
+  },
+  {
+    "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+    "events": [
+      {
+        "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+        "id": "b7553601-9a04-4537-8248-9008ce7c6f3a",
+        "at": "2026-12-15T22:59:40.549Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "request",
+          "resource": "/x402/invalid"
+        }
+      },
+      {
+        "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+        "id": "14fd57dd-d781-413e-869d-8d7bf46dc9a7",
+        "at": "2026-12-15T22:59:40.575Z",
+        "protocol": "x402",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "30000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+        "id": "00d99493-cff5-4f92-b589-d81cb396f75f",
+        "at": "2026-12-15T22:59:47.817Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "c0fa1a157193eeb67597e5661ee6af507199b4cf91662677fa75c9f66963fb35"
+        }
+      },
+      {
+        "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+        "id": "ae60c7b9-11dc-4e2b-81f9-a80c60ef4486",
+        "at": "2026-12-15T22:59:48.450Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "delivery",
+          "result": "invalid"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "c0fa1a157193eeb67597e5661ee6af507199b4cf91662677fa75c9f66963fb35",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T22:57:53.000Z",
+      "ledger": 6270364,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GDZ2ZKNO33XWGRQQUCWYZMLSOP45TJ4GFU37WMLGLHZ2HVUGOXHW5KSP",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADzrKmu3u9jRhCgrYyxcnP52aeGLTf7MWZZ86PWhnXPbgAAABIAAAAAAAAAABksCKD3+WlqwOJblNpv3y33uOSQtandOnlcEWsxGQqNAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAHUw",
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "atomic": "30000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T22:59:48.436Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "invalid"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_INVALID"
+    },
+    "allocation": {
+      "transaction": "c0fa1a157193eeb67597e5661ee6af507199b4cf91662677fa75c9f66963fb35",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "30000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ"
+    }
+  },
+  {
+    "trace": "3959f35b-329d-430e-94be-3aa03517bbbf",
+    "events": [
+      {
+        "trace": "3959f35b-329d-430e-94be-3aa03517bbbf",
+        "id": "06049953-46f3-4fa6-89e2-6f74e1cdc882",
+        "at": "2026-12-15T22:59:22.808Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "request",
+          "resource": "/x402/forecast"
+        }
+      },
+      {
+        "trace": "3959f35b-329d-430e-94be-3aa03517bbbf",
+        "id": "de66e717-889e-4c92-87b6-d446e2ad3910",
+        "at": "2026-12-15T22:59:22.842Z",
+        "protocol": "x402",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "30000",
+          "kind": "challenge"
+        }
+      }
+    ],
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "unknown",
+      "protocol": "challenge reported",
+      "delivery": "unknown"
+    },
+    "reasons": {
+      "financial": "NO_RECEIPT",
+      "protocol": "SOURCE_REPORTED_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": null
+  },
+  {
+    "trace": "50f16e4d-481c-451c-9a4f-386af4eb0872",
+    "events": [
+      {
+        "trace": "50f16e4d-481c-451c-9a4f-386af4eb0872",
+        "id": "d763e540-c911-4725-b458-2b3c4e19536c",
+        "at": "2026-12-15T23:01:36.968Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "request",
+          "resource": "/mpp/forecast"
+        }
+      },
+      {
+        "trace": "50f16e4d-481c-451c-9a4f-386af4eb0872",
+        "id": "b6f3b51c-996a-4334-b653-f138286f9a82",
+        "at": "2026-12-15T23:01:37.050Z",
+        "protocol": "mpp",
+        "observation": {
+          "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "20000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "50f16e4d-481c-451c-9a4f-386af4eb0872",
+        "id": "6f47a773-4929-4870-b684-933a2ee81418",
+        "at": "2026-12-15T23:01:43.577Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "25abca242b4103229f3cbe2e52f03140faa12b2c13345a593ad725468c1a8a37",
+          "check": "mpp-credential-challenge"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "25abca242b4103229f3cbe2e52f03140faa12b2c13345a593ad725468c1a8a37",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T22:59:48.000Z",
+      "ledger": 6270387,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GA5FFDRBCFND7DGBLBCADSDXIT4S67ZEVG47KJ3DWC35X6U6Y3KWLKK4",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAAA6Uo4hEVo/jMFYRAHId0T5L38kqbn1J2Owt9v6nsbVZQAAABIAAAAAAAAAAJ2yUAp77m115RcCqh+Ou44VG1me9b8VCc5L7CXKmcZ5AAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAE4g",
+          "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS",
+          "atomic": "20000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T23:01:44.328Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "unknown"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "CLIENT_CHECKED_MPP_CREDENTIAL_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": {
+      "transaction": "25abca242b4103229f3cbe2e52f03140faa12b2c13345a593ad725468c1a8a37",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "20000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS"
+    }
+  },
+  {
+    "trace": "6788d99c-ce1f-416e-a3cd-fce068552e33",
+    "events": [
+      {
+        "trace": "6788d99c-ce1f-416e-a3cd-fce068552e33",
+        "id": "3169f457-6b02-4b84-bc35-405ba3e7d178",
+        "at": "2026-12-15T22:58:57.716Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "request",
+          "resource": "/mpp/forecast"
+        }
+      },
+      {
+        "trace": "6788d99c-ce1f-416e-a3cd-fce068552e33",
+        "id": "7158f76e-736b-43ba-9489-cce0214a0dc5",
+        "at": "2026-12-15T22:58:57.772Z",
+        "protocol": "mpp",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "20000",
+          "kind": "challenge"
+        }
+      }
+    ],
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "unknown",
+      "protocol": "challenge reported",
+      "delivery": "unknown"
+    },
+    "reasons": {
+      "financial": "NO_RECEIPT",
+      "protocol": "SOURCE_REPORTED_CHALLENGE",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": null
+  },
+  {
+    "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+    "events": [
+      {
+        "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+        "id": "42801e48-55b0-4a9a-b177-4b3ecaad7b07",
+        "at": "2026-12-15T22:59:13.429Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "request",
+          "resource": "/mpp/invalid"
+        }
+      },
+      {
+        "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+        "id": "da921f3b-c085-4467-8402-481389719341",
+        "at": "2026-12-15T22:59:13.471Z",
+        "protocol": "mpp",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "20000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+        "id": "c0b1ecfe-68ba-4eda-bd6e-f8dd8b4d5484",
+        "at": "2026-12-15T22:59:18.661Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "da0925c29f18162b123d03142338780c1c102e2c77030f255e60f1b945941606"
+        }
+      },
+      {
+        "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+        "id": "02639514-a73f-4a6d-a50e-3b710dace51e",
+        "at": "2026-12-15T22:59:19.235Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "delivery",
+          "result": "invalid"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "da0925c29f18162b123d03142338780c1c102e2c77030f255e60f1b945941606",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T22:57:23.000Z",
+      "ledger": 6270358,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GDZ2ZKNO33XWGRQQUCWYZMLSOP45TJ4GFU37WMLGLHZ2HVUGOXHW5KSP",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADzrKmu3u9jRhCgrYyxcnP52aeGLTf7MWZZ86PWhnXPbgAAABIAAAAAAAAAABksCKD3+WlqwOJblNpv3y33uOSQtandOnlcEWsxGQqNAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAE4g",
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "atomic": "20000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T22:59:19.218Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "invalid"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_INVALID"
+    },
+    "allocation": {
+      "transaction": "da0925c29f18162b123d03142338780c1c102e2c77030f255e60f1b945941606",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "20000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ"
+    }
+  },
+  {
+    "trace": "ace2ba61-39dc-4569-8e58-35f1f3863004",
+    "events": [
+      {
+        "trace": "ace2ba61-39dc-4569-8e58-35f1f3863004",
+        "id": "5d563ea5-0781-4060-b845-a700d891a92a",
+        "at": "2026-12-15T23:01:48.757Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "request",
+          "resource": "/x402/forecast"
+        }
+      },
+      {
+        "trace": "ace2ba61-39dc-4569-8e58-35f1f3863004",
+        "id": "1dab4e07-8e61-4b9d-8eed-b460601abcd8",
+        "at": "2026-12-15T23:01:48.829Z",
+        "protocol": "x402",
+        "observation": {
+          "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "30000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "ace2ba61-39dc-4569-8e58-35f1f3863004",
+        "id": "96b00921-366e-4ab2-8b62-be5bdb901564",
+        "at": "2026-12-15T23:01:58.360Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "664055d9eabf2d9ec50613b7d5a4631778c7edad78c95c95a866f239a7be1691",
+          "check": "x402-accepted-terms"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "664055d9eabf2d9ec50613b7d5a4631778c7edad78c95c95a866f239a7be1691",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T23:00:03.000Z",
+      "ledger": 6270390,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GA5FFDRBCFND7DGBLBCADSDXIT4S67ZEVG47KJ3DWC35X6U6Y3KWLKK4",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAAA6Uo4hEVo/jMFYRAHId0T5L38kqbn1J2Owt9v6nsbVZQAAABIAAAAAAAAAAJ2yUAp77m115RcCqh+Ou44VG1me9b8VCc5L7CXKmcZ5AAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAHUw",
+          "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS",
+          "atomic": "30000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T23:01:58.915Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "unknown"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "CLIENT_CHECKED_X402_ACCEPTED_TERMS",
+      "delivery": "NO_CLIENT_OUTCOME"
+    },
+    "allocation": {
+      "transaction": "664055d9eabf2d9ec50613b7d5a4631778c7edad78c95c95a866f239a7be1691",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "30000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GCO3EUAKPPXG25PFC4BKUH4OXOHBKG2ZT3236FIJZZF6YJOKTHDHSGFS"
+    }
+  },
+  {
+    "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+    "events": [
+      {
+        "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+        "id": "688e9fdf-1bf8-4d5c-835e-d0b6769eead5",
+        "at": "2026-12-15T22:59:26.330Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "request",
+          "resource": "/x402/forecast"
+        }
+      },
+      {
+        "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+        "id": "821990ce-7fd5-4681-9ed9-2f4ec8f6a4b7",
+        "at": "2026-12-15T22:59:26.371Z",
+        "protocol": "x402",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "30000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+        "id": "4abd5a58-4acb-4d7d-968a-77d18700b6d2",
+        "at": "2026-12-15T22:59:37.660Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "98380fb65dda18ccf8b5c1793a0e337ddd855675bb98bf22250f93c5962ae8d9"
+        }
+      },
+      {
+        "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+        "id": "5628822c-7b10-4e03-80d5-1deabc533224",
+        "at": "2026-12-15T22:59:38.249Z",
+        "protocol": "x402",
+        "observation": {
+          "kind": "delivery",
+          "result": "validated"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "98380fb65dda18ccf8b5c1793a0e337ddd855675bb98bf22250f93c5962ae8d9",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T22:57:43.000Z",
+      "ledger": 6270362,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GDZ2ZKNO33XWGRQQUCWYZMLSOP45TJ4GFU37WMLGLHZ2HVUGOXHW5KSP",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADzrKmu3u9jRhCgrYyxcnP52aeGLTf7MWZZ86PWhnXPbgAAABIAAAAAAAAAABksCKD3+WlqwOJblNpv3y33uOSQtandOnlcEWsxGQqNAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAHUw",
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "atomic": "30000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T22:59:38.231Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "validated"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_VALIDATED"
+    },
+    "allocation": {
+      "transaction": "98380fb65dda18ccf8b5c1793a0e337ddd855675bb98bf22250f93c5962ae8d9",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "30000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ"
+    }
+  },
+  {
+    "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+    "events": [
+      {
+        "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+        "id": "7a667f39-544f-4da9-b937-ce835aeb412f",
+        "at": "2026-12-15T22:59:00.350Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "request",
+          "resource": "/mpp/forecast"
+        }
+      },
+      {
+        "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+        "id": "de68bc15-b280-4262-8693-d31d44736be8",
+        "at": "2026-12-15T22:59:00.387Z",
+        "protocol": "mpp",
+        "observation": {
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "20000",
+          "kind": "challenge"
+        }
+      },
+      {
+        "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+        "id": "24e4cca6-1e52-4600-8895-979e0146c393",
+        "at": "2026-12-15T22:59:09.201Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "receipt",
+          "transaction": "278af77f8d29a2dadf7c91a598c01de0d5176524ecbae2cc2956ec7646ae37ae"
+        }
+      },
+      {
+        "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+        "id": "0d5a175e-043d-43af-b3c9-25864c451db6",
+        "at": "2026-12-15T22:59:09.834Z",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "delivery",
+          "result": "validated"
+        }
+      }
+    ],
+    "evidence": {
+      "transaction": "278af77f8d29a2dadf7c91a598c01de0d5176524ecbae2cc2956ec7646ae37ae",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-15T22:57:13.000Z",
+      "ledger": 6270356,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GDZ2ZKNO33XWGRQQUCWYZMLSOP45TJ4GFU37WMLGLHZ2HVUGOXHW5KSP",
+          "operationIndex": 0,
+          "eventIndex": 0,
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAADzrKmu3u9jRhCgrYyxcnP52aeGLTf7MWZZ86PWhnXPbgAAABIAAAAAAAAAABksCKD3+WlqwOJblNpv3y33uOSQtandOnlcEWsxGQqNAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAE4g",
+          "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ",
+          "atomic": "20000"
+        }
+      ]
+    },
+    "retrieved": "2026-12-15T22:59:09.835Z",
+    "source": "phase-two-demo",
+    "integrity": {
+      "financial": "matched",
+      "protocol": "receipt reported",
+      "delivery": "validated"
+    },
+    "reasons": {
+      "financial": "ONE_EXACT_TRANSFER",
+      "protocol": "SOURCE_REPORTED_RECEIPT",
+      "delivery": "CLIENT_VALIDATED"
+    },
+    "allocation": {
+      "transaction": "278af77f8d29a2dadf7c91a598c01de0d5176524ecbae2cc2956ec7646ae37ae",
+      "operationIndex": 0,
+      "eventIndex": 0,
+      "atomic": "20000",
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "recipient": "GAMSYCFA674WS2WA4JNZJWTP34W7POHESC22TXJ2PFOBC2ZRDEFI23BQ"
     }
   }
 ]

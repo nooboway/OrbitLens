@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 if (process.argv[2] !== "--authorize-disposable-testnet")
   throw Error("Authorization flag required");
+process.env.ORBIT_DB ??= "demo.sqlite";
 process.env.ORBIT_TOKEN = randomBytes(32).toString("hex");
 const api = spawn(process.execPath, ["dist/server.js"], {
   stdio: ["ignore", "pipe", "inherit"],

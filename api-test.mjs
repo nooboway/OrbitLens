@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { Store } from "./dist/core.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
@@ -5,8 +9,14 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 test("loopback collector authenticates writes and preserves one canonical event across retries", async () => {
   const token = randomBytes(32).toString("hex");
+  const dir = mkdtempSync(join(tmpdir(), "orbit-api-")),
+    file = join(dir, "db.sqlite"),
+    second = randomBytes(32).toString("hex");
+  const setup = new Store(file);
+  setup.register("second", second);
+  setup.db.close();
   const api = spawn(process.execPath, ["dist/server.js"], {
-    env: { ...process.env, ORBIT_TOKEN: token, ORBIT_DB: ":memory:" },
+    env: { ...process.env, ORBIT_TOKEN: token, ORBIT_DB: file },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const exited = once(api, "exit");
@@ -45,12 +55,26 @@ test("loopback collector authenticates writes and preserves one canonical event 
       (await post({ ...event, protocol: "x402" }, true)).status,
       409,
     );
-    const records = await (await fetch(url + "traces")).json();
+    assert.equal((await fetch(url + "traces")).status, 401);
+    const records = await (
+      await fetch(url + "traces", {
+        headers: { authorization: "Bearer " + token },
+      })
+    ).json();
+    const other = await (
+      await fetch(url + "traces", {
+        headers: { authorization: "Bearer " + second },
+      })
+    ).json();
+    assert.deepEqual(other, []);
+    const published = await (await fetch(url + "public")).json();
+    assert.ok(!published.some((r) => r.trace === event.trace));
     assert.equal(records.length, 1);
     assert.equal(records[0].events.length, 1);
     assert.equal(records[0].integrity.delivery, "unknown");
   } finally {
     api.kill();
     await exited;
+    rmSync(dir, { recursive: true, force: true });
   }
 });

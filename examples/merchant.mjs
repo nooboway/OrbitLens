@@ -43,7 +43,7 @@ const server = createServer(async (req, res) => {
     let response;
     if (req.url.startsWith("/mpp")) {
       const result = await mpp.charge({
-        amount: "0.001",
+        amount: "0.002",
         description: "Forecast",
         externalId: req.url,
       })(new Request(url, { headers: req.headers }));
@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
         scheme: "exact",
         network,
         asset,
-        amount: "10000",
+        amount: "30000",
         payTo: recipient,
         maxTimeoutSeconds: 60,
         extra: facilitator.getExtra(network) ?? {},

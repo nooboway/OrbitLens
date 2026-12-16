@@ -4,7 +4,7 @@
   "description": "Payment observability and reconciliation for Stellar testnet",
   "main": "instrument.mjs",
   "scripts": {
-    "test": "node --test tests.mjs archive-test.mjs api-test.mjs",
+    "test": "node --test tests.mjs archive-test.mjs api-test.mjs phase2-test.mjs",
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js"
   },
@@ -27,6 +27,14 @@
     "prettier": "3.10.3"
   },
   "bin": {
-    "orbitlens": "./cli.mjs"
-  }
+    "orbitlens": "./cli.mjs",
+    "stellar-orbitlens": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "instrument.mjs",
+    "dist",
+    "README.md",
+    "LICENSE"
+  ]
 }

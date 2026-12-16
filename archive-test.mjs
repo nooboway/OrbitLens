@@ -9,7 +9,7 @@ for (const protocol of ["mpp", "x402"]) {
     protocol +
       " historical archive contains two matched payments with distinct delivery outcomes",
     () => {
-      const rows = records.filter((r) => r.events[0].protocol === protocol);
+      const rows = records.filter((r) => r.events[0].protocol === protocol && (r.source??"local")==="local");
       const paid = rows.filter((r) => r.evidence);
       assert.equal(new Set(paid.map((r) => r.evidence.transaction)).size, 2);
       assert.deepEqual(
