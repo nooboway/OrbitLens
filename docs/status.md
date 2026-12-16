@@ -63,3 +63,17 @@ Verified the private GitHub main ref against aca4bb9bdb8bac681286c41041ed6eb65b1
 Local Node 24 checks passed with npm run build and npm test (15 passed, zero skipped). npm audit reported three high and one moderate findings, zero critical. The proposed Stellar SDK 17.5.0 change crosses major versions and npm offered no fix for @stellar/mpp or mppx. Retest both payment flows before accepting a major upgrade.
 
 Production uses npm ci and npm run build. Configure DATABASE_URL server-side only after confirming the target database and cost. Keep migration and client tokens out of the build. These checks add no hosted acceptance records.
+
+## Hosted release on 2026-12-16
+
+The production site is https://orbitlens-gamma.vercel.app. The new Supabase project in us-east-1 uses verified TLS on the session pooler for node migrate.mjs and the transaction pooler for the Vercel app. The dedicated runtime login has schema usage and table-specific grants. ORBIT_CA_BASE64 supplies the Supabase CLI production CA certificates to pg. The runtime DATABASE_URL omits sslmode so the driver retains the explicit CA. Both variables are sensitive in Vercel. Migration and test source credentials remain local under Windows user encryption. Signing keys stayed with the disposable testnet clients.
+
+Two migration passes returned identical counts of 3 sources, 15 traces, 48 events, 10 ledger entries, 10 allocations, 15 history rows and one external record. The original archive, CLI and Phase IV files are unchanged from aca4bb9. The hosted source added two private traces, eight events and two allocations. Concurrent duplicate event submissions returned HTTP 200 and added false. Both snapshots stayed identical.
+
+See hosted-evidence.json for the complete controlled testnet records. The x402 payment matched 30000 stroops and the client validated the response. MPP matched 20000 stroops and the client rejected the deliberately invalid response. Both classifications are receipt reported. Client timestamps run ahead of the hosted retrieval clock. Do not infer latency from those clocks.
+
+Vercel initially targeted production on project initialization. Both unintended builds were removed before production variables were configured. The first connected release passed private investigation at 1280 and 390 pixels. Its root served the offline archive. Excluding public/index.html from the Vercel upload restored the Next.js landing page in preview. The offline copy remains in Git.
+
+For repeat checks set ORBIT_URL to the production origin and run node hosted-test.mjs. For the two-record private source also supply ORBIT_TOKEN locally and run node connected-test.mjs. These checks initiate no payments.
+
+Production deployment dpl_BaxjCPLTvx2qXEynV5EtHeoSz1er passed both browser suites at 1280 and 390 pixels. The second deployment retrieved the same two private records without repeating the payments. The public API matched the original archive and anonymous private trace access returned 401.

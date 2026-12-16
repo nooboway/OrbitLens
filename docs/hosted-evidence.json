@@ -1,0 +1,174 @@
+[
+  {
+    "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+    "events": [
+      {
+        "at": "2026-12-16T12:44:46.981Z",
+        "id": "d05d9930-e6d2-415a-970c-1edb14f97ba8",
+        "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+        "protocol": "x402",
+        "observation": {
+          "kind": "request",
+          "resource": "/x402/forecast"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:47.713Z",
+        "id": "17032a0a-2b7e-435c-9cbc-79f2aa3346ce",
+        "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+        "protocol": "x402",
+        "observation": {
+          "kind": "challenge",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "30000",
+          "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:58.712Z",
+        "id": "9afd6bb7-e04e-42d3-a6f9-091d3db07c8d",
+        "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+        "protocol": "x402",
+        "observation": {
+          "kind": "receipt",
+          "check": "x402-accepted-terms",
+          "transaction": "39d87c64139b5ebacd9675d6da80cec200bb830f042536b2f25c3a4a87c2a27d"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:59.658Z",
+        "id": "9c0f85cc-f9ef-480b-bff7-7dc782ac12ac",
+        "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+        "protocol": "x402",
+        "observation": {
+          "kind": "delivery",
+          "result": "validated"
+        }
+      }
+    ],
+    "source": "private-hosted",
+    "reasons": {
+      "delivery": "CLIENT_VALIDATED",
+      "protocol": "CLIENT_CHECKED_X402_ACCEPTED_TERMS",
+      "financial": "ONE_EXACT_TRANSFER"
+    },
+    "evidence": {
+      "ledger": 6280266,
+      "status": "SUCCESS",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-16T12:43:04.000Z",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GCUFLRALVNNFW4LXRH3FBTNGWETVIDFZQLBEKLCUIGFN36I3UYQAYR3W",
+          "atomic": "30000",
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAACoVcQLq1pbcXeJ9lDNprEnVAy5gsJFLFRBit35G6YgDAAAABIAAAAAAAAAABvgCpfX7dJBiN+Ve7OHzx5Z759F2lQZ24lQTv78Ku9EAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAHUw",
+          "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O",
+          "eventIndex": 0,
+          "operationIndex": 0
+        }
+      ],
+      "transaction": "39d87c64139b5ebacd9675d6da80cec200bb830f042536b2f25c3a4a87c2a27d"
+    },
+    "integrity": {
+      "delivery": "validated",
+      "protocol": "receipt reported",
+      "financial": "matched"
+    },
+    "retrieved": "2026-12-16T12:43:06.436Z",
+    "allocation": {
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "atomic": "30000",
+      "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O",
+      "eventIndex": 0,
+      "transaction": "39d87c64139b5ebacd9675d6da80cec200bb830f042536b2f25c3a4a87c2a27d",
+      "operationIndex": 0
+    }
+  },
+  {
+    "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+    "events": [
+      {
+        "at": "2026-12-16T12:44:33.660Z",
+        "id": "ee9624a5-eb7c-49aa-9287-7df5f813aadc",
+        "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "request",
+          "resource": "/mpp/invalid"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:35.462Z",
+        "id": "8bd004b3-4785-4812-a166-8b259c68e1e3",
+        "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "challenge",
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "atomic": "20000",
+          "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:43.063Z",
+        "id": "d2de5f63-ee70-4cb4-b6f4-b220e5648b62",
+        "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "receipt",
+          "check": "mpp-credential-challenge",
+          "transaction": "725424773647448a8bee11063c8adec22cb059a7edb06a9623a4f124e960b891"
+        }
+      },
+      {
+        "at": "2026-12-16T12:44:44.040Z",
+        "id": "6d2ebe65-dd00-49c0-9009-186dd49771f7",
+        "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+        "protocol": "mpp",
+        "observation": {
+          "kind": "delivery",
+          "result": "invalid"
+        }
+      }
+    ],
+    "source": "private-hosted",
+    "reasons": {
+      "delivery": "CLIENT_INVALID",
+      "protocol": "CLIENT_CHECKED_MPP_CREDENTIAL_CHALLENGE",
+      "financial": "ONE_EXACT_TRANSFER"
+    },
+    "evidence": {
+      "ledger": 6280263,
+      "status": "SUCCESS",
+      "network": "stellar:testnet",
+      "closedAt": "2026-12-16T12:42:49.000Z",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "payer": "GCUFLRALVNNFW4LXRH3FBTNGWETVIDFZQLBEKLCUIGFN36I3UYQAYR3W",
+          "atomic": "20000",
+          "eventXdr": "AAAAAAAAAAHXkotywnA8z+r365/0701QSlWouXn8m0UOoshCtNHOYQAAAAEAAAAAAAAABAAAAA8AAAAIdHJhbnNmZXIAAAASAAAAAAAAAACoVcQLq1pbcXeJ9lDNprEnVAy5gsJFLFRBit35G6YgDAAAABIAAAAAAAAAABvgCpfX7dJBiN+Ve7OHzx5Z759F2lQZ24lQTv78Ku9EAAAADgAAAAZuYXRpdmUAAAAAAAoAAAAAAAAAAAAAAAAAAE4g",
+          "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O",
+          "eventIndex": 0,
+          "operationIndex": 0
+        }
+      ],
+      "transaction": "725424773647448a8bee11063c8adec22cb059a7edb06a9623a4f124e960b891"
+    },
+    "integrity": {
+      "delivery": "invalid",
+      "protocol": "receipt reported",
+      "financial": "matched"
+    },
+    "retrieved": "2026-12-16T12:42:50.800Z",
+    "allocation": {
+      "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "atomic": "20000",
+      "recipient": "GAN6ACUX27W5EQMI36KXXM4HZ4PFT347IXNFIGO3RFIE57X4FLXUJE5O",
+      "eventIndex": 0,
+      "transaction": "725424773647448a8bee11063c8adec22cb059a7edb06a9623a4f124e960b891",
+      "operationIndex": 0
+    }
+  }
+]

@@ -3,6 +3,10 @@ The machine economy, in focus.
 
 An agent can pay for a forecast and receive unusable JSON. OrbitLens connects client observations from x402 Exact and MPP Charge to independently retrieved Stellar transfer events. Payment DNA explains the financial match, reported protocol evidence and observed delivery separately.
 
+[Live OrbitLens](https://orbitlens-gamma.vercel.app) · [Release checks](docs/status.md) · [Evidence inventory](docs/evidence-manifest.json)
+
+The public explorer covers historical examples. Connect with a private source token to investigate hosted activity. The two hosted acceptance payments are separate from the historical totals. The [offline edition](public/index.html) is distributed in Git only.
+
 ## Run the application
 Use Node 24 and npm. From the repository root run:
 

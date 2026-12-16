@@ -6,6 +6,12 @@ import { event } from "../../../../schema.ts";
 const pool = process.env.DATABASE_URL
   ? new pg.Pool({
       connectionString: process.env.DATABASE_URL,
+      ssl: process.env.ORBIT_CA_BASE64
+        ? {
+            ca: Buffer.from(process.env.ORBIT_CA_BASE64, "base64").toString(),
+            rejectUnauthorized: true,
+          }
+        : undefined,
       max: 3,
       connectionTimeoutMillis: 5000,
     })

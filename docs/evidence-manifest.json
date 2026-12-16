@@ -93,6 +93,36 @@
           "ledger": 6276636
         }
       ]
+    },
+    {
+      "path": "docs/hosted-evidence.json",
+      "mode": "hosted-production-testnet",
+      "imported": false,
+      "traces": 2,
+      "transactions": [
+        {
+          "trace": "4b74fd74-7652-47eb-99ea-9617aeebde65",
+          "hash": "39d87c64139b5ebacd9675d6da80cec200bb830f042536b2f25c3a4a87c2a27d",
+          "ledger": 6280266,
+          "protocol": "receipt reported",
+          "expectedAtomic": "30000",
+          "observedAtomic": "30000",
+          "delivery": "validated",
+          "financial": "matched",
+          "retrieved": "2026-12-16T12:43:06.436Z"
+        },
+        {
+          "trace": "5e460fc3-099f-4b77-b44e-7f0b189e433e",
+          "hash": "725424773647448a8bee11063c8adec22cb059a7edb06a9623a4f124e960b891",
+          "ledger": 6280263,
+          "protocol": "receipt reported",
+          "expectedAtomic": "20000",
+          "observedAtomic": "20000",
+          "delivery": "invalid",
+          "financial": "matched",
+          "retrieved": "2026-12-16T12:42:50.800Z"
+        }
+      ]
     }
   ],
   "external": "public/external.json"
