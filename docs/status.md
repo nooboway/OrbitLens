@@ -51,3 +51,7 @@ A fresh Git archive passed npm ci, npm run build, npm run typecheck, npm run lin
 Ubuntu WSL discovered the executable via Stellar CLI 30.1.0 plugin ls and successfully invoked stellar orbitlens doctor with Node 22.22.1. Use Node 24 for normal setup. With cli.mjs executable and linked as stellar-orbitlens on PATH, the standalone argument syntax carries over. Native pay, trace and verify dispatch remain untested.
 
 The original Git checkpoint is b809dc0. The verified application changes are in 66197bb. See the MIT license and package-lock.json for dependency sources. SDK implementations are package dependencies under their respective licenses.
+
+## Production evidence inventory
+
+The consolidated inventory is evidence-manifest.json. The Phase IV snapshots were recovered from the original local PostgreSQL database. The two controlled test records are documented separately from the historical demonstration. The migration imports the 15 records in public/evidence.json and the separate Agent402 snapshot. The two CLI records and the two Phase IV records are release evidence and are outside the PostgreSQL import.

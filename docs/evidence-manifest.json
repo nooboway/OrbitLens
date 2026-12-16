@@ -1,0 +1,99 @@
+{
+  "datasets": [
+    {
+      "path": "public/evidence.json",
+      "mode": "historical",
+      "imported": true,
+      "traces": 15,
+      "transactions": [
+        {
+          "trace": "1e53f1d2-7b00-401e-9c4e-16dca62c236a",
+          "hash": "c3e8b3a97a99c4d943c72c480588fa0e36419eb6ec3f81c07dfe2a1173e6a7ac",
+          "ledger": 6270225
+        },
+        {
+          "trace": "2cfd9c64-5482-4107-baad-6d7335532455",
+          "hash": "763e030f08e6d32181356392a24a2741205cc5fd30cc343d702500d02b75bebc",
+          "ledger": 6270219
+        },
+        {
+          "trace": "6b1d61e9-5a5c-4f30-ae20-bca183672a7f",
+          "hash": "ff2eba47c75cdff42bcc140d93da8c609db0336e1ed78188223f02b1444fb6ee",
+          "ledger": 6270230
+        },
+        {
+          "trace": "fb552139-a63c-4ce1-a82b-e9f135e0317d",
+          "hash": "ca8294804b74c5280e4bf4103f82f08204ed33f0b6f54ffe6adf9c3161fef84e",
+          "ledger": 6270216
+        },
+        {
+          "trace": "232ab4b1-4e90-445f-864b-f4ab086eddea",
+          "hash": "c0fa1a157193eeb67597e5661ee6af507199b4cf91662677fa75c9f66963fb35",
+          "ledger": 6270364
+        },
+        {
+          "trace": "50f16e4d-481c-451c-9a4f-386af4eb0872",
+          "hash": "25abca242b4103229f3cbe2e52f03140faa12b2c13345a593ad725468c1a8a37",
+          "ledger": 6270387
+        },
+        {
+          "trace": "6f70a2a6-3a25-4768-a83c-8d9fcbfab18c",
+          "hash": "da0925c29f18162b123d03142338780c1c102e2c77030f255e60f1b945941606",
+          "ledger": 6270358
+        },
+        {
+          "trace": "ace2ba61-39dc-4569-8e58-35f1f3863004",
+          "hash": "664055d9eabf2d9ec50613b7d5a4631778c7edad78c95c95a866f239a7be1691",
+          "ledger": 6270390
+        },
+        {
+          "trace": "c40c9454-2f85-4917-ac8b-06efe5228353",
+          "hash": "98380fb65dda18ccf8b5c1793a0e337ddd855675bb98bf22250f93c5962ae8d9",
+          "ledger": 6270362
+        },
+        {
+          "trace": "cf0d1375-1e7c-47c7-8b01-9d791c246617",
+          "hash": "278af77f8d29a2dadf7c91a598c01de0d5176524ecbae2cc2956ec7646ae37ae",
+          "ledger": 6270356
+        }
+      ]
+    },
+    {
+      "path": "docs/cli-evidence.json",
+      "mode": "cli-testnet",
+      "imported": false,
+      "traces": 2,
+      "transactions": [
+        {
+          "trace": "002262c4-e38e-49e6-aa98-35781bb665ad",
+          "hash": "ce81c8d4a04239e4475f3df5b501a224a7692c28778560e4d03d1cf107a5a749",
+          "ledger": 6275297
+        },
+        {
+          "trace": "6f5bc7cb-b26d-4d58-bbed-377cd57f4609",
+          "hash": "465c1dbc800098237d11293b68de78e2c6b52fae57a6eec6d6b20960f2335902",
+          "ledger": 6275300
+        }
+      ]
+    },
+    {
+      "path": "docs/phase-iv-evidence.json",
+      "mode": "local-connected-testnet",
+      "imported": false,
+      "traces": 2,
+      "transactions": [
+        {
+          "trace": "a024aad9-00e5-41f6-8c37-4fe6cfd922a7",
+          "hash": "d6eb5ba2e235beab65c5cca70e3ae41cbec2e590b3790e47d194627620162ee6",
+          "ledger": 6276640
+        },
+        {
+          "trace": "fc90a67e-82ab-430c-b61e-cdec50027124",
+          "hash": "31d3ae1b7693c60f5d056ba1ca8206d91e7a8d2f2500db15e6d3ca1dba816d60",
+          "ledger": 6276636
+        }
+      ]
+    }
+  ],
+  "external": "public/external.json"
+}
