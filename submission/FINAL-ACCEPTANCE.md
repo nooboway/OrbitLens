@@ -1,4 +1,18 @@
-# Release review • 16 December 2026
+# Final candidate review · 16 December 2026
+
+The clean checkout at df47b93 passed npm ci, lint with no findings, TypeScript, 19 tests, the production build and submission verification. All 18 unique transfers matched fresh Stellar RPC results including event XDR. Across 23 controlled interactions there were nine settlements per protocol totaling 380,000 stroops, nine valid responses, seven invalid responses, two unknown outcomes and five challenge-only interactions. The 17 historical rows, two local, two hosted and two paired records remain separate. External wallet samples do not enter these totals.
+
+Public, historical and private Chrome checks passed at 1280 and 390 pixels. Both public comparison links worked without authentication. The connected check used the clean server with the hosted restricted role and a 45-second browser timeout. The PostgreSQL API suite and the replay of the two genuine testnet checkouts passed. No new financial execution was needed.
+
+After an encrypted application backup, an isolated hosted schema accepted migrations 001 and 002 and a second application of 002. The restricted login inserted both archived observations, handled duplicate reports and read the expected matched assessments. Another source query returned no records. The login lacked schema creation and response update/delete privileges. Anonymous and authenticated platform roles lacked response SELECT. The temporary schema was removed. The collector enforces per-source identity. Database privileges constrain the service account as a whole.
+
+The public comparison uses archived evidence. Separate tokens identify participants within the collector and do not certify independent ownership. The original client and merchant ran under one operator. See [dependencies](DEPENDENCIES.md) for three high and one moderate package entries. Owner eligibility, rights, final form checks and submission remain with the owner.
+
+## Prior checkpoints
+
+The following reports describe earlier builds, counts and media. They are retained for provenance.
+
+## Original release review • 16 December 2026
 
 | Gate | Evidence and limits |
 |---|---|

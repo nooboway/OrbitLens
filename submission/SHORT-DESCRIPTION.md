@@ -1,1 +1,1 @@
-OrbitLens follows x402 and MPP purchases on Stellar from request to receipt. Payment DNA compares independently matched transfers with client-reported delivery, so developers can find payments that settled but returned unusable results.
+OrbitLens connects x402 and MPP Charge checkout to Stellar RPC verification. Payment DNA shows whether funds moved, whether buyer and merchant response fingerprints agree, and whether the buyer could use the result.

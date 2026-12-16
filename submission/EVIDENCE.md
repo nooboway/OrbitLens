@@ -46,7 +46,7 @@ The examples use native test XLM. Each receipt is reported by the buyer. Deliver
 
 [Sanitized hosted investigation](../docs/hosted-evidence.json) for trace 4b74fd74-7652-47eb-99ea-9617aeebde65. The [private route](https://orbitlens-gamma.vercel.app/payments/4b74fd74-7652-47eb-99ea-9617aeebde65) requires the matching source. No credentials are needed for the file.
 
-See [all four datasets](../docs/evidence-manifest.json). For hosted rows, the manifest protocol field contains the correlation assessment. The rail is recorded in events[0].protocol.
+See [all five datasets](../docs/evidence-manifest.json). For hosted rows, the manifest protocol field contains the correlation assessment. The rail is recorded in events[0].protocol.
 
 
 ## Separate sprint records
