@@ -31,3 +31,8 @@ Combining the Agent Payments Dashboard and Checkout for the CLI ideas gives a de
 The public explorer contains 17 historical interactions. Across four distinct controlled datasets, 16 of 21 interactions matched unique settlements. Eight had validated responses, six had invalid responses and two had unknown delivery. Five stopped after the challenge. These are test cases. External mainnet indexing is limited and excluded.
 
 Suggested descriptive tags if supported: Agentic Payments, Developer Tooling, Payment Infrastructure, Analytics. No competition track is claimed. Development used AI assistance for engineering, testing and documentation.
+
+
+## Development preview
+
+OrbitLens now compares buyer and merchant response fingerprints alongside independent Stellar settlement checks. In a controlled testnet MPP purchase, both parties reported the same response, yet the client rejected it as an invalid forecast. A separate public mainnet view distinguishes provider totals from independently inspected wallet credits. See [evidence and scope](EVIDENCE.md#separate-sprint-records). These additions are on the development branch pending release review.

@@ -43,3 +43,12 @@ All five examples use native test XLM. Each receipt is reported by the buyer. De
 [Sanitized hosted investigation](../docs/hosted-evidence.json) for trace 4b74fd74-7652-47eb-99ea-9617aeebde65. The [private route](https://orbitlens-gamma.vercel.app/payments/4b74fd74-7652-47eb-99ea-9617aeebde65) requires the matching source. No credentials are needed for the file.
 
 See [all four datasets](../docs/evidence-manifest.json). For hosted rows, the manifest protocol field contains the correlation assessment. The rail is recorded in events[0].protocol.
+
+
+## Separate sprint records
+
+[Controlled testnet capture](../docs/sprint-testnet.json) contains two new traces outside the historical and connected totals. x402 paid 23,000 stroops on ledger 6284884 ([transaction](https://stellar.expert/explorer/testnet/tx/01d8214237914522c53502f0d04a6b437698af6982ee000299d702c70771aebf)). MPP paid 17,000 on 6284887 ([transaction](https://stellar.expert/explorer/testnet/tx/0c4857b8fde81c3586c63862f0b314fa6b1dfab346efcf46982db98cef065ccb)). Both were independently matched. The configured merchants used different ports and paths and shared a test recipient. Both digest pairs agreed. Only x402 returned a valid forecast.
+
+[Mainnet snapshot](../public/network.json) joins [Agent402 revenue](https://agent402.tools/api/revenue) and [daily data](https://agent402.tools/api/revenue/daily) with Horizon transaction success and wallet credit effects. Two live syncs retained the same seven hashes and cursor. One internal reference matched the recipient, USDC issuer and nominal amount. One older canary carries provider-reported x402 attribution. Five other transactions remain candidates. The provider's $0.017 external aggregate cannot be inferred from this sample. No attributable external Stellar MPP transaction was established.
+
+The first sync samples six recent payment operations plus explicit references. Subsequent runs advance a paging token, retain at most 60 hashes and flag possible truncation at 200 effects. The local snapshot is replaced only after successful reads. Commit and rebuild to publish. An interrupted process may leave a lock file. Check for an active writer before clearing it. This is a partial wallet view. Unrelated transfers, older payments, other wallets and off-chain delivery are outside its coverage.

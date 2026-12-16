@@ -21,3 +21,18 @@ On this release all 16 preserved transfers also matched fresh testnet RPC result
 A separate buyer installed the npm tarball, imported observer for both rails and returned missing source credential safely. The installed doctor command ran. Node CLI retrieved a hosted trace and verified ledger 6270219. Stellar CLI 30.1.0 under Ubuntu WSL dispatched the plugin, read the local CLI trace and verified that ledger. The pay check exercised refusal without approval only. Earlier controlled checkout records remain preserved. Native Windows plugin dispatch failed, so use node cli.mjs there.
 
 No new financial transactions or paid infrastructure were needed. No BUIDL was submitted and no competition terms were accepted.
+
+## Hardening branch review • 16 December 2026
+
+The following results are separate from the stable release above.
+
+| Environment | Result |
+|---|---|
+| Fresh Windows checkout 0fec06f | npm ci, lint (zero warnings), typecheck, 19 tests, production build and submission verification passed. Four dependency entries remain. |
+| Preserved data | 21 interactions, 16 matches split evenly by protocol, 340,000 stroops, eight validated, six invalid, two unknown and five challenge-only. No edits to prior archives. |
+| Local Chrome | App and historical browser suites passed at 1280 and 390. PostgreSQL API passed. Two new Node CLI purchases passed locally and both replays passed in a clean build. Merchant tokens could neither read buyer traces nor write buyer events. Buyer tokens could not submit merchant reports. |
+| WSL | Native Stellar plugin doctor, trace and verify reached ledger 6270219. Financial execution was tested through Node. Native Windows dispatch remains unverified. |
+| Existing production | Public and connected Chrome suites passed at both widths. The private run needed a 45-second timeout after an 8-second navigation timeout. This checks the existing release only. |
+| [Preview](https://orbitlens-ba5byagmu-nooboway.vercel.app) cf45d69 | Vercel reported Ready and authenticated health reported postgres. No live migration or hosted merchant activation. The preceding clean build differs in example settings, screenshots and trailing whitespace. |
+
+Hold promotion pending review, restricted-role migration testing on isolated hosted storage, and acceptance of dependency risk. No paid resources or competition submission. [Walkthrough and screenshots](PRODUCT-DEMO.md#two-responses-one-failed-validation).

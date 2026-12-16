@@ -49,3 +49,11 @@ Use a fresh browser, 1440 × 960, at https://orbitlens-gamma.vercel.app. Keep to
 **80s** Non-custodial. Evidence-driven. Protocol-aware. Built on Stellar.
 
 [Transfer references and limitations](EVIDENCE.md)
+
+
+## Two responses, one failed validation
+
+1. Open [Explorer on the preview](https://orbitlens-ba5byagmu-nooboway.vercel.app/explorer). Switch from historical Testnet to [Mainnet](screenshots/sprint-mainnet.png). Expand a wallet candidate and follow its Horizon link. Explain why a confirmed transfer leaves protocol and delivery unknown.
+2. Show the [local x402 replay](screenshots/sprint-x402.png). The ledger match, paired response digest and forecast validation all agree.
+3. Compare the [local MPP replay](screenshots/sprint-mpp.png). Both parties reported the same two bytes. The forecast was unusable even though settlement succeeded. Show the matching transaction in EVIDENCE.md.
+4. Run `node sprint-accept.mjs` after building for a fresh browser replay without signing. The screenshots use disposable local sources and do not imply a hosted merchant integration.

@@ -16,3 +16,8 @@ npm audit returned four affected package entries (three high, one moderate). Dir
 The TOML parser findings matter when untrusted TOML is parsed. The controlled path uses fixed testnet settings and accepts no arbitrary federation domains or TOML documents. The mppx findings concern gas charging paths outside this native Stellar XLM demonstration. These restrictions reduce exposure and do not repair upstream code.
 
 No compatible audit fix was offered. SDK 17.5.0 and mppx 0.8.2 fall outside the installed MPP peers ^15.1.0 and ^0.6.29. Retain the verified versions for this scope. Before broader use update MPP and its peers together and repeat both buyer, merchant and ledger decoding tests. This is a dependency review, not an independent security audit.
+
+
+## Sprint recheck
+
+Clean installation again reported three high and one moderate package entries. No dependency versions changed. The published @stellar/mpp 0.7.1 peer ranges still constrain the buyer SDK and mppx. A separate dry run with SDK 17.5.0, mppx 0.13.4 and viem 2.58.13 failed peer resolution because that viem expects optional mppx >=0.17.0. Repository development versions are not a published compatibility guarantee. No forced override was added. Repeat a coordinated upgrade when compatible releases are available.

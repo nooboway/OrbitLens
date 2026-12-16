@@ -49,3 +49,10 @@ Reuse that emitter throughout the purchase. The [complete client](examples/clien
 The public historical view includes 15 original interactions plus two CLI checkouts. Two local and two hosted acceptance traces are separate [evidence sets](submission/EVIDENCE.md). All 21 are controlled testnet interactions. The external mainnet snapshot is limited and excluded. Delivery and protocol observations rely on clients. Clock differences prevent reliable latency inference. No unrestricted checkout, MPP Sessions or mainnet signing.
 
 [MIT](LICENSE) · [Third-party notices](submission/NOTICES.md) · [Dependency review](submission/DEPENDENCIES.md)
+
+
+## Hardening preview
+
+Use [the sprint walkthrough](submission/PRODUCT-DEMO.md#two-responses-one-failed-validation) for the new views. In Explorer choose Mainnet for a manual Agent402 wallet snapshot. Testnet remains the default. Run `node external-index.mjs` from the repository root to refresh locally before rebuilding. Leave the previous snapshot in place on failure.
+
+After the production build, `node sprint-accept.mjs` replays two separately archived testnet checkouts against temporary local PostgreSQL-compatible storage and Next.js. It needs Chrome, free loopback ports 3498 and 55447 and access to Stellar for ledger lookup. Replay never signs or pays. See [checkout policy and merchant setup](submission/INTEGRATION.md#approved-testnet-checkout). The stable site and historical totals predate this branch.
