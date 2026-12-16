@@ -978,4 +978,3 @@ function PublicNetwork({ query }: { query: string }) {
 		</section>
 	);
 }
-
