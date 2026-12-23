@@ -18,7 +18,7 @@ Endpoint: `https://orbitlens-gamma.vercel.app/api/v1/health`
 Workflow: `.github/workflows/production-health.yml`
 
 - Schedule: `0 */8 * * *` (every eight hours at 00:00, 08:00 and 16:00 UTC).
-- Manual run: Actions -> **Production health** -> **Run workflow** (`workflow_dispatch`).
+- Manual run: Actions -> **Production health** -> **Run workflow** (`workflow_dispatch`). The optional `health_url` input defaults to the production endpoint and exists only to exercise the failure path against a controlled endpoint; normal manual and scheduled runs call production.
 - Runner script: `scripts/check-health.mjs`, using only Node.js built-ins and no secrets.
 - Validation: requires HTTP `200`, JSON fields `status=ok`, `mode=postgres`, `database=connected`, and a `Cache-Control` header containing `no-store`.
 - Retries: up to 3 attempts, 10 second timeout per request and bounded backoff (5 seconds, then 10 seconds) for transient failures. After the final attempt the step emits a GitHub error annotation and exits non-zero, failing the job.

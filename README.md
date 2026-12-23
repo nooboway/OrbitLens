@@ -60,3 +60,7 @@ The public historical view includes 15 original interactions plus two CLI checko
 Use [the sprint walkthrough](submission/PRODUCT-DEMO.md#two-responses-one-failed-validation) for the new views. In Explorer choose Mainnet for a manual Agent402 wallet snapshot. Testnet remains the default. Run `node external-index.mjs` from the repository root to refresh locally before rebuilding. Leave the previous snapshot in place on failure.
 
 After the production build, `node sprint-accept.mjs` replays two separately archived testnet checkouts against temporary local PostgreSQL-compatible storage and Next.js. It needs Chrome, free loopback ports 3498 and 55447 and access to Stellar for ledger lookup. Replay never signs or pays. See [checkout policy and merchant setup](submission/INTEGRATION.md#approved-testnet-checkout).
+
+## Production health monitoring
+
+See [production health monitoring](docs/health-monitoring.md) for the read-only PostgreSQL health endpoint, the eight-hour GitHub Actions schedule, failure-notification setup, Supabase free-tier pause limitations and project recovery steps.

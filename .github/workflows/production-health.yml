@@ -5,6 +5,12 @@ on:
     # Every 8 hours (00:00, 08:00, 16:00 UTC)
     - cron: "0 */8 * * *"
   workflow_dispatch:
+    inputs:
+      health_url:
+        description: "Optional diagnostic endpoint URL (defaults to production)"
+        required: false
+        type: string
+        default: "https://orbitlens-gamma.vercel.app/api/v1/health"
 
 permissions:
   contents: read
@@ -20,16 +26,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Check production health endpoint
         env:
-          HEALTH_URL: https://orbitlens-gamma.vercel.app/api/v1/health
+          HEALTH_URL: ${{ inputs.health_url || 'https://orbitlens-gamma.vercel.app/api/v1/health' }}
           HEALTH_ATTEMPTS: "3"
           HEALTH_TIMEOUT_MS: "10000"
           HEALTH_DELAY_MS: "5000"
