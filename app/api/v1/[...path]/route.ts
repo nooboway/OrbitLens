@@ -3,39 +3,80 @@ import archive from "../../../../public/evidence.json";
 import { digest, transaction, refresh, put, pairedBuyer, storeResponse } from "../../../../postgres.mjs";
 import { retrieve } from "../../../../verify.ts";
 import { event,merchantEvent } from "../../../../schema.ts";
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const ssl = process.env.ORBIT_CA_BASE64
+  ? {
+      ca: Buffer.from(process.env.ORBIT_CA_BASE64, "base64").toString(),
+      rejectUnauthorized: true,
+    }
+  : undefined;
 const pool = process.env.DATABASE_URL
   ? new pg.Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.ORBIT_CA_BASE64
-        ? {
-            ca: Buffer.from(process.env.ORBIT_CA_BASE64, "base64").toString(),
-            rejectUnauthorized: true,
-          }
-        : undefined,
+      ssl,
       max: 3,
       connectionTimeoutMillis: 5000,
     })
   : null;
+const HEALTH_TIMEOUT_MS = 4500;
+const NO_STORE = {
+  "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+  "CDN-Cache-Control": "no-store",
+  "Vercel-CDN-Cache-Control": "no-store",
+  Pragma: "no-cache",
+};
 function send(value: unknown, status = 200) {
-  return Response.json(value, {
-    status,
-    headers: { "Cache-Control": "private, no-store" },
+  return Response.json(value, { status, headers: NO_STORE });
+}
+async function databaseHealthy() {
+  if (!process.env.DATABASE_URL) return false;
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL,
+    ssl,
+    connectionTimeoutMillis: HEALTH_TIMEOUT_MS,
+    query_timeout: HEALTH_TIMEOUT_MS,
+    statement_timeout: HEALTH_TIMEOUT_MS,
   });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error("health timeout")),
+      HEALTH_TIMEOUT_MS,
+    );
+    timer.unref?.();
+  });
+  try {
+    await Promise.race([client.connect(), timeout]);
+    await Promise.race([
+      client.query("SELECT 1 FROM orbit.sources LIMIT 1"),
+      timeout,
+    ]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+    await client.end().catch(() => undefined);
+  }
 }
 async function handle(req: Request) {
   const url = new URL(req.url);
   const [route, id, extra] = url.pathname.split("/").slice(3);
   if (extra) return send({ error: "unknown route" }, 404);
   if (req.method === "GET" && route === "public") return send(archive);
-  if (!pool)
-    return route === "health"
-      ? send({ mode: "archive" })
-      : send({ error: "collector unavailable" }, 503);
-  if (route === "health")
-    return pool
-      .query("SELECT 1 FROM orbit.sources LIMIT 1")
-      .then(() => send({ mode: "postgres" }))
-      .catch(() => send({ error: "database unavailable" }, 503));
+  if (route === "health") {
+    if (!pool)
+      return send({ mode: "archive", database: "not-configured" });
+    return (await databaseHealthy())
+      ? send({ status: "ok", mode: "postgres", database: "connected" })
+      : send(
+          { status: "error", mode: "postgres", database: "unavailable" },
+          503,
+        );
+  }
+  if (!pool) return send({ error: "collector unavailable" }, 503);
   const auth = req.headers.get("authorization");
   if (!auth?.startsWith("Bearer "))
     return send({ error: "authentication required" }, 401);
