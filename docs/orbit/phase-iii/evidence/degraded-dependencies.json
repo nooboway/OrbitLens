@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "name": "procurement fails closed with 503 when database is not configured; legacy /api/v1/health contract preserved",
+      "ok": true,
+      "detail": {
+        "procurementStatus": 503,
+        "legacyHealth": {
+          "mode": "archive",
+          "database": "not-configured"
+        }
+      }
+    },
+    {
+      "name": "supplier discovery outage degrades to local offers with explicit warnings; decision still produced",
+      "ok": true,
+      "detail": {
+        "recommended": "local-offer",
+        "warnings": [
+          "Discovery request failed (http://127.0.0.1:9/api/route): TypeError",
+          "Discovery request failed (http://127.0.0.1:9/api/find?q=weather&k=5): TypeError"
+        ]
+      }
+    },
+    {
+      "name": "authentication remains required even when external discovery is unavailable",
+      "ok": true
+    }
+  ],
+  "timestamp": "2026-12-26T09:45:59.527Z",
+  "discoveryDegraded": {
+    "routeStatus": null,
+    "findStatus": null,
+    "retrievedAt": "2026-12-26T09:46:09.440Z",
+    "cacheHit": false,
+    "staleFallback": false,
+    "warnings": [
+      "Discovery request failed (http://127.0.0.1:9/api/route): TypeError",
+      "Discovery request failed (http://127.0.0.1:9/api/find?q=weather&k=5): TypeError"
+    ],
+    "offersFound": 0,
+    "findTools": 0,
+    "rawRouteRows": [],
+    "note": "Agent402 discovery data may be cached or stale; see cacheHit/staleFallback/retrievedAt. Provider fields are external metadata."
+  }
+}

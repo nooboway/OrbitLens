@@ -15,7 +15,7 @@ const DB_URL = `postgresql://postgres:postgres@127.0.0.1:${PG_PORT}/postgres`;
 const BASE = `http://127.0.0.1:${APP_PORT}`;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const dir = mkdtempSync(join(tmpdir(), "orbit-browser-"));
-const SHOTS = "docs/orbit/phase-ii/evidence/browser-screenshots";
+const SHOTS = "docs/orbit/phase-iii/evidence/browser-screenshots";
 mkdirSync(SHOTS, { recursive: true });
 const db = new PGlite(join(dir, "pg"));
 await db.waitReady;

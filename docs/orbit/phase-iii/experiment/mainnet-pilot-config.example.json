@@ -1,0 +1,36 @@
+{
+  "pilotId": "orbit-extraction-pilot-v1",
+  "version": 1,
+  "approved": false,
+  "ownerAuthorization": "",
+  "workloadId": "W-EXTRACT-TEXT-V1",
+  "maxPerPurchaseMicros": "10000",
+  "maxTotalMicros": "2000000",
+  "calibrationAttemptsPerSupplier": 20,
+  "comparativeTrialsPerArm": 4,
+  "arms": ["baseline_a_cheapest", "baseline_b_agent402_native", "orbit_outcome_adjusted"],
+  "suppliers": [
+    {
+      "supplierId": "api.sitecheck-api.workers.dev",
+      "endpoint": "https://api.sitecheck-api.workers.dev/api/extract",
+      "method": "POST",
+      "priceMicros": "4000",
+      "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "recipient": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+      "network": "stellar:pubnet"
+    },
+    {
+      "supplierId": "api.vextorium.com",
+      "endpoint": "https://api.vextorium.com/v1/extract-structured-data",
+      "method": "POST",
+      "priceMicros": "8000",
+      "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "recipient": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH",
+      "network": "stellar:pubnet"
+    }
+  ],
+  "allowedAssets": ["CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75"],
+  "allowedNetworks": ["stellar:pubnet"],
+  "expiresAt": "2027-01-15T00:00:00.000Z",
+  "createdAt": "2026-12-26T00:00:00.000Z"
+}

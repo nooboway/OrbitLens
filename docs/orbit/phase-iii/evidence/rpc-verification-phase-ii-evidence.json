@@ -1,0 +1,211 @@
+{
+  "file": "docs/orbit/phase-ii/evidence/testnet-lifecycle.json",
+  "checkedAt": "2026-12-26T09:46:16.908Z",
+  "transactions": 11,
+  "allTransactionsVerified": true,
+  "results": [
+    {
+      "label": "x402 forecast validated",
+      "tx": "28971899f0a8f12684abab8dd164285fc6cf1a2be48f0919b4f3539a9cbb2b86",
+      "found": true,
+      "ledger": 6448926,
+      "recordedLedger": 6448926,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "MPP forecast validated",
+      "tx": "8388c9d0ca0010f48b1b2573a009f2aa6f1828378150387e7eaeb6b055515ead",
+      "found": true,
+      "ledger": 6448928,
+      "recordedLedger": 6448928,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "20000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "MPP invalid delivery",
+      "tx": "7014a75370acd967e7793b49ccf80bd44297e406fdb6e90c09781e2659b8fe6f",
+      "found": true,
+      "ledger": 6448930,
+      "recordedLedger": 6448930,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "20000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative arm",
+      "tx": "d8ea3e4d00b43e898d6767912a55a9040cab557f6b536aeef47754294397806f",
+      "found": true,
+      "ledger": 6448933,
+      "recordedLedger": 6448933,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative arm",
+      "tx": "924cb8119b84f1627a9799b6d09b15f8ab402ea165584903148de7e1cd96fcc4",
+      "found": true,
+      "ledger": 6448936,
+      "recordedLedger": 6448936,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative arm",
+      "tx": "adb4dfdeeb9d1ea2a50736089c88464cab1e0047fb2dffc77363350776acbffc",
+      "found": true,
+      "ledger": 6448940,
+      "recordedLedger": 6448940,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative arm",
+      "tx": "e2f062305ae699b13bd4cb920615dd6046c350a5207d1a72a96f9ef494269120",
+      "found": true,
+      "ledger": 6448943,
+      "recordedLedger": 6448943,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative arm",
+      "tx": "3b62fc08eb2e565cac12098a046901b9229fad05bd440f4723094f4f11fe3f66",
+      "found": true,
+      "ledger": 6448947,
+      "recordedLedger": 6448947,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "30000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative Orbit arm",
+      "tx": "03636071bace93c1aed6b94494ce6e927056b64a691419dcfafa0c574203ff1b",
+      "found": true,
+      "ledger": 6448949,
+      "recordedLedger": 6448949,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "20000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative baseline invalid attempt",
+      "tx": "bb60ba5b02cef8de5864a2f0013c4aa3893c225f106fe04b73ac62c63b8b6eec",
+      "found": true,
+      "ledger": 6448951,
+      "recordedLedger": 6448951,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "20000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    },
+    {
+      "label": "comparative baseline accepted attempt",
+      "tx": "52ddc1e88d3c0f75eba488c5029e78ab4290494179fcfc7aa1ae241e78bd2fcc",
+      "found": true,
+      "ledger": 6448953,
+      "recordedLedger": 6448953,
+      "status": "SUCCESS",
+      "transfers": [
+        {
+          "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+          "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S",
+          "atomic": "20000"
+        }
+      ],
+      "matchLedger": true,
+      "matchStatus": true,
+      "ok": true
+    }
+  ],
+  "savingsCheck": {
+    "expectedSavingMicros": "2000",
+    "recordedSavingMicros": "2000",
+    "ok": true
+  }
+}

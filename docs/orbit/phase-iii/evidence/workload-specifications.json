@@ -1,0 +1,81 @@
+{
+  "probedAt": "2026-12-26T09:37:31.709Z",
+  "workloads": [
+    {
+      "id": "W-EXTRACT-TEXT-V1",
+      "title": "Structured field extraction from fixed forecast text",
+      "capabilityId": "page.extract",
+      "selected": true,
+      "taskInput": "Fixed short text: 'Austin, Texas forecast: temperature 19 degrees Celsius, humidity 48 percent, sunny with light wind.' Requested fields: temperature (number), humidity (number).",
+      "acceptanceCriteria": {
+        "validatorId": "extraction-fields-v1",
+        "criteriaVersion": 1,
+        "http": {
+          "statuses": [
+            200
+          ],
+          "contentTypes": [
+            "application/json"
+          ]
+        },
+        "json": {
+          "requiredFields": [
+            "temperature",
+            "humidity"
+          ],
+          "fieldTypes": {
+            "temperature": "number",
+            "humidity": "number"
+          },
+          "numericRanges": {
+            "temperature": {
+              "expected": 19,
+              "tolerance": 0
+            },
+            "humidity": {
+              "expected": 48,
+              "tolerance": 0
+            }
+          }
+        },
+        "latency": {
+          "maxMs": 15000
+        },
+        "content": {
+          "minLength": 2,
+          "maxLength": 131072
+        }
+      },
+      "groundTruth": {
+        "temperature": 19,
+        "humidity": 48
+      },
+      "note": "Both fields are numeric and validated exactly/within frozen tolerance; semantic narrative interpretation is not part of acceptance criteria.",
+      "supplierEquivalent": [
+        "api.sitecheck-api.workers.dev",
+        "api.vextorium.com"
+      ],
+      "equivalenceNotes": "Both accept same fixed text and requested fields; sitecheck returns top-level fields; vextorium wraps in data object; extraction-fields-v1 resolves both deterministically. Different model backends (sitecheck Llama 3.3 70B per OpenAPI; vextorium local AI) and different response wrappers remain sources of non-equivalence; numeric extraction fidelity may vary.",
+      "risks": [
+        "Seller terms not fully reviewed",
+        "Schema/text limits differ",
+        "Only two qualified Stellar-mainnet suppliers",
+        "Model extraction errors may cause legitimate invalid deliveries rather than supplier outage"
+      ]
+    },
+    {
+      "id": "W-WEATHER-BACKUP",
+      "title": "Current weather conditions (backup)",
+      "capabilityId": "weather.current",
+      "selected": false,
+      "reasonNotSelected": "Stellar-filtered sellers cover different sub-capabilities (Austin current conditions, aviation METAR/TAF, marine forecast/tide) and request/response schemas are not equivalent; only agentweather is explicitly current conditions."
+    },
+    {
+      "id": "W-SUMMARIZE-BACKUP",
+      "title": "Summarization (backup)",
+      "capabilityId": "summarize",
+      "selected": false,
+      "reasonNotSelected": "Agent402 free discovery returned 503 at Phase II preflight; not re-qualified in Phase III; no confirmed comparable Stellar-mainnet suppliers."
+    }
+  ]
+}

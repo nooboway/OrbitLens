@@ -1,0 +1,71 @@
+{
+  "mode": "execute-requested",
+  "generatedAt": "2026-12-26T09:43:43.880Z",
+  "mainnetEnableFlag": false,
+  "configPath": "docs/orbit/phase-iii/experiment/mainnet-pilot-config.example.json",
+  "configValid": false,
+  "validationErrors": [
+    "OWNER_AUTHORIZATION_REFERENCE_REQUIRED",
+    "CONFIG_NOT_APPROVED"
+  ],
+  "plan": {
+    "calibrationCalls": 40,
+    "comparativeCalls": 12,
+    "primaryCalls": 52,
+    "worstCaseCallsWithRetries": 78,
+    "expectedMicros": "288000",
+    "worstCaseMicros": "336000",
+    "withinCeiling": true,
+    "perSupplier": [
+      {
+        "supplierId": "api.sitecheck-api.workers.dev",
+        "calibrationCalls": 20,
+        "worstCaseComparativeCalls": 12,
+        "worstCaseMicros": "256000"
+      },
+      {
+        "supplierId": "api.vextorium.com",
+        "calibrationCalls": 20,
+        "worstCaseComparativeCalls": 12,
+        "worstCaseMicros": "256000"
+      }
+    ]
+  },
+  "configuredSuppliers": [
+    {
+      "supplierId": "api.sitecheck-api.workers.dev",
+      "endpoint": "https://api.sitecheck-api.workers.dev/api/extract",
+      "method": "POST",
+      "priceMicros": "4000",
+      "network": "stellar:pubnet",
+      "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "recipient": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI"
+    },
+    {
+      "supplierId": "api.vextorium.com",
+      "endpoint": "https://api.vextorium.com/v1/extract-structured-data",
+      "method": "POST",
+      "priceMicros": "8000",
+      "network": "stellar:pubnet",
+      "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "recipient": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH"
+    }
+  ],
+  "referenceVerification": null,
+  "ledger": {
+    "entries": 0,
+    "note": "no ledger (no paid execution)"
+  },
+  "blockers": [
+    "ORBIT_MAINNET_PILOT_ENABLE_NOT_YES",
+    "CONFIG_NOT_VALID_OR_NOT_OWNER_APPROVED",
+    "LIVE_MAINNET_EXECUTION_DISABLED_PENDING_SEPARATE_OWNER_AUTHORIZATION_AND_RELEASE"
+  ],
+  "note": "Dry-run only: no wallet secret read, no signature created, no HTTP 402 payment executed, no mainnet transaction broadcast. Live execution is disabled in Phase III pending explicit owner authorization checkpoint.",
+  "executionRefused": true,
+  "refusalReasons": [
+    "ORBIT_MAINNET_PILOT_ENABLE_NOT_YES",
+    "CONFIG_NOT_VALID_OR_NOT_OWNER_APPROVED",
+    "LIVE_MAINNET_EXECUTION_DISABLED_PENDING_SEPARATE_OWNER_AUTHORIZATION_AND_RELEASE"
+  ]
+}

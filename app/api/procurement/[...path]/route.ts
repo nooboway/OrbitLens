@@ -24,6 +24,7 @@ import {
   type CanonicalAcceptanceCriteria,
 } from "../../../orbit-lib/validator.ts";
 import { discoverAgent402 } from "../../../orbit-lib/agent402.ts";
+import { procurementLimiter, rateLimitRulesFor } from "../../../orbit-lib/rate-limit.ts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -218,6 +219,14 @@ async function handle(req: Request) {
   const authz = await auth(req);
   if ("error" in authz) return authz.error;
   const actor = authz.actor;
+  // Bounded process-local rate limiting (defence-in-depth; see rate-limit.ts).
+  const rl = procurementLimiter.check(rateLimitRulesFor(actor, req.method, resource, action));
+  if (!rl.allowed) {
+    return Response.json({ error: "rate limit exceeded", retryAfterSeconds: rl.retryAfterSeconds }, {
+      status: 429,
+      headers: { ...NO_STORE, "Retry-After": String(rl.retryAfterSeconds ?? 1) },
+    });
+  }
   try {
     if (resource === "whoami" && req.method === "GET") return send({ actor: { id: actor.id, orgId: actor.org_id, actor: actor.actor, role: actor.role } });
     if (resource === "validators" && !id && req.method === "GET") {

@@ -1,0 +1,23 @@
+# 15 — Free Validation and Historical Replay Results
+
+No mainnet/paid execution. This document records what was validated without spending, what each method can/cannot establish, and transferability to a mainnet pilot.
+
+## Methods and results
+
+| Method | What was done | Validates | Cannot validate | Independent? | Actual paid delivery? | Transferable to mainnet estimate? |
+|---|---|---|---|---|---|---|
+| Public supplier discovery + 402 quotes + OpenAPI docs | `scripts/orbit-phase3-suppliers.mjs` (2026-12-26) fresh Agent402 queries, direct unpaid 402 reads, OpenAPI fetch | Current supplier existence, endpoint, schema intent, listed/direct prices, Stellar mainnet asset/payTo/amount quote, exclusions (orthogonal no Stellar accept) | Actual response quality/accuracy/latency/rate limits/terms, live mainnet settlement execution | Public seller/Agent402 data; independent of Orbit code | No | Payment terms yes; quality/economics no |
+| Read-only Stellar mainnet verification | `mainnet-verification.ts` + test on public tx `a61d1e6c…` | Module correctly retrieves/decodes real mainnet SAC USDC transfer + verification/mismatch logic; real supplier payTo receives 0.002 USDC on mainnet | That Orbit can pay/sign; that this tx is an Orbit purchase or delivered acceptable content | Public chain + RPC | No (not our purchase; public reference only) | Technical verification yes; delivery/economics no |
+| Controlled Stellar testnet lifecycle (Phase II, preserved) | 11 genuine testnet txs ledgers 6448926–6448953; server-validated outcomes all; merchant attested 11/11; authoritative merchant 8/1, budget 1/1; controlled comparative realized savings 2,000 micro-USD (50%) | End-to-end policy/approval/execute/verify/validate/performance/savings mechanisms on real testnet; settled-invalid handling; x402/MPP rails | External supplier quality/independence; commercial savings; sample n=1 acceptable/arm; both suppliers share team wallet | Controlled team merchants, not independent | Yes testnet (friendbot XLM), no mainnet | Mechanics yes; economics no |
+| Synthetic counterfactual replay v2 (Phase III) | `scripts/orbit-phase3-economics.mjs`: 400 tasks/workload, 20-attempt calibration sampled, policies A–E + Orbit; 60-replicate calibration sensitivity | Decision/policy mechanics under assumptions; baseline comparison methods; abstention/seed sensitivity; break-even algebra | Real supplier behavior or market demand; external validity; B fixed accidentally strong in W1/W3 | Synthetic assumptions | No | No external transfer; identifies risks |
+| Historical Phase I/II evidence replay | RPC re-verification, engine tests, performance arithmetic re-derivation, simulation re-run | Reproducibility/integrity of existing evidence | External market value | Mixed controlled/synthetic | Testnet only | No mainnet economic estimate |
+| Failure injection / degraded dependency tests | DB missing 503, Agent402 unavailable warnings, oversized/malformed responses, invalid/missing attestation, budget rejection; testnet simulated? no simulated failure evidence used for supplier claims | Resilience/security behavior | External supplier reliability | Controlled local | No | Not used as supplier-quality evidence |
+| Competitor docs/primary pages | Research sources S01–S21 | Existing capabilities/maturity claims | Adoption, pricing fit, buyer WTP | Public vendor/OSS | No | Directional market context only |
+
+## Free validation conclusions
+
+- **Payment/settlement/validation mechanics are real and reproducible** on testnet and read-only mainnet (for verification), not merely mocked.
+- **External market economics remain completely unvalidated**: no genuine external supplier response was purchased/observed; supplier accuracy, latency, failure rate, terms compliance, rate limits on our workloads are unknown. Free 402 quotes prove payment terms only, not service quality.
+- **Synthetic replay gives negative/weak evidence for economic optimization**: Orbit abstained often (W1 31.7% mean, W3 90.0% mean across 60 calibration replicates; 100% in primary seed) and never beat both A and B across replicates; W2 matched C eval-only but lost to A all-in due calibration cost. Not external proof, but sufficient to reject claims of demonstrated savings advantage.
+- **Read-only mainnet evidence** confirms real x402 suppliers receive USDC via SAC transfers on Stellar mainnet and Orbit's verification decodes them correctly; also note it shows a supplier payTo receiving 0.002 USDC (likely some external payment, not ours—must not present as Orbit evidence of delivery).
+- **No free validation substitutes for paid external delivery evidence.** Owner must decide whether minimal paid pilot is worth executing; otherwise external validation stays NOT EXECUTED.

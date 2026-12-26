@@ -84,8 +84,8 @@ try {
   assert.equal((await fetch(`http://127.0.0.1:${APP_PORT}/api/procurement/whoami`)).status, 401);
   pass("authentication remains required even when external discovery is unavailable");
   degraded.app.kill();
-  mkdirSync("docs/orbit/phase-ii/evidence", { recursive: true });
-  writeFileSync("docs/orbit/phase-ii/evidence/degraded-dependencies.json", JSON.stringify(evidence, null, 2));
+  mkdirSync("docs/orbit/phase-iii/evidence", { recursive: true });
+  writeFileSync("docs/orbit/phase-iii/evidence/degraded-dependencies.json", JSON.stringify(evidence, null, 2));
   console.log("ORBIT DEGRADED DEPENDENCY TESTS PASSED");
 } catch (e) {
   console.error("ORBIT DEGRADED TEST FAILED:", e);

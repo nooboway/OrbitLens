@@ -1,0 +1,324 @@
+{
+  "version": "1.0.0",
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "provenance": "Locally authored synthetic forecast-style texts generated from fixed PRNG seed 2026122601. Not real supplier responses or live data. Ground truth known by construction.",
+  "fields": {
+    "temperature": {
+      "type": "number",
+      "unit": "C"
+    },
+    "humidity": {
+      "type": "number",
+      "unit": "percent"
+    }
+  },
+  "splits": {
+    "development": 4,
+    "calibration": 8,
+    "evaluation": 4,
+    "heldout_confirmation": 4
+  },
+  "leakageControls": "Development fixtures used only for validator/prompt-shape checks; calibration tasks may be used for supplier calibration only; evaluation tasks are never shown in calibration; heldout tasks reserved for optional confirmation and not scored in primary analysis. Repeated requests to identical inputs are treated as technical repeats nested within task, not independent tasks.",
+  "tasks": [
+    {
+      "id": "task-01",
+      "split": "development",
+      "inputText": "Austin, Texas forecast: temperature 26 degrees Celsius, humidity 61 percent, windy.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 26,
+        "humidity": 61
+      },
+      "conditionNarrative": "windy",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-02",
+      "split": "development",
+      "inputText": "Current conditions for Denver, Colorado: 19 C with 36% relative humidity and sunny skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 19,
+        "humidity": 36
+      },
+      "conditionNarrative": "sunny",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-03",
+      "split": "development",
+      "inputText": "Weather note (Seattle, Washington): temp 31C; humidity 78%; outlook sunny.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 31,
+        "humidity": 78
+      },
+      "conditionNarrative": "sunny",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-04",
+      "split": "development",
+      "inputText": "Miami, Florida forecast: temperature 16 degrees Celsius, humidity 56 percent, sunny.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 16,
+        "humidity": 56
+      },
+      "conditionNarrative": "sunny",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-05",
+      "split": "calibration",
+      "inputText": "Current conditions for Chicago, Illinois: 19 C with 32% relative humidity and light rain skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 19,
+        "humidity": 32
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-06",
+      "split": "calibration",
+      "inputText": "Weather note (Austin, Texas): temp 30C; humidity 68%; outlook partly cloudy.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 30,
+        "humidity": 68
+      },
+      "conditionNarrative": "partly cloudy",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-07",
+      "split": "calibration",
+      "inputText": "Denver, Colorado forecast: temperature 6 degrees Celsius, humidity 21 percent, light rain.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 6,
+        "humidity": 21
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-08",
+      "split": "calibration",
+      "inputText": "Current conditions for Seattle, Washington: 34 C with 57% relative humidity and overcast skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 34,
+        "humidity": 57
+      },
+      "conditionNarrative": "overcast",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-09",
+      "split": "calibration",
+      "inputText": "Weather note (Miami, Florida): temp 14C; humidity 41%; outlook windy.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 14,
+        "humidity": 41
+      },
+      "conditionNarrative": "windy",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-10",
+      "split": "calibration",
+      "inputText": "Chicago, Illinois forecast: temperature 10 degrees Celsius, humidity 89 percent, sunny.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 10,
+        "humidity": 89
+      },
+      "conditionNarrative": "sunny",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-11",
+      "split": "calibration",
+      "inputText": "Current conditions for Austin, Texas: 8 C with 43% relative humidity and overcast skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 8,
+        "humidity": 43
+      },
+      "conditionNarrative": "overcast",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-12",
+      "split": "calibration",
+      "inputText": "Weather note (Denver, Colorado): temp 23C; humidity 79%; outlook sunny.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 23,
+        "humidity": 79
+      },
+      "conditionNarrative": "sunny",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-13",
+      "split": "evaluation",
+      "inputText": "Seattle, Washington forecast: temperature 6 degrees Celsius, humidity 76 percent, overcast.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 6,
+        "humidity": 76
+      },
+      "conditionNarrative": "overcast",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-14",
+      "split": "evaluation",
+      "inputText": "Current conditions for Miami, Florida: 9 C with 23% relative humidity and windy skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 9,
+        "humidity": 23
+      },
+      "conditionNarrative": "windy",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-15",
+      "split": "evaluation",
+      "inputText": "Weather note (Chicago, Illinois): temp 24C; humidity 69%; outlook overcast.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 24,
+        "humidity": 69
+      },
+      "conditionNarrative": "overcast",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-16",
+      "split": "evaluation",
+      "inputText": "Austin, Texas forecast: temperature 5 degrees Celsius, humidity 68 percent, light rain.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 5,
+        "humidity": 68
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-17",
+      "split": "heldout_confirmation",
+      "inputText": "Current conditions for Denver, Colorado: 24 C with 57% relative humidity and light rain skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 24,
+        "humidity": 57
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-18",
+      "split": "heldout_confirmation",
+      "inputText": "Weather note (Seattle, Washington): temp 9C; humidity 81%; outlook light rain.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 9,
+        "humidity": 81
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-19",
+      "split": "heldout_confirmation",
+      "inputText": "Miami, Florida forecast: temperature 7 degrees Celsius, humidity 76 percent, light rain.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 7,
+        "humidity": 76
+      },
+      "conditionNarrative": "light rain",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    },
+    {
+      "id": "task-20",
+      "split": "heldout_confirmation",
+      "inputText": "Current conditions for Chicago, Illinois: 8 C with 46% relative humidity and windy skies.",
+      "requestedFields": [
+        "temperature",
+        "humidity"
+      ],
+      "groundTruth": {
+        "temperature": 8,
+        "humidity": 46
+      },
+      "conditionNarrative": "windy",
+      "authoredProvenance": "Authored synthetic benchmark text generated deterministically for Phase III; no personal data, no scraped content, no real forecast claim."
+    }
+  ]
+}

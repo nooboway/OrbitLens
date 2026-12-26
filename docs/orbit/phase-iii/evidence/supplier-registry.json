@@ -1,0 +1,572 @@
+{
+  "probedAt": "2026-12-26T09:37:31.709Z",
+  "costUsd": 0,
+  "note": "Free read-only discovery and unauthenticated HTTP 402 challenge/read of public OpenAPI docs. No payment, no signature, no mainnet spend.",
+  "suppliers": [
+    {
+      "supplierId": "api.sitecheck-api.workers.dev",
+      "displayName": "SiteCheck API",
+      "category": "structured extraction (LLM-backed)",
+      "endpoint": "https://api.sitecheck-api.workers.dev/api/extract",
+      "method": "POST",
+      "requestSchema": {
+        "source": "seller OpenAPI (public, fetched read-only)",
+        "body": {
+          "text": "Austin, Texas forecast: temperature 19 degrees Celsius, humidity 48 percent, sunny with light wind.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "temperature": {
+                "type": "number"
+              },
+              "humidity": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "temperature",
+              "humidity"
+            ]
+          }
+        }
+      },
+      "responseSchemaDeclared": {
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "object",
+            "description": "One key per field you asked for",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checkedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "responseSchemaNote": "Structured data from a web page (url) or your own text: give a schema of up to 20 field names with what each holds, and get a JSON object with exactly those fields, null where the text does not state one. Llama 3.3 70B. Text is capped at 12,000 characters; a model answer that is not JSON is retried once, then not charged.",
+      "advertisedPrice": {
+        "usd": 0.004,
+        "micros": "4000",
+        "executeVia": "$0.01 route-execute"
+      },
+      "paymentAsset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "paymentNetwork": "stellar:pubnet",
+      "paymentProtocol": "x402 v2 exact",
+      "paymentRecipient": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+      "paymentAmountAtomic": "40000",
+      "settlementRequirements": "Stellar mainnet USDC SAC transfer; maxTimeoutSeconds 300; facilitator/broadcast semantics not exercised",
+      "authentication": "none required (wallet pays per call)",
+      "rateLimitsPublished": null,
+      "serviceRestrictions": "Text capped at 12,000 characters per OpenAPI description; seller terms not fully reviewed",
+      "termsUrl": "https://api.sitecheck-api.workers.dev/ (operator terms page not verified in depth)",
+      "freeEvaluationMechanisms": "Public OpenAPI docs + unauthenticated 402 quote only; no free paid call observed",
+      "availabilityEvidence": {
+        "httpStatus": 402,
+        "contentType": "application/json",
+        "elapsedMs": 1295,
+        "probedAt": "2026-12-26T09:37:31.709Z"
+      },
+      "independenceEvidence": "Distinct Stellar payTo and seller hostname from vextorium; corporate/operator independence not verified",
+      "discoveryTimestamp": "2026-12-26T09:37:31.709Z",
+      "quote": {
+        "url": "https://api.sitecheck-api.workers.dev/api/extract",
+        "status": 402,
+        "elapsedMs": 1295,
+        "contentType": "application/json",
+        "x402": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://api.sitecheck-api.workers.dev/api/extract",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "amount": "4000",
+              "payTo": "J8vnmBx4pS1X7UUBTfz1yWBKiw69Dj2yRGRHDaXBRdhR",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:5042",
+              "asset": "0x3600000000000000000000000000000000000000",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:137",
+              "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:42161",
+              "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:480",
+              "asset": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:10",
+              "asset": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:42220",
+              "asset": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+              "amount": "4000",
+              "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "stellar:pubnet",
+              "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+              "amount": "40000",
+              "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "xrpl:0",
+              "asset": "524C555344000000000000000000000000000000",
+              "amount": "0.004",
+              "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "xrpl:0",
+              "asset": "XRP",
+              "amount": "4973",
+              "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+              "maxTimeoutSeconds": 300
+            }
+          ]
+        },
+        "stellarAccepts": [
+          {
+            "scheme": "exact",
+            "network": "stellar:pubnet",
+            "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+            "amount": "40000",
+            "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+            "maxTimeoutSeconds": 300
+          }
+        ]
+      },
+      "openapi": {
+        "status": 200,
+        "apiTitle": "SiteCheck API",
+        "apiVersion": "1.2.0",
+        "operationSummary": "Extract structured fields from a web page or text",
+        "operationDescription": "Structured data from a web page (url) or your own text: give a schema of up to 20 field names with what each holds, and get a JSON object with exactly those fields, null where the text does not state one. Llama 3.3 70B. Text is capped at 12,000 characters; a model answer that is not JSON is retried once, then not charged.",
+        "requestSchema": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Web page to read (or text)"
+            },
+            "text": {
+              "type": "string",
+              "description": "Text to read (up to 12,000 characters), instead of url"
+            },
+            "schema": {
+              "type": "object",
+              "description": "Field name to what the field holds, up to 20 fields"
+            },
+            "instructions": {
+              "type": "string",
+              "description": "Optional extra instructions, up to 500 characters"
+            }
+          },
+          "required": [
+            "schema"
+          ]
+        },
+        "response200Schema": {
+          "type": "object",
+          "properties": {
+            "fields": {
+              "type": "object",
+              "description": "One key per field you asked for",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean",
+                  "array",
+                  "null"
+                ]
+              }
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "checkedAt": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "responseExample": {
+          "fields": {
+            "invoice_number": "INV-2026-0042",
+            "total": 1250,
+            "currency": "EUR",
+            "due_date": "2026-10-31"
+          },
+          "model": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+          "checkedAt": "2026-10-14T05:12:24.660Z",
+          "note": "Values come from the text only; a null means the text does not state it. Check important values against the source."
+        },
+        "xPaymentInfo": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.004"
+          },
+          "protocols": 1
+        }
+      }
+    },
+    {
+      "supplierId": "api.vextorium.com",
+      "displayName": "Vextorium",
+      "category": "structured extraction (local AI)",
+      "endpoint": "https://api.vextorium.com/v1/extract-structured-data",
+      "method": "POST",
+      "requestSchema": {
+        "source": "seller OpenAPI (public, fetched read-only)",
+        "body": {
+          "text": "Austin, Texas forecast: temperature 19 degrees Celsius, humidity 48 percent, sunny with light wind.",
+          "fields": [
+            "temperature",
+            "humidity"
+          ]
+        }
+      },
+      "responseSchemaDeclared": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Requested fields as keys; values as found in the text (string, number or null)",
+            "additionalProperties": true
+          },
+          "found_fields": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "responseSchemaNote": "Structured data extraction with local AI: give a text and a list of field names, get a JSON object with those fields (null when absent).",
+      "advertisedPrice": {
+        "usd": 0.008,
+        "micros": "8000",
+        "executeVia": "$0.05 route-execute"
+      },
+      "paymentAsset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+      "paymentNetwork": "stellar:pubnet",
+      "paymentProtocol": "x402 v2 exact",
+      "paymentRecipient": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH",
+      "paymentAmountAtomic": "80000",
+      "settlementRequirements": "Stellar mainnet USDC SAC transfer; maxTimeoutSeconds 300",
+      "authentication": "none required (wallet pays per call)",
+      "rateLimitsPublished": null,
+      "serviceRestrictions": "Seller terms not fully reviewed",
+      "termsUrl": "https://api.vextorium.com/",
+      "freeEvaluationMechanisms": "Public OpenAPI docs + unauthenticated 402 quote only; no free paid call observed",
+      "availabilityEvidence": {
+        "httpStatus": 402,
+        "contentType": "application/json; charset=utf-8",
+        "elapsedMs": 1103,
+        "probedAt": "2026-12-26T09:37:31.709Z"
+      },
+      "independenceEvidence": "Distinct Stellar payTo and seller hostname from sitecheck; corporate/operator independence not verified",
+      "discoveryTimestamp": "2026-12-26T09:37:31.709Z",
+      "quote": {
+        "url": "https://api.vextorium.com/v1/extract-structured-data",
+        "status": 402,
+        "elapsedMs": 1103,
+        "contentType": "application/json; charset=utf-8",
+        "x402": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://api.vextorium.com/v1/extract-structured-data",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "amount": "8000",
+              "payTo": "0x9b9B3F22BEBD1e3E528C2759a2ca34cD2e0184A1",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "amount": "8000",
+              "payTo": "v7RJFSS2ctkhn8qqQDNBAUMP6BBupZkgHDJsPuEWrgz",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "xrpl:0",
+              "asset": "524C555344000000000000000000000000000000",
+              "amount": "0.008",
+              "payTo": "rEac5rTEr7y81iEyrMTrHCRbnktSE2pNCp",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "xrpl:0",
+              "asset": "XRP",
+              "amount": "6160",
+              "payTo": "rEac5rTEr7y81iEyrMTrHCRbnktSE2pNCp",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "stellar:pubnet",
+              "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+              "amount": "80000",
+              "payTo": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:137",
+              "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+              "amount": "8000",
+              "payTo": "0x9b9B3F22BEBD1e3E528C2759a2ca34cD2e0184A1",
+              "maxTimeoutSeconds": 300
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:10",
+              "asset": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+              "amount": "8000",
+              "payTo": "0x9b9B3F22BEBD1e3E528C2759a2ca34cD2e0184A1",
+              "maxTimeoutSeconds": 604900
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:5042",
+              "asset": "0x3600000000000000000000000000000000000000",
+              "amount": "8000",
+              "payTo": "0x9b9B3F22BEBD1e3E528C2759a2ca34cD2e0184A1",
+              "maxTimeoutSeconds": 604900
+            }
+          ]
+        },
+        "stellarAccepts": [
+          {
+            "scheme": "exact",
+            "network": "stellar:pubnet",
+            "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+            "amount": "80000",
+            "payTo": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH",
+            "maxTimeoutSeconds": 300
+          }
+        ]
+      },
+      "openapi": {
+        "status": 200,
+        "apiTitle": "Vextorium — pay-per-call data APIs for AI agents",
+        "apiVersion": "1.0.0",
+        "operationSummary": "Structured data extraction",
+        "operationDescription": "Structured data extraction with local AI: give a text and a list of field names, get a JSON object with those fields (null when absent).",
+        "requestSchema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "Source text (invoice, email, message...)"
+            },
+            "fields": {
+              "type": "array",
+              "description": "Field names to extract",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "text",
+            "fields"
+          ]
+        },
+        "response200Schema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Requested fields as keys; values as found in the text (string, number or null)",
+              "additionalProperties": true
+            },
+            "found_fields": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "responseExample": {
+          "data": {
+            "invoice_number": "2026-117",
+            "company": "Acme Ltd",
+            "amount": 1250.5,
+            "currency": "EUR",
+            "date": "2026-09-12"
+          },
+          "found_fields": 5,
+          "model": "Qwen3-4B (local)"
+        },
+        "xPaymentInfo": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.008000"
+          },
+          "protocols": 2
+        }
+      }
+    },
+    {
+      "supplierId": "mono.orthogonal.com",
+      "displayName": "Orthogonal context-dev",
+      "category": "web extraction",
+      "endpoint": "https://mono.orthogonal.com/mpp/context-dev/web/extract",
+      "method": "POST",
+      "excluded": true,
+      "exclusionReason": "Listed under Agent402 network=stellar filter but direct 402 quote contained no stellar:pubnet accept (stellarAccepts empty). Not executable on the authorized rail; excluded from economic comparison.",
+      "advertisedPrice": {
+        "usd": 0.03
+      },
+      "availabilityEvidence": {
+        "httpStatus": 402,
+        "contentType": "application/problem+json; charset=utf-8"
+      },
+      "quote": {
+        "url": "https://mono.orthogonal.com/mpp/context-dev/web/extract",
+        "status": 402,
+        "elapsedMs": 897,
+        "contentType": "application/problem+json; charset=utf-8",
+        "stellarAccepts": []
+      }
+    }
+  ],
+  "discoveryNotes": [],
+  "exclusions": [
+    {
+      "seller": "http--forest-gas-station--lcjl27p8lmjs.code.run",
+      "reason": "Listed price $0, payable unknown; not an executable Stellar x402 offer; not qualified."
+    },
+    {
+      "seller": "agent-utilities.agent-utilities.workers.dev",
+      "reason": "Listed price $0, payable unknown; not executable Stellar offer; not qualified."
+    },
+    {
+      "seller": "mono.orthogonal.com",
+      "reason": "Direct 402 quote had no stellar:pubnet accept despite Agent402 network=stellar filter; excluded."
+    },
+    {
+      "seller": "api.sitecheck-api.workers.dev GET /api/tables",
+      "reason": "Different capability (table extraction) than fixed text field extraction; not equivalent."
+    },
+    {
+      "seller": "api.vextorium.com /v1/wikidata-entity",
+      "reason": "Entity lookup, not text field extraction; excluded."
+    },
+    {
+      "seller": "weather candidates",
+      "reason": "agentweather current conditions vs healthtravel METAR/TAF vs fadeandco marine forecast are different sub-capabilities; weather held as backup, not primary."
+    }
+  ]
+}

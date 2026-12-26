@@ -31,6 +31,6 @@ if (evidence.comparative) {
   if (!savingsCheck.ok) ok = false;
 }
 const out = { file, checkedAt: new Date().toISOString(), transactions: evidence.cases.length, allTransactionsVerified: results.every((r) => r.ok), results, savingsCheck };
-writeFileSync("docs/orbit/phase-ii/evidence/rpc-verification.json", JSON.stringify(out, null, 2));
+writeFileSync("docs/orbit/phase-iii/evidence/rpc-verification-phase-ii-evidence.json", JSON.stringify(out, null, 2));
 console.log(JSON.stringify({ transactions: out.transactions, allTransactionsVerified: out.allTransactionsVerified, savingsCheck, failed: results.filter((r) => !r.ok) }, null, 2));
 if (!ok) process.exitCode = 1;

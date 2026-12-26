@@ -1,0 +1,153 @@
+{
+  "accessedDate": "2026-12-26",
+  "method": "Primary public web pages fetched directly via HTTPS; some vendor pages failed to fetch (Coinbase CDP docs, Visa, Mastercard, Coupa) and are marked unavailable rather than assumed. No paid research services used. Search tool unavailable (HTTP 402), so known primary URLs were fetched directly; competitor absence is not inferred from failed/missing pages.",
+  "sources": [
+    {
+      "id": "S01", "name": "x402 official site", "url": "https://www.x402.org/", "publicationDate": "page states last updated 2026-12-07",
+      "capability": "Open HTTP 402 payment standard; middleware one-line paywall; stablecoin payments across EVM, Solana and other chains; facilitator model; no protocol fees; no accounts.",
+      "evidence": "Page describes 402 flow, zero protocol fees, production-ready claim, member/trusted-by logos including Stripe/Vercel/Cloudflare/AWS.",
+      "maturity": "Operational (vendor claim, not independently audited here)", "limitations": "Marketing page; no supplier quality/selection/outcome verification features described; production-ready claim is self-reported.",
+      "relevance": "Payment rail underlying Orbit settlement verification; no procurement intelligence."
+    },
+    {
+      "id": "S02", "name": "x402 documentation", "url": "https://docs.x402.org/", "publicationDate": null,
+      "capability": "Buyer/seller flow: 402 challenge, payment payload, facilitator verify/settle, resource delivered; Apache-2.0 standard docs; batch settlement on EVM.",
+      "evidence": "Docs explicitly enumerate use cases and flow; zero built-in fees stated.",
+      "maturity": "Operational documentation", "limitations": "Payment standard only; does not evaluate delivery quality or supplier performance.",
+      "relevance": "Confirms Orbit's settlement verification is complementary to x402, not a competing feature."
+    },
+    {
+      "id": "S03", "name": "Agent402 hosted site", "url": "https://agent402.tools/", "publicationDate": null,
+      "capability": "500+ pay-per-call tools, free /api/find and /api/route neutral smart order router across crawled x402 sellers, health-aware ranking, leaderboard, MCP, paid x402/MPP/card/PoW, signed receipts on direct routes, seller index, tollbooth.",
+      "evidence": "Live home page exposes find/route/leaderboard, single wallet across chains, receipt/verification features, uptime/payment stats (self-reported), x402 across 11 chains incl Stellar, MPP on Tempo/Base/Celo/card.",
+      "maturity": "Operational (live hosted service; self-reported metrics)", "limitations": "Router ranking is provider-side crawl/health/score and settled-volume based, not Orbit-style server-validated acceptance criteria per buyer workload; external seller payouts direct; metrics self-reported; free discovery can be throttled (observed 503/429).",
+      "relevance": "Closest direct adjacency for supplier discovery/routing; Orbit can use it as discovery source and compares against its native ranking as Baseline B."
+    },
+    {
+      "id": "S04", "name": "Agent402 GitHub repository", "url": "https://github.com/MikeyPetrillo/Agent402", "publicationDate": "active repo, inspected 2026-12-25/26",
+      "capability": "Open-source server (AGPL-3.0-or-later) with signed Ed25519 receipts, response digest binding, attest endpoints, buyer MCP SDK (MIT) with local spend caps ($0.50/call, $5/day, $2/day/seller, auto-pay <$0.05 known seller), router, paid tools.",
+      "evidence": "README documents receipt signing over route/request/answer sha256/price/rail/payer/address/settlement; local MCP pay.fetch signs directly to seller; spend guard caps; AGPL server vs MIT packages.",
+      "maturity": "Operational open source", "limitations": "Receipts attest Agent402-hosted direct calls; router executes other sellers only via local MCP; receipt semantics are provider/platform-bound; AGPL server not copied into Orbit.",
+      "relevance": "Shows receipts and spend caps exist in adjacent tooling; Orbit's differentiator must be buyer-side cross-supplier acceptance verification, policy/approval integration, and baseline-equivalent metrics—not payments/receipts alone."
+    },
+    {
+      "id": "S05", "name": "Machine Payments Protocol (MPP) documentation index", "url": "https://mpp.dev/", "publicationDate": null,
+      "capability": "Open HTTP 402 standard co-authored by Tempo and Stripe; charge/session/subscription intents; payment methods include Tempo, Stripe cards/SPT, Lightning, EVM, Solana, XRPL, Stellar SEP-41; discovery, identity attestations, refunds, relays, budgets; SDKs TS/Python/Rust/Go/Ruby.",
+      "evidence": "Docs index lists native primitives and guides; MPP vs x402 comparison; spend budgets and identity extensions.",
+      "maturity": "Operational standard with draft areas (Stellar channel spec in progress)", "limitations": "Payment protocol and identity/refund primitives, not supplier quality/outcome-adjusted procurement; Stellar channel contract experimental/unaudited per page.",
+      "relevance": "Competes/complements x402 on payment rail; Orbit should remain rail-agnostic evidence layer rather than add protocols."
+    },
+    {
+      "id": "S06", "name": "MPP Stellar SEP-41 payment method docs", "url": "https://mpp.dev/payment-methods/stellar.md", "publicationDate": null,
+      "capability": "Stellar charge (pull/push, fee sponsorship, ~5s finality) and channel/session intents; any SEP-41 token incl USDC SAC/XLM; @stellar/mpp reference implementation; maxFeeBumpStroops; replay store.",
+      "evidence": "Documents client signs SEP-41 transfer auth entries, server verifies/broadcasts; feePayer config; channel contract open/session/close; explicit warning channel contract experimental and unaudited; session spec in progress.",
+      "maturity": "Charge operational; channel/session spec in progress/experimental", "limitations": "Channel contract unaudited; no procurement selection/validation.",
+      "relevance": "Confirms Orbit's testnet MPP integration aligns with Stellar's official method; no need for channel feature."
+    },
+    {
+      "id": "S07", "name": "Stripe Agentic Commerce docs", "url": "https://docs.stripe.com/agentic-commerce", "publicationDate": null,
+      "capability": "Agent wallet, embedded checkout, WebMCP payments, seller retail/bookings/MPP/x402 machine payments, Shared Payment Tokens scoped grants, agent payment detection, catalog feed, UCP.",
+      "evidence": "Docs list buyer/seller integrations and concepts; SPTs scoped grants; catalog feed for agent discovery.",
+      "maturity": "Operational product family (availability varies by integration/country)", "limitations": "Focus on merchant checkout/payment credentials; no cross-supplier API quality validation or outcome-adjusted supplier selection described.",
+      "relevance": "Strong incumbent in agent checkout/payment controls; Orbit not competing on card checkout or wallets."
+    },
+    {
+      "id": "S08", "name": "Stripe Machine Payments docs", "url": "https://docs.stripe.com/payments/machine", "publicationDate": null,
+      "capability": "Accept MPP and x402 payments; SPT cards (min $0.50), stablecoin MPP on Tempo/Solana and x402 on Base, min settlement 0.01 OUSD; refunds API; reporting; Connect platforms.",
+      "evidence": "Table of networks/currencies; limits; availability caveats (US states except NY, international approval); refunds via Stripe API.",
+      "maturity": "Operational with geographic/asset constraints", "limitations": "Stripe stablecoin rails listed do not include Stellar; card minimum $0.50 makes sub-cent API calls impractical via SPT; no supplier selection/validation.",
+      "relevance": "Payment/refund/checkout incumbent; Orbit's Stellar micro-payment focus is distinct but smaller ecosystem."
+    },
+    {
+      "id": "S09", "name": "Coinbase AgentKit GitHub", "url": "https://github.com/coinbase/agentkit", "publicationDate": "active repo, inspected 2026-12-26",
+      "capability": "Framework-agnostic AI agent wallet toolkit; 50+/30+ action providers, wallet providers CDP/Privy/viem; x402 payments; Apache-2.0; languages TS/Python; integrations LangChain/Vercel AI/MCP etc.",
+      "evidence": "README explicitly: 'AgentKit does not gate transfers behind human approval, enforce spend caps, or allowlist destinations'; prompt injection risk warning; guardrails middleware suggested as developer responsibility.",
+      "maturity": "Operational/experimental SDK (README calls novel and experimental)", "limitations": "No built-in procurement policy/budget/approval/allowlist controls; no supplier quality evaluation or delivery validation.",
+      "relevance": "Direct evidence that governance/assurance gap exists in popular agent wallet tooling; strong buyer pain indicator for Orbit governance layer, though AgentKit users may use external guardrails."
+    },
+    {
+      "id": "S10", "name": "Google Agent Payments Protocol (AP2) docs", "url": "https://ap2-protocol.org/", "publicationDate": "announced 2025-09-16; AP2 v0.2 release noted; active 2026",
+      "capability": "Open protocol for agent commerce extending A2A/UCP; verifiable digital credentials (Checkout Mandate, Payment Mandate open/closed); deterministic non-repudiable proof of intent; role-based architecture; cards and x402 samples.",
+      "evidence": "Docs explain user constraints/open mandates and specific authorization/closed mandates, cryptographic audit trail, FIDO standardization working groups.",
+      "maturity": "Specification/reference samples; standardization ongoing (v0.2, FIDO donation)", "limitations": "Authorization/payment intent layer; not supplier performance measurement or API delivery outcome validation; adoption maturity uncertain.",
+      "relevance": "Strong competitor/complement for authorization mandates and auditability—Orbit's approval token scope is a lightweight subset; differentiation should not overclaim governance uniqueness."
+    },
+    {
+      "id": "S11", "name": "AP2 GitHub repository", "url": "https://github.com/google-agentic-commerce/AP2", "publicationDate": "active repo, inspected 2026-12-26",
+      "capability": "Specification, Python/Go/Android samples, AP2 SDK Python, Apache-2.0; human-present/human-not-present cards and x402 flows.",
+      "evidence": "Repository structure and sample flows; 3.3k stars, 535 forks (GitHub UI).",
+      "maturity": "Reference implementation/experimental samples", "limitations": "No supplier quality/outcome economics; samples require Gemini/Google stack; not a hosted procurement service.",
+      "relevance": "Open-source infrastructure Orbit could align with rather than replace."
+    },
+    {
+      "id": "S12", "name": "Skyfire homepage", "url": "https://skyfire.xyz/", "publicationDate": null,
+      "capability": "KYA (Know Your Agent) token protocol for agent identity + payment mandate verification through bot defenses/checkout/issuer; agent payments, web security, fraud/ATO; claims 100% completion with KYA vs 45% without, 5x faster checkout (vendor case study).",
+      "evidence": "Homepage explains token carrying platform/agent/customer/mandate/payment layers; 75%+ web coverage claim; merchant/enterprise case studies promoted.",
+      "maturity": "Operational commercial network (claims self-reported)", "limitations": "Focus on identity/payment authorization and checkout completion; no cross-supplier API quality/latency/outcome-adjusted selection; vendor metrics not independently verified.",
+      "relevance": "Shows trust/identity layer for agent commerce is crowded and commercial; Orbit should not compete on KYA identity."
+    },
+    {
+      "id": "S13", "name": "OpenRouter provider routing docs", "url": "https://openrouter.ai/docs/features/provider-routing", "publicationDate": null,
+      "capability": "LLM model/provider router with default routing by measured effective price, throughput, TTFT, rate limits, reliability, tool-call quality; weighted random shares; fallbacks; provider allow/ignore/order; max_price; ZDR/data policy filters; percentiles; BYOK.",
+      "evidence": "Docs describe production-traffic measurements, automatic degradation removal, recovery sharing, retry selection, 5-minute rolling percentiles, price/latency/throughput sorting.",
+      "maturity": "Operational commercial gateway/router", "limitations": "LLM-focused; metrics observed by router for its own traffic, not buyer-defined acceptance criteria or non-LLM API procurement; no spend approval/budget governance (has max_price per request) or Stellar settlement.",
+      "relevance": "Critical evidence that outcome/reliability-aware routing is already operational and sophisticated in adjacent AI model routing; Orbit's novelty as generic 'smart supplier routing' is weak; differentiation would be buyer-side acceptance-defined evidence/governance across arbitrary paid APIs and settlement rails."
+    },
+    {
+      "id": "S14", "name": "Cloudflare AI Gateway docs", "url": "https://developers.cloudflare.com/ai-gateway/", "publicationDate": "page dateModified 2026-11-04",
+      "capability": "Observe/control AI apps: analytics, logging, caching, rate limiting, model fallback/routing; one-line integration; all plans.",
+      "evidence": "Docs list features and provider support.",
+      "maturity": "Operational cloud product", "limitations": "Latency/availability/cost optimization at gateway; no supplier outcome validation or purchase approval/budget workflows described in intro.",
+      "relevance": "API/AI gateway incumbent with logging/cost/fallback; buyers may satisfy reliability/fallback needs here."
+    },
+    {
+      "id": "S15", "name": "Kong AI Gateway docs", "url": "https://developer.konghq.com/ai-gateway/", "publicationDate": null,
+      "capability": "AI-native gateway control plane: LLM/MCP/A2A routing, load balancing, failover, auth/OAuth2, rate limiting, semantic cache/prompt guard, PII sanitizer, observability, cost management, budgets alerts, audit logs, self-hosted/cloud.",
+      "evidence": "Docs enumerate governance policies, routing/load balancing, AI cost management budget blocking, audit logs.",
+      "maturity": "Operational enterprise product", "limitations": "Governs traffic through the gateway; does not provide buyer-defined supplier outcome verification for arbitrary x402 direct-pay suppliers or settlement-proof procurement audit.",
+      "relevance": "Strong adjacent governance/cost gateway; Orbit integration complexity vs gateway features is a key thesis challenge."
+    },
+    {
+      "id": "S16", "name": "Zip procurement platform", "url": "https://zip.com/", "publicationDate": null,
+      "capability": "AI procurement orchestration intake-to-pay, sourcing/RFx, contract orchestration, risk/supplier onboarding, procure-to-pay, MCP, enterprise integrations; vendor claims $10.5B platform savings, 386% Forrester ROI.",
+      "evidence": "Product pages list capabilities, integrations (SAP, Oracle, Workday), customers (Anthropic, OpenAI, Snowflake etc.), SOC/ISO certifications; vendor marketing claims not independently verified.",
+      "maturity": "Operational enterprise SaaS", "limitations": "Human/enterprise workflow procurement, not sub-cent autonomous API call outcome validation; pricing enterprise (not free); vendor ROI claims unverified.",
+      "relevance": "Enterprise procurement incumbents cover approvals/sourcing/audit for human purchases; agentic micro-service procurement is not their demonstrated focus."
+    },
+    {
+      "id": "S17", "name": "Vantage FinOps platform", "url": "https://www.vantage.sh/", "publicationDate": null,
+      "capability": "Cloud/AI/SaaS cost visibility, allocation, budgets, anomaly detection, unit costs, LLM token allocation, MCP/agent workflows, recommendations/autopilot.",
+      "evidence": "Homepage lists AI spend tracking, token allocation, budgets, integrations.",
+      "maturity": "Operational SaaS", "limitations": "Cost observability/allocation, not per-call supplier quality/acceptance validation or procurement authorization.",
+      "relevance": "FinOps incumbents cover spend visibility; Orbit's outcome-adjusted procurement is adjacent but must show delivery-quality differentiation."
+    },
+    {
+      "id": "S18", "name": "Phase 0 research: Enterprise Agent Procurement (MIT)", "url": "local Phase 0 research copy; upstream https://github.com/pvemulapalli/enterprise-agent-procurement", "publicationDate": "commit 7ee25e59 (2026-05-31) inspected in Phase 0",
+      "capability": "Demo procurement workflow with static fictional vendor quotes, hard-coded winner, simulated treasury/payment.",
+      "evidence": "Phase 0 source inspection recorded static quotes, TREASURY_WALLET_DEMO_MODE=true simulated payment hash.",
+      "maturity": "Experimental/demo", "limitations": "Not production; static fictional data; no real delivery validation or payment settlement.",
+      "relevance": "Not a commercial competitor; demonstrates fragility of demo procurement claims."
+    },
+    {
+      "id": "S19", "name": "Phase 0 research: tryx402 (MIT)", "url": "local Phase 0 research copy; upstream https://github.com/crypto-yannso/tryx402", "publicationDate": "commit 29c97461 (2026-09-11)",
+      "capability": "AgentCash wrapper with budget caps, idempotency, cost ledger, planner, sessions, offline receipts; 16 tests passing offline.",
+      "evidence": "Phase 0 inspection: SafeClient budget/idempotency/ledger, planner estimates, HMAC sessions, Ed25519 receipts; no Stellar/MPP.",
+      "maturity": "Experimental open-source client utility", "limitations": "No supplier quality/outcome validation; x402 via AgentCash only; no Stellar.",
+      "relevance": "Shows budget caps/ledgers/receipts are commodity open-source patterns."
+    },
+    {
+      "id": "S20", "name": "DoraHacks Stellar Hacks: Full Orbit official rules and details", "url": "https://dorahacks.io/hackathon/stellar-hacks-full-orbit/rules; https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail", "publicationDate": "rules last updated 2026-12-09; fetched 2026-12-26",
+      "capability": "Rules: deadline 2026-12-29 20:00 UTC, public repo, runs on Stellar testnet/mainnet with tx hashes, clear README/run instructions, disclose unfinished/mocked, original/authorized work, judging 30/25/25/20, DoraHacks countdown official; no explicit BUIDL edit/replace rule.",
+      "evidence": "Full rules fetched live in Phase II/III (Phase III reuses same-day fetch; see Phase II doc).",
+      "maturity": "Active hackathon", "limitations": "Existing BUIDL modification permission unresolved; eligibility personal to owner; no contact made.",
+      "relevance": "Submission path remains unresolved blocker for modifying hackathon entry."
+    },
+    {
+      "id": "S21", "name": "Unavailable primary pages (documented fetch failures)", "url": "https://docs.cdp.coinbase.com/agentkit/docs/welcome; https://docs.cdp.coinbase.com/x402/welcome; https://usa.visa.com/about-visa/visa-intelligent-commerce.html; https://www.mastercard.com/global/en/business/agent-pay.html; https://www.coupa.com/", "publicationDate": null,
+      "capability": "Attempted official documentation for Coinbase AgentKit/x402, Visa Intelligent Commerce, Mastercard Agent Pay, Coupa.",
+      "evidence": "Web fetch failed with unknown error on 2026-12-26; no claims about these specific pages' content are made beyond Phase 0/prior knowledge not relied upon as primary evidence.",
+      "maturity": "Unverified here", "limitations": "Absence of fetched capability is not evidence competitors lack features; Visa/Mastercard agent payment programs are known announcements but not verified from primary pages in this pass.",
+      "relevance": "Research limitation disclosed; Coinbase AgentKit covered via GitHub README instead."
+    }
+  ]
+}

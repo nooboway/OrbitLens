@@ -1,0 +1,100 @@
+{
+  "preregistrationVersion": "1.0.0",
+  "status": "FROZEN_NOT_EXECUTED_NO_OWNER_AUTHORIZATION",
+  "frozenAt": "2026-12-26T00:00:00.000Z",
+  "hypotheses": {
+    "H1": "Orbit reduces all-in procurement cost per acceptable delivered outcome vs simple baselines A-D after including calibration/exploration and overhead.",
+    "H2": "Orbit increases probability of acceptable delivery under equivalent constraints.",
+    "H3": "Orbit detects meaningful supplier performance changes without excessive switching.",
+    "H4": "Orbit prevents unauthorized/policy-violating purchases without unacceptable friction.",
+    "H5": "Financial benefit exceeds evaluation, exploration, operation and integration costs at realistic volumes.",
+    "nulls": "H1/H2/H5: no difference or Orbit worse (or undefined due abstention); H3: switching not associated with improved outcomes; H4: governance overhead blocks legitimate purchases or fails to prevent violations."
+  },
+  "frozenArtifacts": {
+    "datasetHashSha256": "e667abef1a0fea846f42c871a616cde68620caf3e14fea3e7645c714a70232c5",
+    "economicSimulationConfigHash": "6ac0bca1e09d27a88e0db6e6804d4003299c9fbe4a737f8a699f04e19a9267fb",
+    "pilotConfigCandidateSha256": "3cfa36764d878efc494227ae927b49f87e64f6d8b1ece0e7a8c32ab0dc1b6e2d",
+    "criteriaVersion": 1,
+    "validatorVersions": {
+      "weather-json-v1": "weather-json-v1.1.0",
+      "extract-v1": "extract-v1.1.0",
+      "summary-v1": "summary-v1.1.0",
+      "extraction-fields-v1": "extraction-fields-v1.1.0",
+      "generic-json-v1": "generic-json-v1.1.0",
+      "text-v1": "text-v1.1.0"
+    },
+    "statisticsPlan": "docs/orbit/phase-iii/07-statistical-analysis-plan.md",
+    "methodology": "docs/orbit/phase-iii/06-experimental-methodology.md"
+  },
+  "workloads": [
+    {
+      "id": "W-EXTRACT-TEXT-V1",
+      "capabilityId": "page.extract",
+      "suppliers": [
+        "api.sitecheck-api.workers.dev",
+        "api.vextorium.com"
+      ],
+      "qualifiedAt": "2026-12-26 preflight (free 402 quote and OpenAPI schema reviewed)"
+    }
+  ],
+  "baselines": {
+    "A_cheapest_eligible": "lowest listed normalized price among hard-eligible offers, no outcome evidence",
+    "B_fixed_supplier": "predetermined eligible supplier: in external pilot use Agent402 native route first hard-eligible Stellar-mainnet offer (expected sitecheck); if identical to A report explicitly",
+    "C_empirical_best": "lowest observed cost per acceptable outcome from the same calibration evidence available to Orbit",
+    "D_simple_failover": "cheapest eligible, switch to next cheapest after two consecutive delivery failures",
+    "E_oracle_reference": "retrospective best-achievable using true performance unavailable at decision time; NOT deployable and never presented as competitor",
+    "Orbit": "frozen Orbit decision engine with minEvidence 20 conservative Wilson lower-bound cost per acceptable and NO_MEANINGFUL_DIFFERENCE abstention"
+  },
+  "endpoints": {
+    "primary": "All-in total procurement cost per acceptable delivered outcome = (successful + failed + retry + calibration/exploration + fees + validation overhead - verified refunds) / acceptable outcomes; undefined if zero acceptable outcomes (report economically unsuccessful, not zero).",
+    "secondary": [
+      "acceptable delivery rate",
+      "invalid delivery rate",
+      "unknown delivery rate",
+      "supplier availability",
+      "median/p90 latency",
+      "retry frequency",
+      "abstention frequency",
+      "supplier switching",
+      "budget utilization",
+      "policy violations (must be 0)",
+      "refund recovery",
+      "decision/validation overhead",
+      "total task completion rate"
+    ]
+  },
+  "design": {
+    "calibrationAttemptsPerSupplier": 20,
+    "calibrationCallsTotal": 40,
+    "comparativeTrialsPerArm": 4,
+    "arms": [
+      "A_cheapest",
+      "B_agent402_native",
+      "C_empirical_best",
+      "D_simple_failover",
+      "Orbit"
+    ],
+    "comparativeCallsTotalWithBaselineABOrbit": 12,
+    "baselineCRequiresNoExtraCalls": true,
+    "noteAboutArmSet": "Phase II proposed 3 arms; Phase III adds C and D as analysis baselines. If C requires same calibration evidence, no extra calls beyond shared calibration. D uses same execution data; policy replay vs live purchasing distinction applies.",
+    "retriesPerOrder": 1,
+    "timeoutMs": 15000,
+    "ordering": "interleaved/randomized across suppliers and arms with recorded seed",
+    "exclusions": "Pre-registered: malformed transport without settlement excluded from cost only if no spend; settled invalid always included; duplicate seller host collapsed; non-Stellar quotes excluded; tasks failing qualification excluded only with list",
+    "stoppingRules": [
+      "Stop immediately on any unauthorized spend, policy violation, settlement mismatch, or total spend approaching max cap",
+      "Stop before comparative stage if fewer than 2 suppliers produce server-validated acceptable calibration responses or if a supplier's terms differ from approved config",
+      "If Orbit returns NO_MEANINGFUL_DIFFERENCE after calibration, report abstention/no recommendation and do not force purchases",
+      "Do not expand budget or continue sampling because early results are unfavorable"
+    ]
+  },
+  "sampleSize": {
+    "exploratoryPilotCalls": 52,
+    "effectiveEvaluationTasksPerArm": 4,
+    "repeatsPerTaskPerArm": 4,
+    "powerStatement": "n=4 trials per arm over 4 tasks cannot establish market-wide generalizability, statistical significance, rare failure rates, precise long-term savings or small differences. Results are directional/exploratory. For 80% power to detect a 20% relative CPA difference with CV~0.5 would require on the order of hundreds of independent task observations (rough normal approximation), outside proposed $2 budget; see statistical plan."
+  },
+  "economicAssumptions": "Mainnet USDC direct-pay list prices from fresh preflight (sitecheck 0.004 USDC, vextorium 0.008 USDC); Stellar network fees negligible but recorded; capital/reserve separate from irreversible spend; calibration expenditure included in all-in metric for Orbit and C; estimated irreversible pilot spend $0.30-$0.40, hard cap $2.00; NOT AUTHORIZED.",
+  "deviations": [],
+  "executionStatus": "NOT EXECUTED — requires explicit owner authorization at mandatory checkpoint; no mainnet wallet funded; no paid calls made."
+}

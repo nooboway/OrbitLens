@@ -1,0 +1,27 @@
+{
+  "datasetFile": "dataset-v1.json",
+  "datasetVersion": "1.0.0",
+  "datasetHashSha256": "e667abef1a0fea846f42c871a616cde68620caf3e14fea3e7645c714a70232c5",
+  "createdAt": "2026-12-26T00:00:00.000Z",
+  "totalTasks": 20,
+  "splitCounts": {
+    "development": 4,
+    "calibration": 8,
+    "evaluation": 4,
+    "heldout_confirmation": 4
+  },
+  "primaryEvaluationTaskIds": [
+    "task-13",
+    "task-14",
+    "task-15",
+    "task-16"
+  ],
+  "heldoutTaskIds": [
+    "task-17",
+    "task-18",
+    "task-19",
+    "task-20"
+  ],
+  "independenceCaveat": "Calibration repeats (20 per supplier across 8 tasks) and evaluation repeats (4 per arm over 4 tasks) are not independent task samples; task-clustered analysis required. Effective distinct evaluation tasks = 4, so statistical power is very low.",
+  "sha256Verification": "Recompute createHash('sha256').update(stableStringify(JSON.parse(dataset-v1.json))).digest('hex')"
+}

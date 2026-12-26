@@ -1,0 +1,63 @@
+{
+  "generatedAt": "2026-12-26T09:47:19.779Z",
+  "pdfBytes": 96329,
+  "copiedTo": "C:/Users/dev/Downloads/Orbit-Phase-III-Review",
+  "files": [
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/break-even-analysis.json",
+      "bytes": 962110
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/dataset-manifest.json",
+      "bytes": 918
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/dataset-v1.json",
+      "bytes": 11809
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/economic-evaluation.json",
+      "bytes": 26794
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/mainnet-pilot-config.example.json",
+      "bytes": 1352
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/mainnet-pilot-dry-run.json",
+      "bytes": 2638
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/mainnet-pilot-refusal.json",
+      "bytes": 2463
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/mainnet-readonly-reference-tx.json",
+      "bytes": 1926
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/preregistration.json",
+      "bytes": 6372
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/research-sources.json",
+      "bytes": 19796
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/supplier-registry.json",
+      "bytes": 20636
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/evidence/workload-specifications.json",
+      "bytes": 3074
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/Orbit-Phase-III-Owner-Review.pdf",
+      "bytes": 96329
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Phase-III-Review/OWNER-REVIEW.md",
+      "bytes": 2098
+    }
+  ]
+}
