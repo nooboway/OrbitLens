@@ -32,9 +32,10 @@ const money = (micros: unknown) => {
     return `$${whole}${frac ? "." + frac : ""}`;
   } catch { return String(micros); }
 };
+const isDiscovery = (v: unknown): v is { retrievedAt?: string; cacheHit?: boolean; staleFallback?: boolean; routeStatus?: number | null; findStatus?: number | null; warnings?: string[] } => !!v && typeof v === "object";
 const statusTone = (s: string) =>
-  ["accepted", "RECOMMENDED", "PROVEN", "ok"].includes(s) ? "good"
-    : ["rejected", "failed", "NO_ELIGIBLE_OFFER", "NO_ACCEPTABLE_EVIDENCE", "bad"].includes(s) ? "bad"
+  ["accepted", "RECOMMENDED", "PROVEN", "SERVER_VALIDATED", "ok"].includes(s) ? "good"
+    : ["rejected", "failed", "NO_ELIGIBLE_OFFER", "NO_ACCEPTABLE_EVIDENCE", "UNVERIFIED", "bad"].includes(s) ? "bad"
       : "warn";
 
 export default function OrbitWorkspace() {
@@ -119,12 +120,16 @@ export default function OrbitWorkspace() {
       budgetUsd: String(form.get("budgetUsd") ?? "").trim(),
       maxAttempts: Number(form.get("maxAttempts") ?? 2),
       validatorId: String(form.get("validatorId") ?? "").trim(),
+      requiredFields: String(form.get("requiredFields") ?? "temperature,unit").split(",").map((s) => s.trim()).filter(Boolean),
+      maxLatencyMs: Number(form.get("maxLatencyMs") ?? 15000),
       approvalThresholdUsd: String(form.get("approvalThresholdUsd") ?? "0.01").trim(),
       allowedNetworks: String(form.get("allowedNetworks") ?? "stellar:testnet").split(",").map((s) => s.trim()).filter(Boolean),
       allowedProtocols: String(form.get("allowedProtocols") ?? "x402,mpp").split(",").map((s) => s.trim()).filter(Boolean),
       allowExploration: form.get("allowExploration") === "on",
       explorationCapUsd: String(form.get("explorationCapUsd") ?? "0.003").trim(),
       dailyBudgetUsd: String(form.get("dailyBudgetUsd") ?? "0.02").trim(),
+      maxPerPurchaseUsd: String(form.get("maxPerPurchaseUsd") ?? "0.01").trim(),
+      dailySupplierBudgetUsd: String(form.get("dailySupplierBudgetUsd") ?? "0.02").trim(),
     };
     setBusy(true); setError(""); setNotice("");
     try {
@@ -133,7 +138,12 @@ export default function OrbitWorkspace() {
         body: JSON.stringify({
           capabilityId: fields.capabilityId,
           taskSpec: { text: fields.taskText, input: {} },
-          acceptanceCriteria: { validatorId: fields.validatorId, description: "Defined acceptance check" },
+          acceptanceCriteria: {
+            validatorId: fields.validatorId, criteriaVersion: 1,
+            description: "Server-executed delivery validation defined before purchase authorization",
+            requiredFields: fields.requiredFields,
+            ...(Number.isFinite(fields.maxLatencyMs) && fields.maxLatencyMs > 0 ? { maxLatencyMs: fields.maxLatencyMs } : {}),
+          },
           budgetUsd: fields.budgetUsd,
           maxAttempts: fields.maxAttempts,
           policy: {
@@ -145,6 +155,8 @@ export default function OrbitWorkspace() {
             allowExploration: fields.allowExploration,
             explorationCapUsd: fields.explorationCapUsd,
             dailyBudgetUsd: fields.dailyBudgetUsd,
+            maxPerPurchaseUsd: fields.maxPerPurchaseUsd,
+            dailySupplierBudgetUsd: fields.dailySupplierBudgetUsd,
           },
         }),
       });
@@ -290,7 +302,11 @@ export default function OrbitWorkspace() {
                     <label>Budget (USD)<input className="o-input" name="budgetUsd" type="number" step="0.000001" min="0.000001" defaultValue="0.01" required /></label>
                     <label>Maximum attempts<input className="o-input" name="maxAttempts" type="number" min="1" max="10" defaultValue="2" required /></label>
                     <label>Approval threshold (USD)<input className="o-input" name="approvalThresholdUsd" type="number" step="0.000001" min="0" defaultValue="0.01" required /></label>
-                    <label>Daily budget (USD)<input className="o-input" name="dailyBudgetUsd" type="number" step="0.000001" min="0.000001" defaultValue="0.02" required /></label>
+                    <label>Daily organization budget (USD)<input className="o-input" name="dailyBudgetUsd" type="number" step="0.000001" min="0.000001" defaultValue="0.02" required /></label>
+                    <label>Daily supplier budget (USD)<input className="o-input" name="dailySupplierBudgetUsd" type="number" step="0.000001" min="0.000001" defaultValue="0.02" required /></label>
+                    <label>Max per purchase (USD)<input className="o-input" name="maxPerPurchaseUsd" type="number" step="0.000001" min="0.000001" defaultValue="0.01" required /></label>
+                    <label>Required response fields (comma separated)<input className="o-input" name="requiredFields" defaultValue="temperature,unit" /></label>
+                    <label>Max response latency (ms)<input className="o-input" name="maxLatencyMs" type="number" min="1" defaultValue="15000" /></label>
                     <label>Allowed networks (comma separated)<input className="o-input" name="allowedNetworks" defaultValue="stellar:testnet" required /></label>
                     <label>Allowed protocols (comma separated)<input className="o-input" name="allowedProtocols" defaultValue="x402,mpp" required /></label>
                     <label>Exploration cap (USD)<input className="o-input" name="explorationCapUsd" type="number" step="0.000001" min="0" defaultValue="0.003" /></label>
@@ -316,12 +332,25 @@ export default function OrbitWorkspace() {
                   {!selectedRequisition.decision && <p className="small muted">No decision yet. Run the decision to discover candidates (Agent402 public discovery plus operator-registered offers), filter eligibility and evaluate outcome-adjusted economics.</p>}
                   {decision && (
                     <>
-                      <div className="o-alert" style={{ marginTop: 10 }}><strong>{String(decision.status)}.</strong> {String(decision.summary)}</div>
+                      <div className="o-alert" style={{ marginTop: 10 }} role="status">
+                        <strong>{String(decision.outcome ?? decision.status)}.</strong> {String(decision.summary)}
+                        {decision.status === "NO_MEANINGFUL_DIFFERENCE" && <div className="small" style={{ marginTop: 6 }}>The top proven suppliers&apos; cost-per-acceptable intervals overlap, so Orbit does not claim one is conclusively cheaper. Any eligible offer can still be purchased, but it requires explicit approval.</div>}
+                        {decision.status === "INSUFFICIENT_EVIDENCE" && <div className="small" style={{ marginTop: 6 }}>No supplier has enough server-validated outcomes for outcome-adjusted ranking. Price-only baselines are shown; only an explicitly authorized exploration policy can select a cold-start supplier.</div>}
+                        {decision.status === "NO_ELIGIBLE_OFFER" && <div className="small" style={{ marginTop: 6 }}>Every candidate failed a hard policy constraint (network, protocol, validator, supplier allowlist, price cap or budget). No purchase can be ordered.</div>}
+                      </div>
                       <div className="o-chip-row" style={{ marginBottom: 12 }}>
                         <span className="o-tag">Algorithm {String(decision.algorithmVersion)}</span>
                         <span className="o-tag">Decision {String(decision.id).slice(0, 20)}</span>
                         <span className="o-tag">Inputs hash {String(decision.inputsHash).slice(0, 16)}…</span>
+                        <span className="o-tag">Authoritative evidence: server-validated outcomes only</span>
                       </div>
+                      {isDiscovery(selectedRequisition.discovery) && (
+                        <div className="o-alert small" style={{ marginBottom: 12 }}>
+                          <strong>Supplier discovery:</strong> {selectedRequisition.discovery.staleFallback ? "STALE CACHED provider data served after an upstream failure" : selectedRequisition.discovery.cacheHit ? "Cached provider data" : "Fresh provider query"} retrieved {String(selectedRequisition.discovery.retrievedAt ?? "unknown")} · route status {String(selectedRequisition.discovery.routeStatus ?? "unavailable")} · find status {String(selectedRequisition.discovery.findStatus ?? "unavailable")}.
+                          {(selectedRequisition.discovery.warnings as string[] | undefined)?.length ? <ul className="o-reasons">{(selectedRequisition.discovery.warnings as string[]).map((w) => <li key={w}>{w}</li>)}</ul> : null}
+                          {!selectedRequisition.discovery.staleFallback && selectedRequisition.discovery.warnings && (selectedRequisition.discovery.warnings as string[]).length > 0 && <div className="muted">Provider warnings mean external discovery may be incomplete; local operator offers remain eligible.</div>}
+                        </div>
+                      )}
                       <div className="o-table-wrap">
                         <table>
                           <thead><tr><th>Supplier and offer</th><th>Source / policy check</th><th>Advertised</th><th>Normalized attempt</th><th>Performance evidence</th><th>Expected cost per acceptable outcome</th><th>Recommendation</th></tr></thead>
@@ -369,13 +398,21 @@ export default function OrbitWorkspace() {
 
           {area === "suppliers" && (
             <>
-              <div className="o-page-head"><div><h1>Suppliers and performance</h1><p>Capability-specific evidence from verified purchase outcomes. Counts are updated only by recorded settlement and delivery outcomes; unknown deliveries stay visible as unknown.</p></div></div>
+              <div className="o-page-head"><div><h1>Suppliers and performance</h1><p>Capability-specific evidence from purchase outcomes. Only outcomes whose delivery was checked by Orbit&apos;s server-side validator count toward authoritative ranking; caller-asserted and legacy observations are shown separately and never mixed in.</p></div></div>
               <section className="o-panel">
+                <h2>Server-validated performance (authoritative)</h2>
                 {suppliers.length ? (
-                  <div className="o-table-wrap"><table><thead><tr><th>Supplier</th><th>Capability</th><th>Acceptable</th><th>Invalid</th><th>Unknown</th><th>Settlement failed</th><th>Confirmed refunds</th><th>Updated</th></tr></thead><tbody>
-                    {suppliers.map((p) => <tr key={`${String(p.supplier_id)}|${String(p.capability_id)}`}><td><strong>{String(p.supplier_id)}</strong></td><td>{String(p.capability_id)}</td><td className="num">{String(p.n_acceptable)}</td><td className="num">{String(p.n_invalid)}</td><td className="num">{String(p.n_unknown)}</td><td className="num">{String(p.n_settlement_failed)}</td><td className="num">{money(p.confirmed_refund_micro)}</td><td className="small muted">{String(p.updated_at ?? "").slice(0, 16).replace("T", " ")}</td></tr>)}
+                  <div className="o-table-wrap"><table><thead><tr><th>Supplier</th><th>Capability</th><th>Acceptable</th><th>Invalid</th><th>Unknown</th><th>Settlement failed</th><th>Merchant attested</th><th>Confirmed refunds</th><th>Updated</th></tr></thead><tbody>
+                    {suppliers.map((p) => <tr key={`${String(p.supplier_id)}|${String(p.capability_id)}`}><td><strong>{String(p.supplier_id)}</strong></td><td>{String(p.capability_id)}</td><td className="num">{String(p.n_validated_acceptable ?? 0)}</td><td className="num">{String(p.n_validated_invalid ?? 0)}</td><td className="num">{String(p.n_validated_unknown ?? 0)}</td><td className="num">{String(p.n_validated_settlement_failed ?? 0)}</td><td className="num">{String(p.n_merchant_attested ?? 0)}</td><td className="num">{money(p.confirmed_refund_micro)}</td><td className="small muted">{String(p.updated_at ?? "").slice(0, 16).replace("T", " ")}</td></tr>)}
                   </tbody></table></div>
-                ) : <div className="o-empty">No supplier outcome history yet. Performance appears after a purchase attempt is independently verified and recorded.</div>}
+                ) : <div className="o-empty">No supplier outcome history yet. Authoritative performance appears after a purchase attempt settles, is server-validated against frozen acceptance criteria and is recorded.</div>}
+                <h3 style={{ marginTop: 18 }}>Caller-asserted / historical legacy observations (non-authoritative)</h3>
+                <p className="small muted">These counts are retained for transparency but do not contribute to outcome-adjusted ranking or realized savings. They include Phase I caller-asserted observations and new submissions without server-validation material.</p>
+                {suppliers.some((p) => Number(p.n_acceptable ?? 0) + Number(p.n_invalid ?? 0) + Number(p.n_unknown ?? 0) + Number(p.n_settlement_failed ?? 0) > 0) ? (
+                  <div className="o-table-wrap"><table><thead><tr><th>Supplier</th><th>Capability</th><th>Caller acceptable</th><th>Caller invalid</th><th>Caller unknown</th><th>Settlement failed</th></tr></thead><tbody>
+                    {suppliers.filter((p) => Number(p.n_acceptable ?? 0) + Number(p.n_invalid ?? 0) + Number(p.n_unknown ?? 0) + Number(p.n_settlement_failed ?? 0) > 0).map((p) => <tr key={`legacy-${String(p.supplier_id)}|${String(p.capability_id)}`}><td>{String(p.supplier_id)}</td><td>{String(p.capability_id)}</td><td className="num">{String(p.n_acceptable ?? 0)}</td><td className="num">{String(p.n_invalid ?? 0)}</td><td className="num">{String(p.n_unknown ?? 0)}</td><td className="num">{String(p.n_settlement_failed ?? 0)}</td></tr>)}
+                  </tbody></table></div>
+                ) : <div className="o-empty">No caller-asserted or legacy observations recorded for this organization.</div>}
               </section>
             </>
           )}
@@ -387,7 +424,7 @@ export default function OrbitWorkspace() {
                 <section className="o-panel">
                   <h2>Orders</h2>
                   {orders.length ? <ul className="o-list">{orders.map((o) => <li key={String(o.id)}><button type="button" className="o-btn secondary small" onClick={() => void openOrder(String(o.id))}>{String(o.id).slice(0, 8)}</button> <span className={`o-tag ${statusTone(String(o.status))}`} style={{ marginLeft: 8 }}>{String(o.status)}</span> <span className="small muted" style={{ marginLeft: 8 }}>cap {money(o.authorized_cap_micro)} · spent {money(o.spent_micro)}</span></li>)}</ul> : <div className="o-empty">No purchase orders yet.</div>}
-                  <p className="small muted" style={{ marginTop: 14 }}>Execution is performed by an authorized agent or client that signs the payment from its own wallet. Orbit does not hold wallet keys; the agent submits the resulting transaction and acceptance evidence to the procurement API for independent verification.</p>
+                  <p className="small muted" style={{ marginTop: 14 }}>Execution is performed by an authorized agent or client that signs the payment from its own wallet. Orbit does not hold wallet keys; the agent submits the resulting transaction and the bounded response material to the procurement API. Orbit independently verifies settlement on Stellar and runs the frozen acceptance criteria through its server-side validator registry before recording an authoritative outcome.</p>
                 </section>
                 <section className="o-panel">
                   <h2>Selected order</h2>
@@ -414,9 +451,12 @@ export default function OrbitWorkspace() {
                               <dt>State</dt><dd><span className={`o-tag ${statusTone(String(a.state))}`}>{String(a.state)}</span></dd>
                               <dt>Amount</dt><dd>{money(a.amount_micro)}</dd>
                               <dt>Transaction</dt><dd>{a.tx_hash ? <><code>{String(a.tx_hash)}</code> <a href={`https://stellar.expert/explorer/testnet/tx/${String(a.tx_hash)}`} target="_blank" rel="noreferrer">View on Stellar Expert</a></> : "Not submitted yet"}</dd>
-                              <dt>Delivery verdict</dt><dd>{outcome ? <><span className={`o-tag ${statusTone(String(outcome.acceptance))}`}>{String(outcome.acceptance)}</span> <span className="small muted">checks recorded {outcome.simulated ? "(simulated)" : "(verified record)"}</span></> : "Awaiting evidence"}</dd>
+                              <dt>Delivery verdict</dt><dd>{outcome ? <><span className={`o-tag ${statusTone(String(outcome.acceptance))}`}>{String(outcome.acceptance)}</span> <span className={`o-tag ${statusTone(String(outcome.validation_provenance ?? "UNVERIFIED"))}`}>{String(outcome.validation_provenance ?? "UNVERIFIED")}</span> <span className="small muted">{outcome.authoritative ? "authoritative (counts toward supplier ranking)" : "non-authoritative (excluded from supplier ranking)"}{outcome.simulated ? " · simulated" : ""}{outcome.merchant_attested ? " · merchant attested" : ""}</span></> : "Awaiting evidence"}</dd>
+                              {outcome && <><dt>Validator</dt><dd className="small">{String(outcome.validator_id ?? "not identified")} · {String(outcome.validator_version ?? "n/a")} · criteria v{String(outcome.criteria_version ?? "?")}{outcome.merchant_attested ? " · merchant response digest matched" : ""}</dd></>}
+                              {outcome && Array.isArray((outcome.validation as Json)?.failures) && ((outcome.validation as Json).failures as Json[]).length > 0 && <><dt>Validation failures</dt><dd><ul className="o-reasons" style={{ paddingLeft: 18 }}>{((outcome.validation as Json).failures as Json[]).map((f) => <li key={`${String(f.code)}|${String(f.field ?? "")}`}><code>{String(f.code)}</code>{f.field ? ` (${String(f.field)})` : ""}: {String(f.message)}</li>)}</ul></dd></>}
                             </dl>
-                            {outcome && <details><summary className="small" style={{ cursor: "pointer", marginTop: 8 }}>Inspect checks and evidence</summary><pre>{JSON.stringify({ checks: outcome.checks, evidence: outcome.evidence }, null, 2)}</pre></details>}
+                            {outcome && <details><summary className="small" style={{ cursor: "pointer", marginTop: 8 }}>Inspect validation, digests and evidence</summary><pre>{JSON.stringify({ validation: { provenance: outcome.validation_provenance, authoritative: outcome.authoritative, validatorId: outcome.validator_id, validatorVersion: outcome.validator_version, responseStatus: outcome.response_status, responseContentType: outcome.response_content_type, responseSize: outcome.response_size, latencyMs: outcome.latency_ms, requestDigest: outcome.request_digest, responseDigest: outcome.response_digest, failures: (outcome.validation as Json)?.failures, excerpt: (outcome.validation as Json)?.excerpt }, checks: outcome.checks, merchantEvidence: outcome.merchant_evidence, evidence: outcome.evidence }, null, 2)}</pre></details>}
+                            {outcome && outcome.validation_provenance !== "SERVER_VALIDATED" && <p className="small muted" style={{ marginTop: 6 }}>This outcome has no server-executed validation and therefore does not count toward authoritative supplier performance or realized savings.</p>}
                           </div>
                         );
                       }) : <div className="o-empty">No execution attempts recorded yet.</div>}

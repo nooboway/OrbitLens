@@ -50,7 +50,7 @@ writeFileSync(offersFile, JSON.stringify([
 ]));
 assert.equal((await run(["scripts/orbit-seed-offers.mjs", offersFile])).code, 0, "seed offers failed");
 // Seed outcome evidence for controlled-valid (capability-specific, 8 acceptable / 2 invalid).
-await db.query("INSERT INTO orbit.procurement_performance(org_id,supplier_id,capability_id,n_acceptable,n_invalid) VALUES('org-1','controlled-valid','weather.current',8,2)");
+await db.query("INSERT INTO orbit.procurement_performance(org_id,supplier_id,capability_id,n_validated_acceptable,n_validated_invalid) VALUES('org-1','controlled-valid','weather.current',8,2)");
 
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(APP_PORT)], {
   env: { ...env, DATABASE_URL: DB_URL }, stdio: ["ignore", "pipe", "pipe"],
@@ -171,7 +171,9 @@ try {
   const ov = await call("GET", "/overview", requester); assert.equal(ov.status, 200);
   const sup = await call("GET", "/suppliers", requester); assert.equal(sup.status, 200);
   assert.equal(sup.json.performance.length, 1);
-  assert.equal(sup.json.performance[0].n_acceptable, 8);
+  assert.equal(sup.json.performance[0].n_validated_acceptable, 8);
+  assert.equal(sup.json.performance[0].n_validated_invalid, 2);
+  assert.equal(sup.json.performance[0].n_acceptable, 0, "legacy caller-asserted counters stay separate");
   const sav = await call("GET", "/savings", requester); assert.equal(sav.status, 200); assert.equal(sav.json.savings.length, 0);
   pass("overview/supplier/savings APIs return org-scoped records", { requisitions: ov.json.requisitions.length, orders: ov.json.orders.length });
   console.log("ORBIT API TESTS PASSED");

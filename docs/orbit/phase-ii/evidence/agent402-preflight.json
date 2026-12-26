@@ -1,0 +1,978 @@
+{
+  "probedAt": "2026-12-26T06:40:07.809Z",
+  "costUsd": 0,
+  "note": "Free public discovery and unauthenticated 402 quote reads only. No paid execution, no wallet signatures, no mainnet funds.",
+  "workloads": [
+    {
+      "id": "W1-weather",
+      "capabilityId": "weather.current",
+      "query": "Get current weather conditions for Austin, Texas",
+      "stellarProbe": {
+        "status": 200,
+        "returned": 10,
+        "distinctSellers": 8,
+        "count": 10,
+        "sellers": 8
+      },
+      "allNetworksProbe": {
+        "status": 200,
+        "returned": 10,
+        "distinctSellers": 10
+      },
+      "rows": [
+        {
+          "seller": "https://api.agentweather.io",
+          "sellerName": "api.agentweather.io",
+          "slug": "v1-agent-weather-current",
+          "name": "GET /v1/agent-weather/current",
+          "method": "GET",
+          "route": "/v1/agent-weather/current",
+          "url": "https://api.agentweather.io/v1/agent-weather/current",
+          "priceUsd": 0.007,
+          "price": "$0.007",
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute-plus",
+            "price": "$0.05",
+            "underlyingPriceUsd": 0.007,
+            "resaleMarginUsd": 0.043,
+            "routingFeeUsd": 0.043
+          },
+          "score": 34,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.healthtravel-api.workers.dev",
+          "sellerName": "api.healthtravel-api.workers.dev",
+          "slug": "api-travel-aviationweather-metar-taf",
+          "name": "GET /api/travel/aviationweather-metar-taf",
+          "method": "GET",
+          "route": "/api/travel/aviationweather-metar-taf",
+          "url": "https://api.healthtravel-api.workers.dev/api/travel/aviationweather-metar-taf",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 15,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        },
+        {
+          "seller": "https://api.fadeandco.workers.dev",
+          "sellerName": "api.fadeandco.workers.dev",
+          "slug": "api-agent-intel-marine-weather-tide-forecast",
+          "name": "GET /api/agent-intel/marine-weather-tide-forecast",
+          "method": "GET",
+          "route": "/api/agent-intel/marine-weather-tide-forecast",
+          "url": "https://api.fadeandco.workers.dev/api/agent-intel/marine-weather-tide-forecast",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 15,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.agentweather.io",
+          "sellerName": "api.agentweather.io",
+          "slug": "v1-agent-weather-current",
+          "name": "POST /v1/agent-weather/current",
+          "method": "POST",
+          "route": "/v1/agent-weather/current",
+          "url": "https://api.agentweather.io/v1/agent-weather/current",
+          "priceUsd": 0.007,
+          "price": "$0.007",
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute-plus",
+            "price": "$0.05",
+            "underlyingPriceUsd": 0.007,
+            "resaleMarginUsd": 0.043,
+            "routingFeeUsd": 0.043
+          },
+          "score": 15,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.sitecheck-api.workers.dev",
+          "sellerName": "api.sitecheck-api.workers.dev",
+          "slug": "api-weather",
+          "name": "GET /api/weather",
+          "method": "GET",
+          "route": "/api/weather",
+          "url": "https://api.sitecheck-api.workers.dev/api/weather",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 14,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.companyrecords-api.workers.dev",
+          "sellerName": "api.companyrecords-api.workers.dev",
+          "slug": "api-gov-tdlr-texas",
+          "name": "GET /api/gov/tdlr-texas",
+          "method": "GET",
+          "route": "/api/gov/tdlr-texas",
+          "url": "https://api.companyrecords-api.workers.dev/api/gov/tdlr-texas",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 14,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.companyrecords-api.workers.dev",
+          "sellerName": "api.companyrecords-api.workers.dev",
+          "slug": "api-b2b-texas-sos-business",
+          "name": "GET /api/b2b/texas-sos-business",
+          "method": "GET",
+          "route": "/api/b2b/texas-sos-business",
+          "url": "https://api.companyrecords-api.workers.dev/api/b2b/texas-sos-business",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 14,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 2
+          }
+        },
+        {
+          "seller": "https://mono.orthogonal.com",
+          "sellerName": "mono.orthogonal.com",
+          "slug": "mpp-timezone-v1-current_time",
+          "name": "GET /mpp/timezone/v1/current_time",
+          "method": "GET",
+          "route": "/mpp/timezone/v1/current_time",
+          "url": "https://mono.orthogonal.com/mpp/timezone/v1/current_time",
+          "priceUsd": 0.002,
+          "price": "$0.002",
+          "payable": "x402",
+          "score": 14,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        },
+        {
+          "seller": "https://api.shopsocial-api.workers.dev",
+          "sellerName": "api.shopsocial-api.workers.dev",
+          "slug": "api-social-aemet-spain-weather",
+          "name": "GET /api/social/aemet-spain-weather",
+          "method": "GET",
+          "route": "/api/social/aemet-spain-weather",
+          "url": "https://api.shopsocial-api.workers.dev/api/social/aemet-spain-weather",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 14,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 2
+          }
+        },
+        {
+          "seller": "https://api.tradeenergy-api.workers.dev",
+          "sellerName": "api.tradeenergy-api.workers.dev",
+          "slug": "api-energy-ercot-texas-grid-status",
+          "name": "GET /api/energy/ercot-texas-grid-status",
+          "method": "GET",
+          "route": "/api/energy/ercot-texas-grid-status",
+          "url": "https://api.tradeenergy-api.workers.dev/api/energy/ercot-texas-grid-status",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 14,
+          "health": 1,
+          "responseContract": {
+            "state": "partial",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        }
+      ],
+      "pricesUsd": [
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.002,
+        0.007,
+        0.007
+      ],
+      "quoteChecks": [
+        {
+          "seller": "https://api.agentweather.io",
+          "route": "/v1/agent-weather/current",
+          "url": "https://api.agentweather.io/v1/agent-weather/current",
+          "status": 402,
+          "contentType": "application/json; charset=utf-8",
+          "redirected": false,
+          "x402": {
+            "x402Version": 2,
+            "resource": {
+              "url": "https://api.agentweather.io/v1/agent-weather/current",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "amount": "7000",
+                "payTo": "0xA15c55f39Ec1dfd87Afb09e1959EFac2Bf44F4Ec",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "524C555344000000000000000000000000000000",
+                "amount": "0.007",
+                "payTo": "rnFHPGmgTLSg7hjzfr8wiHaTdTh3PijrZZ",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "5553444300000000000000000000000000000000",
+                "amount": "0.007",
+                "payTo": "rnFHPGmgTLSg7hjzfr8wiHaTdTh3PijrZZ",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x8d58C0C60B8D6b88Fa98B291a646dB34d0F98258",
+                "amount": "7000000000000000",
+                "payTo": "0xA15c55f39Ec1dfd87Afb09e1959EFac2Bf44F4Ec",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "hedera:mainnet",
+                "asset": "0.0.0",
+                "amount": "14933971",
+                "payTo": "0.0.10963430",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "hedera:mainnet",
+                "asset": "0.0.456858",
+                "amount": "7000",
+                "payTo": "0.0.10963430",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+                "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "amount": "7000",
+                "payTo": "464VmHrZtHGEURd8itHJrE9Kp3mPv9dr6NFfmZW2rDrq",
+                "maxTimeoutSeconds": 120
+              },
+              {
+                "scheme": "exact",
+                "network": "stellar:pubnet",
+                "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "amount": "70000",
+                "payTo": "GAROVY3KM7MSM44NXTWXQPHBGJAVX3JXT3Q3M43NGMJNSS2DPAYWMOIV",
+                "maxTimeoutSeconds": 120
+              }
+            ]
+          }
+        },
+        {
+          "seller": "https://api.healthtravel-api.workers.dev",
+          "route": "/api/travel/aviationweather-metar-taf",
+          "url": "https://api.healthtravel-api.workers.dev/api/travel/aviationweather-metar-taf",
+          "status": 402,
+          "contentType": "application/json",
+          "redirected": false,
+          "x402": {
+            "x402Version": 2,
+            "resource": {
+              "url": "https://api.healthtravel-api.workers.dev/api/travel/aviationweather-metar-taf",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+                "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "amount": "2000",
+                "payTo": "J8vnmBx4pS1X7UUBTfz1yWBKiw69Dj2yRGRHDaXBRdhR",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:5042",
+                "asset": "0x3600000000000000000000000000000000000000",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:137",
+                "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:42161",
+                "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:480",
+                "asset": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:10",
+                "asset": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:42220",
+                "asset": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "stellar:pubnet",
+                "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "amount": "20000",
+                "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "524C555344000000000000000000000000000000",
+                "amount": "0.002",
+                "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "XRP",
+                "amount": "2491",
+                "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        },
+        {
+          "seller": "https://api.fadeandco.workers.dev",
+          "route": "/api/agent-intel/marine-weather-tide-forecast",
+          "url": "https://api.fadeandco.workers.dev/api/agent-intel/marine-weather-tide-forecast",
+          "status": 402,
+          "contentType": "application/json",
+          "redirected": false,
+          "x402": {
+            "x402Version": 2,
+            "resource": {
+              "url": "https://api.fadeandco.workers.dev/api/agent-intel/marine-weather-tide-forecast",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "exact",
+                "network": "eip155:8453",
+                "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+                "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "amount": "2000",
+                "payTo": "J8vnmBx4pS1X7UUBTfz1yWBKiw69Dj2yRGRHDaXBRdhR",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:5042",
+                "asset": "0x3600000000000000000000000000000000000000",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:137",
+                "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:42161",
+                "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:480",
+                "asset": "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:10",
+                "asset": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "eip155:42220",
+                "asset": "0xcebA9300f2b948710d2653dD7B07f33A8B32118C",
+                "amount": "2000",
+                "payTo": "0xb8491F953e6860D3b5840b73c60883Ff099ceAfA",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "stellar:pubnet",
+                "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+                "amount": "20000",
+                "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "524C555344000000000000000000000000000000",
+                "amount": "0.002",
+                "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+                "maxTimeoutSeconds": 300
+              },
+              {
+                "scheme": "exact",
+                "network": "xrpl:0",
+                "asset": "XRP",
+                "amount": "2491",
+                "payTo": "rDxNZCDfLxUzeMWGGwsY3sjQT8eoZCf8UJ",
+                "maxTimeoutSeconds": 300
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "W2-extraction",
+      "capabilityId": "page.extract",
+      "query": "Extract structured product data from a fixed public weather forecast web page",
+      "stellarProbe": {
+        "status": 200,
+        "returned": 10,
+        "distinctSellers": 5,
+        "count": 10,
+        "sellers": 5
+      },
+      "allNetworksProbe": {
+        "status": 200,
+        "returned": 10,
+        "distinctSellers": 9
+      },
+      "rows": [
+        {
+          "seller": "https://http--forest-gas-station--lcjl27p8lmjs.code.run",
+          "sellerName": "http--forest-gas-station--lcjl27p8lmjs.code.run",
+          "slug": "page-structured",
+          "name": "POST /page/structured",
+          "method": "POST",
+          "route": "/page/structured",
+          "url": "https://http--forest-gas-station--lcjl27p8lmjs.code.run/page/structured",
+          "priceUsd": 0,
+          "price": null,
+          "payable": "unknown",
+          "score": 43,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        },
+        {
+          "seller": "https://api.sitecheck-api.workers.dev",
+          "sellerName": "api.sitecheck-api.workers.dev",
+          "slug": "api-extract",
+          "name": "POST /api/extract",
+          "method": "POST",
+          "route": "/api/extract",
+          "url": "https://api.sitecheck-api.workers.dev/api/extract",
+          "priceUsd": 0.004,
+          "price": 0.004,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.004,
+            "resaleMarginUsd": 0.006,
+            "routingFeeUsd": 0.006
+          },
+          "score": 36,
+          "health": 1,
+          "responseContract": {
+            "state": "partial",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 4
+          }
+        },
+        {
+          "seller": "https://mono.orthogonal.com",
+          "sellerName": "mono.orthogonal.com",
+          "slug": "mpp-context-dev-web-extract",
+          "name": "POST /mpp/context-dev/web/extract",
+          "method": "POST",
+          "route": "/mpp/context-dev/web/extract",
+          "url": "https://mono.orthogonal.com/mpp/context-dev/web/extract",
+          "priceUsd": 0.03,
+          "price": "$0.03",
+          "payable": "x402",
+          "score": 26,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 11
+          }
+        },
+        {
+          "seller": "https://api.vextorium.com",
+          "sellerName": "api.vextorium.com",
+          "slug": "v1-wikidata-entity",
+          "name": "POST /v1/wikidata-entity",
+          "method": "POST",
+          "route": "/v1/wikidata-entity",
+          "url": "https://api.vextorium.com/v1/wikidata-entity",
+          "priceUsd": 0.005,
+          "price": 0.005,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.005,
+            "resaleMarginUsd": 0.005,
+            "routingFeeUsd": 0.005
+          },
+          "score": 22,
+          "health": 1,
+          "responseContract": {
+            "state": "partial",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "absent",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.sitecheck-api.workers.dev",
+          "sellerName": "api.sitecheck-api.workers.dev",
+          "slug": "api-tables",
+          "name": "GET /api/tables",
+          "method": "GET",
+          "route": "/api/tables",
+          "url": "https://api.sitecheck-api.workers.dev/api/tables",
+          "priceUsd": 0.002,
+          "price": 0.002,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute",
+            "price": "$0.01",
+            "underlyingPriceUsd": 0.002,
+            "resaleMarginUsd": 0.008,
+            "routingFeeUsd": 0.008
+          },
+          "score": 22,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        },
+        {
+          "seller": "https://agent-utilities.agent-utilities.workers.dev",
+          "sellerName": "agent-utilities.agent-utilities.workers.dev",
+          "slug": "v1-preview-commerce.offer-extract",
+          "name": "POST /v1/preview/commerce.offer-extract",
+          "method": "POST",
+          "route": "/v1/preview/commerce.offer-extract",
+          "url": "https://agent-utilities.agent-utilities.workers.dev/v1/preview/commerce.offer-extract",
+          "priceUsd": 0,
+          "price": null,
+          "payable": "unknown",
+          "score": 22,
+          "health": 1,
+          "responseContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://api.vextorium.com",
+          "sellerName": "api.vextorium.com",
+          "slug": "v1-extract-structured-data",
+          "name": "POST /v1/extract-structured-data",
+          "method": "POST",
+          "route": "/v1/extract-structured-data",
+          "url": "https://api.vextorium.com/v1/extract-structured-data",
+          "priceUsd": 0.008,
+          "price": 0.008,
+          "payable": "x402",
+          "executeVia": {
+            "tool": "route-execute-plus",
+            "price": "$0.05",
+            "underlyingPriceUsd": 0.008,
+            "resaleMarginUsd": 0.042,
+            "routingFeeUsd": 0.042
+          },
+          "score": 21,
+          "health": 1,
+          "responseContract": {
+            "state": "partial",
+            "source": "seller_openapi",
+            "successVariants": 1,
+            "jsonSchemas": 1,
+            "runtimeVerified": false
+          },
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 2
+          }
+        },
+        {
+          "seller": "https://mono.orthogonal.com",
+          "sellerName": "mono.orthogonal.com",
+          "slug": "mpp-scrapecreators-v1-facebook-profile-reels",
+          "name": "GET /mpp/scrapecreators/v1/facebook/profile/reels",
+          "method": "GET",
+          "route": "/mpp/scrapecreators/v1/facebook/profile/reels",
+          "url": "https://mono.orthogonal.com/mpp/scrapecreators/v1/facebook/profile/reels",
+          "priceUsd": 0.00188,
+          "price": "$0.00188",
+          "payable": "x402",
+          "score": 21,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://mono.orthogonal.com",
+          "sellerName": "mono.orthogonal.com",
+          "slug": "mpp-scrapecreators-v1-facebook-profile-photos",
+          "name": "GET /mpp/scrapecreators/v1/facebook/profile/photos",
+          "method": "GET",
+          "route": "/mpp/scrapecreators/v1/facebook/profile/photos",
+          "url": "https://mono.orthogonal.com/mpp/scrapecreators/v1/facebook/profile/photos",
+          "priceUsd": 0.00188,
+          "price": "$0.00188",
+          "payable": "x402",
+          "score": 21,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 3
+          }
+        },
+        {
+          "seller": "https://mono.orthogonal.com",
+          "sellerName": "mono.orthogonal.com",
+          "slug": "mpp-notte-scrape_from_html",
+          "name": "POST /mpp/notte/scrape_from_html",
+          "method": "POST",
+          "route": "/mpp/notte/scrape_from_html",
+          "url": "https://mono.orthogonal.com/mpp/notte/scrape_from_html",
+          "priceUsd": 0.002,
+          "price": "$0.002",
+          "payable": "x402",
+          "score": 21,
+          "health": 1,
+          "responseContract": null,
+          "requestContract": {
+            "state": "declared",
+            "source": "seller_openapi",
+            "fieldsInSellerProvided": 1
+          }
+        }
+      ],
+      "pricesUsd": [
+        0,
+        0,
+        0.00188,
+        0.00188,
+        0.002,
+        0.002,
+        0.004,
+        0.005,
+        0.008,
+        0.03
+      ],
+      "quoteChecks": []
+    },
+    {
+      "id": "W3-summarize",
+      "capabilityId": "summarize",
+      "query": "Summarize a fixed public weather forecast into a short structured JSON summary",
+      "stellarProbe": {
+        "status": 503,
+        "note": "{\"error\":\"The server is busy; free and discovery requests are paused briefly so paid calls keep flowing.\",\"retryAfterSeconds\":2}",
+        "returned": 0,
+        "distinctSellers": 0,
+        "count": null,
+        "sellers": null
+      },
+      "allNetworksProbe": {
+        "status": 503,
+        "note": "{\"error\":\"The server is busy; free and discovery requests are paused briefly so paid calls keep flowing.\",\"retryAfterSeconds\":2}",
+        "returned": 0,
+        "distinctSellers": null
+      },
+      "rows": [],
+      "pricesUsd": [],
+      "quoteChecks": []
+    }
+  ],
+  "findProbe": {
+    "status": 200,
+    "results": [
+      {
+        "slug": "weather-current",
+        "name": "Current weather (global)",
+        "route": "GET /api/weather-current",
+        "priceUsd": 0.002
+      },
+      {
+        "slug": "weather-forecast",
+        "name": "Weather forecast (US)",
+        "route": "GET /api/weather-forecast",
+        "priceUsd": 0.001
+      },
+      {
+        "slug": "weather-daily",
+        "name": "Daily weather forecast (global)",
+        "route": "GET /api/weather-daily",
+        "priceUsd": 0.002
+      }
+    ]
+  },
+  "completedAt": "2026-12-26T06:40:42.686Z"
+}

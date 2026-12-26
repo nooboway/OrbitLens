@@ -36,7 +36,7 @@ const offer = (o) => ({
   ...o,
 });
 const policy = {
-  minEvidence: 3,
+  minEvidence: 20,
   allowedNetworks: ["stellar:testnet"],
   allowedProtocols: ["x402"],
   approvalThresholdMicros: usdToMicros("0.01"),
@@ -51,9 +51,9 @@ const workloads = [
     id: "W1-weather",
     name: "Weather current conditions (synthetic)",
     offers: [
-      offer({ id: "w1-cheap-flaky", supplierId: "sim-flaky", supplierName: "Sim Flaky", origin: "https://sim-flaky.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.001"), source: "agent402", nativeRank: 1, p: 0.3, calibration: [1, 0, 0] }),
-      offer({ id: "w1-mid", supplierId: "sim-mid", supplierName: "Sim Mid", origin: "https://sim-mid.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.0018"), source: "agent402", nativeRank: 0, p: 0.65, calibration: [1, 1, 0] }),
-      offer({ id: "w1-reliable", supplierId: "sim-reliable", supplierName: "Sim Reliable", origin: "https://sim-reliable.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.002"), source: "orbit-registry", p: 0.95, calibration: [1, 1, 1] }),
+      offer({ id: "w1-cheap-flaky", supplierId: "sim-flaky", supplierName: "Sim Flaky", origin: "https://sim-flaky.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.001"), source: "agent402", nativeRank: 1, p: 0.3, calibration: [1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0] }),
+      offer({ id: "w1-mid", supplierId: "sim-mid", supplierName: "Sim Mid", origin: "https://sim-mid.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.0026"), source: "agent402", nativeRank: 0, p: 0.65, calibration: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0] }),
+      offer({ id: "w1-reliable", supplierId: "sim-reliable", supplierName: "Sim Reliable", origin: "https://sim-reliable.invalid", capabilityId: "weather.current", priceMicros: usdToMicros("0.0015"), source: "orbit-registry", p: 0.95, calibration: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0] }),
     ],
     trueCostPerAcceptableMicros: (o) => Math.round(Number(o.priceMicros) / o.p),
   },
@@ -61,8 +61,8 @@ const workloads = [
     id: "W2-extraction",
     name: "Structured web extraction (synthetic)",
     offers: [
-      offer({ id: "w2-cheap-reliable", supplierId: "sim-cheap-good", supplierName: "Sim Cheap Good", origin: "https://sim-cheap-good.invalid", capabilityId: "page.extract", priceMicros: usdToMicros("0.0008"), source: "agent402", nativeRank: 0, p: 0.97, calibration: [1, 1, 1] }),
-      offer({ id: "w2-pricey", supplierId: "sim-pricey", supplierName: "Sim Pricey", origin: "https://sim-pricey.invalid", capabilityId: "page.extract", priceMicros: usdToMicros("0.002"), source: "orbit-registry", p: 0.99, calibration: [1, 1, 1] }),
+      offer({ id: "w2-cheap-reliable", supplierId: "sim-cheap-good", supplierName: "Sim Cheap Good", origin: "https://sim-cheap-good.invalid", capabilityId: "page.extract", priceMicros: usdToMicros("0.0008"), source: "agent402", nativeRank: 0, p: 0.97, calibration: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0] }),
+      offer({ id: "w2-pricey", supplierId: "sim-pricey", supplierName: "Sim Pricey", origin: "https://sim-pricey.invalid", capabilityId: "page.extract", priceMicros: usdToMicros("0.002"), source: "orbit-registry", p: 0.99, calibration: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] }),
     ],
     trueCostPerAcceptableMicros: (o) => Math.round(Number(o.priceMicros) / o.p),
   },
@@ -70,8 +70,8 @@ const workloads = [
     id: "W3-summarize",
     name: "Summarization (synthetic)",
     offers: [
-      offer({ id: "w3-cheap-unreliable", supplierId: "sim-unreliable", supplierName: "Sim Unreliable", origin: "https://sim-unreliable.invalid", capabilityId: "summarize", priceMicros: usdToMicros("0.001"), source: "agent402", nativeRank: 0, p: 0.4, calibration: [1, 0, 0] }),
-      offer({ id: "w3-premium", supplierId: "sim-premium", supplierName: "Sim Premium", origin: "https://sim-premium.invalid", capabilityId: "summarize", priceMicros: usdToMicros("0.0016"), source: "orbit-registry", p: 0.9, calibration: [1, 1, 1] }),
+      offer({ id: "w3-cheap-unreliable", supplierId: "sim-unreliable", supplierName: "Sim Unreliable", origin: "https://sim-unreliable.invalid", capabilityId: "summarize", priceMicros: usdToMicros("0.001"), source: "agent402", nativeRank: 0, p: 0.4, calibration: [1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] }),
+      offer({ id: "w3-premium", supplierId: "sim-premium", supplierName: "Sim Premium", origin: "https://sim-premium.invalid", capabilityId: "summarize", priceMicros: usdToMicros("0.0014"), source: "orbit-registry", p: 0.9, calibration: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0] }),
     ],
     trueCostPerAcceptableMicros: (o) => Math.round(Number(o.priceMicros) / o.p),
   },
@@ -84,7 +84,7 @@ const results = {
   seed: SEED,
   trialsPerArm: TRIALS,
   methodology: {
-    calibration: "Deterministic 3-attempt outcomes per supplier (pilot minEvidence=3) before comparative trials; calibration outcomes are fixed synthetic fixtures.",
+    calibration: "Deterministic 20-attempt outcomes per supplier (minEvidence=20) before comparative trials; calibration outcomes are fixed synthetic fixtures. Phase II's interval-overlap rule means small calibration samples (e.g. 3 or 10) often produce NO_MEANINGFUL_DIFFERENCE and no automatic recommendation.",
     trials: "Each arm executes one single-attempt purchase per trial according to its pre-registered selection rule. Outcomes are Bernoulli draws at each supplier's fixed synthetic true acceptable probability. Retries are not simulated at execution; retry expectation enters Orbit ranking.",
     arms: {
       A: "Baseline A: cheapest hard-eligible offer (from engine decision.baselines.cheapestEligible).",

@@ -14,9 +14,11 @@ export type Micros = string;
 
 export interface AcceptanceCriteria {
   validatorId: string;
+  criteriaVersion?: number;
   description?: string;
   requiredFields?: string[];
   maxLatencyMs?: number;
+  [key: string]: unknown;
 }
 
 export interface ProcurementPolicy {
@@ -29,6 +31,8 @@ export interface ProcurementPolicy {
   allowExploration?: boolean;
   explorationCapMicros?: Micros;
   dailyBudgetMicros?: Micros;
+  maxPerPurchaseMicros?: Micros;
+  dailySupplierBudgetMicros?: Micros;
 }
 
 export interface PurchaseRequisition {
@@ -102,7 +106,10 @@ export interface PerformanceAssessment {
   pAcceptableHigh: string | null;
   netAttemptCostMicros: Micros;
   expectedTotalSpendMicros: Micros | null;
+  /** Conservative (upper bound) cost per acceptable outcome, from Wilson lower bound. */
   expectedCostPerAcceptableMicros: Micros | null;
+  /** Optimistic (lower bound) cost per acceptable outcome, from Wilson upper bound. */
+  expectedCostPerAcceptableOptimisticMicros: Micros | null;
   completionProbabilityBps: number | null;
   completionProbability: string | null;
   expectedAttempts: string | null;
@@ -154,7 +161,11 @@ export interface ProcurementDecision {
   algorithmVersion: string;
   createdAt: string;
   inputsHash: string;
-  status: "RECOMMENDED" | "NO_PROVEN_SUPPLIER" | "NO_ELIGIBLE_OFFER";
+  status: "RECOMMENDED" | "NO_MEANINGFUL_DIFFERENCE" | "INSUFFICIENT_EVIDENCE" | "NO_ELIGIBLE_OFFER";
+  /** Recommendation outcome for display and authorization policy. */
+  outcome: "RECOMMENDED" | "NO_MEANINGFUL_DIFFERENCE" | "INSUFFICIENT_EVIDENCE" | "NO_ELIGIBLE_OFFER";
+  /** True when the top two proven suppliers' cost-per-acceptable intervals overlap. */
+  intervalOverlap: boolean;
   recommendedOfferId: string | null;
   recommendedSupplierId: string | null;
   recommendationKind: "proven" | "exploration" | null;
@@ -365,6 +376,7 @@ export function assessPerformance(params: {
       pAcceptableHigh: null,
       expectedTotalSpendMicros: null,
       expectedCostPerAcceptableMicros: null,
+      expectedCostPerAcceptableOptimisticMicros: null,
       completionProbabilityBps: null,
       completionProbability: null,
       expectedAttempts: null,
@@ -391,6 +403,7 @@ export function assessPerformance(params: {
       pAcceptableHigh: bpsToDecimal(pHighBps),
       expectedTotalSpendMicros: null,
       expectedCostPerAcceptableMicros: null,
+      expectedCostPerAcceptableOptimisticMicros: null,
       completionProbabilityBps: null,
       completionProbability: null,
       expectedAttempts: null,
@@ -407,6 +420,8 @@ export function assessPerformance(params: {
   const expectedSpend = mulDivCeil(netAttempt, BigInt(Math.max(1, Math.round(expectedAttempts * 1_000_000))), 1_000_000n);
   // cost per acceptable outcome (conditional on eventual success) = netAttempt / p = netAttempt * BPS / pBps
   const costPerAcceptable = mulDivCeil(netAttempt, BigInt(BPS), BigInt(pLowBps));
+  // Optimistic lower cost uses the Wilson upper acceptable-probability bound.
+  const costPerAcceptableOptimistic = pHighBps > 0 ? mulDivCeil(netAttempt, BigInt(BPS), BigInt(pHighBps)) : costPerAcceptable;
   const completionBps = Math.max(1, Math.min(BPS, Math.round(completion * BPS)));
   if (nUnknown > 0) limitations.push(`${nUnknown} unknown-delivery observation(s) treated as non-acceptable in conservative bound.`);
   if (nSettlementFailed > 0) limitations.push(`${nSettlementFailed} failed settlement observation(s) counted as failed attempts.`);
@@ -421,6 +436,7 @@ export function assessPerformance(params: {
     pAcceptableHigh: bpsToDecimal(pHighBps),
     expectedTotalSpendMicros: expectedSpend.toString(),
     expectedCostPerAcceptableMicros: costPerAcceptable.toString(),
+    expectedCostPerAcceptableOptimisticMicros: costPerAcceptableOptimistic.toString(),
     completionProbabilityBps: completionBps,
     completionProbability: bpsToDecimal(completionBps),
     expectedAttempts: expectedAttempts.toFixed(4),
@@ -459,6 +475,7 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
   const policy = requisition.policy;
   const maxAttempts = Math.max(1, Math.min(requisition.maxAttempts ?? policy.maxAttempts, policy.maxAttempts));
   const budget = BigInt(assertMicros(requisition.budgetMicros, "budgetMicros"));
+  const maxPerPurchase = policy.maxPerPurchaseMicros !== undefined ? BigInt(assertMicros(policy.maxPerPurchaseMicros, "maxPerPurchaseMicros")) : null;
   const perfIndex = new Map<string, SupplierPerformance>();
   for (const p of performance) perfIndex.set(performanceKey(p.supplierId, p.capabilityId), p);
 
@@ -486,6 +503,7 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
     if (policy.allowedSupplierIds && !policy.allowedSupplierIds.includes(offer.supplierId)) rejectionReasons.push("SUPPLIER_NOT_ALLOWED");
     if (price <= 0n) rejectionReasons.push("NON_POSITIVE_PRICE");
     if (attemptCost > budget) rejectionReasons.push("ATTEMPT_COST_EXCEEDS_REQUISITION_BUDGET");
+    if (maxPerPurchase !== null && attemptCost > maxPerPurchase) rejectionReasons.push("EXCEEDS_MAX_PER_PURCHASE");
     const eligible = rejectionReasons.length === 0;
     const canOutcomeRank = eligible && assessment.state === "PROVEN";
     const priceText = formatMicrosUsd(attemptCost);
@@ -500,7 +518,7 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
     } else if (assessment.state === "NO_ACCEPTABLE_EVIDENCE") {
       explanation.push("Performance state NO_ACCEPTABLE_EVIDENCE; acceptable probability lower bound 0; not recommendable by outcome model.");
     } else {
-      explanation.push(`Capability evidence: ${assessment.nAcceptable} acceptable, ${assessment.nInvalid} invalid, ${assessment.nUnknown} unknown, ${assessment.nSettlementFailed} settlement-failed; conservative acceptable probability ${assessment.pAcceptableLow} (95% Wilson lower bound), optimistic ${assessment.pAcceptableHigh}; estimated cost per acceptable outcome ${formatMicrosUsd(assessment.expectedCostPerAcceptableMicros ?? "0")} with ${maxAttempts} attempt(s) allowed.`);
+      explanation.push(`Capability evidence: ${assessment.nAcceptable} acceptable, ${assessment.nInvalid} invalid, ${assessment.nUnknown} unknown, ${assessment.nSettlementFailed} settlement-failed; conservative acceptable probability ${assessment.pAcceptableLow} (95% Wilson lower bound), optimistic ${assessment.pAcceptableHigh}; estimated cost per acceptable outcome ${formatMicrosUsd(assessment.expectedCostPerAcceptableMicros ?? "0")} (conservative upper; optimistic lower ${formatMicrosUsd(assessment.expectedCostPerAcceptableOptimisticMicros ?? assessment.expectedCostPerAcceptableMicros ?? "0")}) with ${maxAttempts} attempt(s) allowed.`);
     }
     const providerSignals = offer.source === "agent402"
       ? { source: "agent402", nativeRank: offer.nativeRank, score: offer.providerScore, health: offer.providerHealth }
@@ -546,9 +564,29 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
       return a.offerId.localeCompare(b.offerId);
     });
 
-  let recommended: CandidateAssessment | null = proven[0] ?? null;
+  // Uncertainty overlap: if the second-best proven supplier's optimistic lower
+  // cost is at or below the best supplier's conservative upper cost, the
+  // intervals overlap and Orbit must not present the top offer as conclusively
+  // superior.
+  const topProven = proven[0] ?? null;
+  // Compare against the best proven offer from a DIFFERENT supplier; multiple
+  // endpoints from the same supplier share the same outcome history.
+  const secondProven = topProven ? proven.find((c) => c.supplierId !== topProven.supplierId) ?? null : null;
+  const intervalOverlap = Boolean(
+    topProven &&
+    secondProven &&
+    topProven.performance.expectedCostPerAcceptableMicros != null &&
+    secondProven.performance.expectedCostPerAcceptableOptimisticMicros != null &&
+    BigInt(secondProven.performance.expectedCostPerAcceptableOptimisticMicros) <= BigInt(topProven.performance.expectedCostPerAcceptableMicros),
+  );
+  let recommended: CandidateAssessment | null = intervalOverlap ? null : topProven;
   let recommendationKind: "proven" | "exploration" | null = recommended ? "proven" : null;
-  if (!recommended && policy.allowExploration) {
+  if (intervalOverlap && topProven && secondProven) {
+    const overlapNote = `Cost-per-acceptable intervals overlap (${topProven.supplierName}: ${formatMicrosUsd(topProven.performance.expectedCostPerAcceptableOptimisticMicros ?? topProven.performance.expectedCostPerAcceptableMicros ?? "0")}–${formatMicrosUsd(topProven.performance.expectedCostPerAcceptableMicros ?? "0")}; ${secondProven.supplierName}: ${formatMicrosUsd(secondProven.performance.expectedCostPerAcceptableOptimisticMicros ?? secondProven.performance.expectedCostPerAcceptableMicros ?? "0")}–${formatMicrosUsd(secondProven.performance.expectedCostPerAcceptableMicros ?? "0")}). No meaningful difference established; explicit approval required.`;
+    topProven.explanation.push(overlapNote);
+    secondProven.explanation.push(overlapNote);
+  }
+  if (!proven.length && policy.allowExploration) {
     const cap = BigInt(assertMicros(policy.explorationCapMicros ?? "0", "explorationCapMicros"));
     const exploratory = eligible
       .filter((c) => BigInt(c.attemptCostMicros) <= cap)
@@ -618,22 +656,27 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
     ? "NO_ELIGIBLE_OFFER"
     : recommended
       ? "RECOMMENDED"
-      : "NO_PROVEN_SUPPLIER";
+      : proven.length
+        ? "NO_MEANINGFUL_DIFFERENCE"
+        : "INSUFFICIENT_EVIDENCE";
 
   const limitations = [
-    "Supplier performance is capability-specific and updated only from independently verified outcomes.",
+    "Supplier performance is capability-specific and updated only from server-validated outcomes.",
     "Cold-start suppliers with fewer than minEvidence observations receive no numeric performance percentage.",
     "Unknown delivery outcomes are never counted as acceptable; see conservative/optimistic bounds.",
     "Retry cost uses capped-retry expectation under independent-attempt assumption; correlated failures require fresh assessment.",
     "Agent402 provider ranking/health signals are external metadata, not Orbit outcome measurements.",
   ];
   if (recommendationKind === "exploration") limitations.push("Recommendation is exploratory (cold-start policy), not based on outcome performance; approval required.");
+  if (intervalOverlap) limitations.push("Top proven suppliers' cost-per-acceptable intervals overlap; no meaningful difference is established and no automatic recommendation is made.");
 
   const summary = recommended
-    ? `Recommended ${recommended.supplierName} (${recommended.origin}) via ${recommended.method} ${recommended.route}: ${recommendationKind === "exploration" ? "bounded exploration" : `expected cost per acceptable outcome ${formatMicrosUsd(recommended.performance.expectedCostPerAcceptableMicros ?? "0")}`}; normalized attempt cost ${formatMicrosUsd(recommended.attemptCostMicros)}.`
-    : eligible.length
-      ? "No supplier has sufficient outcome evidence for an outcome-adjusted recommendation; price-only candidates are available as baselines or for explicitly authorized exploration."
-      : "No offer passed hard eligibility constraints.";
+    ? `Recommended ${recommended.supplierName} (${recommended.origin}) via ${recommended.method} ${recommended.route}: ${recommendationKind === "exploration" ? "bounded exploration" : `expected cost per acceptable outcome ${formatMicrosUsd(recommended.performance.expectedCostPerAcceptableMicros ?? "0")} (conservative upper)`}; normalized attempt cost ${formatMicrosUsd(recommended.attemptCostMicros)}.`
+    : intervalOverlap
+      ? "No meaningful difference established: the top proven suppliers' cost-per-acceptable intervals overlap. Eligible offers require explicit approval."
+      : eligible.length
+        ? "No supplier has sufficient server-validated outcome evidence for an outcome-adjusted recommendation; price-only candidates are available as baselines or for explicitly authorized exploration."
+        : "No offer passed hard eligibility constraints.";
 
   const decisionBase = {
     requisitionId: requisition.id,
@@ -642,6 +685,8 @@ export function evaluateOffers(input: EvaluateInput): ProcurementDecision {
     algorithmVersion: ALGORITHM_VERSION,
     createdAt: now,
     status,
+    outcome: status,
+    intervalOverlap,
     recommendedOfferId: recommended?.offerId ?? null,
     recommendedSupplierId: recommended?.supplierId ?? null,
     recommendationKind,

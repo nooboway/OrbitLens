@@ -15,7 +15,7 @@ const DB_URL = `postgresql://postgres:postgres@127.0.0.1:${PG_PORT}/postgres`;
 const BASE = `http://127.0.0.1:${APP_PORT}`;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const dir = mkdtempSync(join(tmpdir(), "orbit-browser-"));
-const SHOTS = "docs/orbit/evidence/screenshots";
+const SHOTS = "docs/orbit/phase-ii/evidence/browser-screenshots";
 mkdirSync(SHOTS, { recursive: true });
 const db = new PGlite(join(dir, "pg"));
 await db.waitReady;
@@ -44,7 +44,7 @@ try {
     { ...base, id: "offer-wrong-net", supplierId: "wrong-net", supplierName: "Wrong Network Supplier", route: "/x402/forecast", protocol: "x402", priceMicros: "500", feesMicros: "0", network: "stellar:pubnet" },
   ]));
   assert.equal((await run(["scripts/orbit-seed-offers.mjs", offersFile])).code, 0, "seed offers failed");
-  await db.query("INSERT INTO orbit.procurement_performance(org_id,supplier_id,capability_id,n_acceptable,n_invalid) VALUES('org-1','controlled-valid','weather.current',8,2)");
+  await db.query("INSERT INTO orbit.procurement_performance(org_id,supplier_id,capability_id,n_validated_acceptable,n_validated_invalid) VALUES('org-1','controlled-valid','weather.current',8,2)");
   app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(APP_PORT)], { env: { ...env, DATABASE_URL: DB_URL }, stdio: ["ignore", "pipe", "pipe"] });
   let appLog = ""; app.stdout.on("data", (d) => (appLog += d)); app.stderr.on("data", (d) => (appLog += d));
   for (let i = 0; i < 60; i++) { try { if ((await fetch(BASE + "/api/v1/health")).ok) break; } catch {} await pause(300); }
@@ -89,7 +89,11 @@ try {
   await page.getByRole("button", { name: "Requests and sourcing" }).click();
   await page.getByRole("heading", { name: "New purchase requisition" }).waitFor();
   await page.getByLabel("Approval threshold (USD)").fill("0.0001");
-  await page.getByLabel("Daily budget (USD)").fill("0.02");
+  await page.getByLabel("Daily organization budget (USD)").fill("0.02");
+  await page.getByLabel("Daily supplier budget (USD)").fill("0.02");
+  await page.getByLabel("Max per purchase (USD)").fill("0.01");
+  await page.getByLabel("Required response fields (comma separated)").fill("temperature,unit");
+  await page.getByLabel("Max response latency (ms)").fill("15000");
   await page.getByRole("checkbox", { name: /Allow bounded cold-start exploration/ }).check();
   await page.getByRole("button", { name: "Create requisition" }).click();
   await page.getByRole("heading", { name: "Decision for weather.current" }).waitFor();
@@ -113,6 +117,7 @@ try {
   await page.getByRole("button", { name: "Authorize recommended offer" }).click();
   await page.getByRole("heading", { name: "Purchase orders and evidence" }).waitFor();
   await page.getByRole("heading", { name: "Selected order" }).waitFor();
+  await page.getByText("Waiting for an approver").waitFor();
   await page.getByText("pending_approval").first().waitFor();
   assert.match(await page.locator("main").innerText(), /Waiting for an approver/);
   console.log("PASS order created pending approval with no execute control for requester");

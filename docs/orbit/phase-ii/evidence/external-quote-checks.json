@@ -1,0 +1,43 @@
+{
+  "probedAt": "2026-12-26T14:15:00.000Z",
+  "note": "Free unauthenticated HTTP 402 quote reads from public seller endpoints discovered via Agent402 /api/route with network='stellar'. No payment, no wallet signature, no mainnet funds. Only fields relevant to payment terms are retained; full HTTP bodies were not persisted.",
+  "method": "POST with a minimal valid-looking JSON body and redirect:'manual', timeout 12s, user-agent Orbit-Procurement/0.2; parsed payment-required header (x402 v2 base64 JSON).",
+  "workload": "W2-extraction (structured extraction from fixed text/URL)",
+  "results": [
+    {
+      "seller": "https://api.sitecheck-api.workers.dev",
+      "route": "POST /api/extract",
+      "requestBodyShape": { "url": "public fixed page URL", "schema": "JSON schema object" },
+      "agent402ListedPriceUsd": 0.004,
+      "agent402ExecuteVia": { "tool": "route-execute", "price": "$0.01", "resellerMarginUsd": 0.006 },
+      "httpStatus": 402,
+      "contentType": "application/json",
+      "stellarAccepts": [
+        { "scheme": "exact", "network": "stellar:pubnet", "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", "amount": "40000", "payTo": "GBIX2M7HNL2G2VYU5KZ446OSN55ZWHS3WBEUP4JTLS6R34VXIGTDOAFI", "maxTimeoutSeconds": 300 }
+      ]
+    },
+    {
+      "seller": "https://api.vextorium.com",
+      "route": "POST /v1/extract-structured-data",
+      "requestBodyShape": { "text": "fixed input text", "fields": ["temperature", "condition"] },
+      "agent402ListedPriceUsd": 0.008,
+      "agent402ExecuteVia": { "tool": "route-execute", "price": "$0.05", "resellerMarginUsd": 0.042 },
+      "httpStatus": 402,
+      "contentType": "application/json; charset=utf-8",
+      "stellarAccepts": [
+        { "scheme": "exact", "network": "stellar:pubnet", "asset": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75", "amount": "80000", "payTo": "GD6AWK4HTMG3FHNTXRFI2GZC2AQQCNQRFBMS5RXWYIJTEX2RR7GOYSAH", "maxTimeoutSeconds": 300 }
+      ]
+    },
+    {
+      "seller": "https://mono.orthogonal.com",
+      "route": "POST /mpp/context-dev/web/extract",
+      "agent402ListedPriceUsd": 0.03,
+      "httpStatus": 402,
+      "contentType": "application/problem+json; charset=utf-8",
+      "stellarAccepts": null,
+      "finding": "Was returned under Agent402 /api/route with network='stellar' filter but direct 402 quote contained no stellar:pubnet accept. Direct quote verification is required; Agent402 network filter alone is not proof of Stellar mainnet support."
+    }
+  ],
+  "assetNotes": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75 is the Stellar USDC Stellar Asset Contract on mainnet; atomic amounts use 7 decimals (40000 = 0.004 USDC, 80000 = 0.008 USDC).",
+  "weatherQuotesFromPreflight": "See agent402-preflight.json: agentweather (GET /v1/agent-weather/current, 70000 atomic = 0.007 USDC, payTo GAROVY...), healthtravel METAR/TAF (20000 = 0.002 USDC, payTo GBIX2M...), fadeandco marine forecast (20000 = 0.002 USDC, same payTo GBIX2M...). Their sub-capabilities differ (current conditions vs aviation METAR/TAF vs marine forecast/tide), so extraction has clearer comparable request semantics."
+}

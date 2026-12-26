@@ -9,6 +9,7 @@ try {
   await db.query(read("migrations/001.sql"));
   await db.query(read("migrations/002.sql"));
   await db.query(read("migrations/003.sql"));
+  await db.query(read("migrations/004.sql"));
   await importArchive(
     db,
     JSON.parse(read("public/evidence.json")),

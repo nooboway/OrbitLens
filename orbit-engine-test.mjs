@@ -140,7 +140,8 @@ test("ineligible offers are never recommended even if cheapest", () => {
     offer({ id: "ok", supplierId: "sup-ok", priceMicros: usdToMicros("0.008"), source: "orbit-registry" }),
   ];
   const d = evaluateOffers({ requisition, offers, performance: [], nowIso: "2026-12-25T00:00:00.000Z" });
-  assert.equal(d.status, "NO_PROVEN_SUPPLIER");
+  assert.equal(d.status, "INSUFFICIENT_EVIDENCE");
+  assert.equal(d.outcome, "INSUFFICIENT_EVIDENCE");
   assert.equal(d.recommendedOfferId, null);
   for (const id of ["wrong-network", "wrong-validator", "too-expensive", "wrong-protocol"]) {
     const c = d.candidates.find((x) => x.offerId === id);
@@ -237,4 +238,70 @@ test("wilson interval bounds", () => {
   assert.ok(w.low > 0 && w.low < 0.8);
   assert.ok(w.high > 0.8 && w.high < 1);
   assert.deepEqual(wilsonInterval(0, 0), { low: 0, high: 1 });
+});
+
+test("overlapping uncertainty intervals yield NO_MEANINGFUL_DIFFERENCE and no automatic recommendation", () => {
+  const offers = [
+    offer({ id: "x", supplierId: "sup-x", supplierName: "X", origin: "https://x.example", priceMicros: usdToMicros("0.002"), network: "stellar:testnet", source: "orbit-registry" }),
+    offer({ id: "y", supplierId: "sup-y", supplierName: "Y", origin: "https://y.example", priceMicros: usdToMicros("0.0021"), network: "stellar:testnet", source: "orbit-registry" }),
+  ];
+  const performance = [
+    { supplierId: "sup-x", capabilityId: "weather.current", nAcceptable: 8, nInvalid: 2, nUnknown: 0, nSettlementFailed: 0, confirmedRefundMicros: "0" },
+    { supplierId: "sup-y", capabilityId: "weather.current", nAcceptable: 8, nInvalid: 2, nUnknown: 0, nSettlementFailed: 0, confirmedRefundMicros: "0" },
+  ];
+  const d = evaluateOffers({ requisition, offers, performance, nowIso: "2026-12-25T00:00:00.000Z" });
+  assert.equal(d.status, "NO_MEANINGFUL_DIFFERENCE");
+  assert.equal(d.outcome, "NO_MEANINGFUL_DIFFERENCE");
+  assert.equal(d.intervalOverlap, true);
+  assert.equal(d.recommendedOfferId, null);
+  assert.equal(d.recommendationKind, null);
+  assert.ok(d.candidates.every((c) => !c.recommended));
+  assert.ok(d.candidates.find((c) => c.offerId === "x").explanation.some((e) => e.includes("No meaningful difference established")));
+  assert.ok(d.summary.includes("No meaningful difference established"));
+  // Optimistic lower cost is never greater than conservative upper cost.
+  const cx = d.candidates.find((c) => c.offerId === "x").performance;
+  assert.ok(BigInt(cx.expectedCostPerAcceptableOptimisticMicros) <= BigInt(cx.expectedCostPerAcceptableMicros));
+});
+
+test("non-overlapping proven suppliers yield a recommendation; same-supplier endpoints do not trigger overlap", () => {
+  const offers = [
+    offer({ id: "cheap-proven", supplierId: "sup-cheap-good", supplierName: "Cheap Good", origin: "https://cg.example", priceMicros: usdToMicros("0.001"), network: "stellar:testnet", source: "orbit-registry" }),
+    offer({ id: "pricey-proven", supplierId: "sup-pricey", supplierName: "Pricey", origin: "https://p.example", priceMicros: usdToMicros("0.005"), network: "stellar:testnet", source: "orbit-registry" }),
+  ];
+  const performance = [
+    { supplierId: "sup-cheap-good", capabilityId: "weather.current", nAcceptable: 9, nInvalid: 1, nUnknown: 0, nSettlementFailed: 0, confirmedRefundMicros: "0" },
+    { supplierId: "sup-pricey", capabilityId: "weather.current", nAcceptable: 9, nInvalid: 1, nUnknown: 0, nSettlementFailed: 0, confirmedRefundMicros: "0" },
+  ];
+  const d = evaluateOffers({ requisition, offers, performance, nowIso: "2026-12-25T00:00:00.000Z" });
+  assert.equal(d.status, "RECOMMENDED");
+  assert.equal(d.recommendedOfferId, "cheap-proven");
+  assert.equal(d.intervalOverlap, false);
+  // Same supplier with two endpoints and wide Wilson interval: still one supplier, no cross-supplier overlap.
+  const same = evaluateOffers({
+    requisition,
+    offers: [
+      offer({ id: "s1", supplierId: "sup-same", priceMicros: usdToMicros("0.002"), network: "stellar:testnet", source: "orbit-registry" }),
+      offer({ id: "s2", supplierId: "sup-same", priceMicros: usdToMicros("0.003"), network: "stellar:testnet", source: "orbit-registry" }),
+    ],
+    performance: [{ supplierId: "sup-same", capabilityId: "weather.current", nAcceptable: 8, nInvalid: 2, nUnknown: 0, nSettlementFailed: 0, confirmedRefundMicros: "0" }],
+    nowIso: "2026-12-25T00:00:00.000Z",
+  });
+  assert.equal(same.status, "RECOMMENDED");
+  assert.equal(same.recommendedOfferId, "s1");
+  assert.equal(same.intervalOverlap, false);
+});
+
+test("explicit outcomes: insufficient evidence, no eligible supplier and max-per-purchase policy", () => {
+  const cold = evaluateOffers({ requisition, offers: [offer({ id: "cold", network: "stellar:testnet", source: "orbit-registry" })], performance: [], nowIso: "2026-12-25T00:00:00.000Z" });
+  assert.equal(cold.status, "INSUFFICIENT_EVIDENCE");
+  assert.equal(cold.outcome, "INSUFFICIENT_EVIDENCE");
+  assert.equal(cold.recommendedOfferId, null);
+  const none = evaluateOffers({
+    requisition: { ...requisition, policy: { ...basePolicy, maxPerPurchaseMicros: usdToMicros("0.0005") } },
+    offers: [offer({ id: "too-big", priceMicros: usdToMicros("0.001"), network: "stellar:testnet", source: "orbit-registry" })],
+    performance: [], nowIso: "2026-12-25T00:00:00.000Z",
+  });
+  assert.equal(none.status, "NO_ELIGIBLE_OFFER");
+  assert.equal(none.outcome, "NO_ELIGIBLE_OFFER");
+  assert.ok(none.candidates[0].rejectionReasons.includes("EXCEEDS_MAX_PER_PURCHASE"));
 });

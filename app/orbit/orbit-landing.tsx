@@ -87,7 +87,7 @@ export default function OrbitLanding() {
                 </div>
               </dl>
               <p className="o-fine" style={{ margin: "14px 0 0" }}>
-                A supplier with no outcome evidence receives no performance percentage. Orbit reports the gap and only uses unproven suppliers under an explicit, capped exploration policy and approval.
+                A supplier with no server-validated outcome evidence receives no performance percentage. Orbit reports the gap and only uses unproven suppliers under an explicit, capped exploration policy and approval. This example is illustrative, not a measured saving.
               </p>
             </aside>
           </div>
@@ -113,6 +113,31 @@ export default function OrbitLanding() {
               <article className="o-col">
                 <h3>Did it actually work?</h3>
                 <p>Link each purchase to independent Stellar settlement evidence and a delivery acceptance verdict, then update supplier performance and savings.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="o-section" aria-labelledby="users-title">
+          <div className="o-wrap">
+            <div className="o-section-head">
+              <h2 id="users-title">Who uses Orbit, and what it buys</h2>
+              <p>
+                Orbit is for teams that let autonomous agents buy digital services on their behalf and need to know that the money produced a usable result. It buys machine-readable services such as current weather data, structured web or document extraction, search, and summarization.
+              </p>
+            </div>
+            <div className="o-cols">
+              <article className="o-col">
+                <h3>Autonomous buying agents</h3>
+                <p>Agents get a requirement, a budget and a policy instead of a list of unvetted endpoints. Orbit returns eligible offers, the evidence behind a recommendation, and a purchase order the agent can execute within limits.</p>
+              </article>
+              <article className="o-col">
+                <h3>Operations and procurement teams</h3>
+                <p>Teams set per-purchase ceilings, daily organization and supplier budgets, approval thresholds and accepted suppliers. They can inspect why each offer was chosen or rejected and what a purchase actually delivered.</p>
+              </article>
+              <article className="o-col">
+                <h3>What counts as success</h3>
+                <p>Not a settled payment. Orbit independently verifies the Stellar transfer, then runs the acceptance criteria frozen before authorization against the returned response. Only server-validated outcomes count toward future supplier rankings.</p>
               </article>
             </div>
           </div>
@@ -152,7 +177,7 @@ export default function OrbitLanding() {
               <li>
                 <div>
                   <h3>Verify and learn</h3>
-                  <p>Independently verify settlement, evaluate delivery, update capability-specific supplier performance and compute savings only from actual outcomes.</p>
+                  <p>Independently verify settlement on Stellar and run the frozen acceptance criteria through Orbit&apos;s bounded server-side validator, recording response digests, status, content type, size and latency. Only server-validated outcomes update authoritative supplier performance; savings are claimed only from observed comparable outcomes.</p>
                 </div>
               </li>
             </ol>
@@ -198,7 +223,7 @@ export default function OrbitLanding() {
             <div className="o-section-head">
               <h2 id="limits-title">What Orbit does not claim</h2>
               <p>
-                Orbit does not claim savings without executed comparative evidence. Cold-start suppliers are not given invented reliability scores. Agent402 discovery, provider health and leaderboard statistics are shown as external provider metadata, not as Orbit&apos;s own measurements. External supplier experiments require explicit expenditure authorization.
+                Orbit does not claim commercial savings without executed external comparative evidence. Controlled testnet demonstrations and simulated evaluations are labelled as such; they are not market proof. Cold-start suppliers are not given invented reliability scores. Caller-asserted delivery results remain available as supplemental evidence but never become authoritative performance. Agent402 discovery, freshness warnings, provider health and ranking are shown as external metadata, not as Orbit&apos;s own measurements. External supplier experiments require explicit expenditure authorization.
               </p>
             </div>
             <div className="o-actions">

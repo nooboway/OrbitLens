@@ -1,0 +1,1320 @@
+{
+  "startedAt": "2026-12-26T06:59:34.965Z",
+  "network": "stellar:testnet",
+  "expenditure": "testnet XLM via friendbot (no mainnet funds)",
+  "cases": [
+    {
+      "label": "x402 forecast validated",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "b05a217d-2c30-40ed-ba4f-eb7542742b47",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "66a86ca8-fe05-4b5b-9eb3-f14a95c07385",
+      "attemptId": "7cd1bb85-7813-4d06-8ee9-8904d5358b07",
+      "trace": "baea29e2-93da-4390-bedd-4b1a7b6495d5",
+      "transaction": "28971899f0a8f12684abab8dd164285fc6cf1a2be48f0919b4f3539a9cbb2b86",
+      "ledger": 6448926,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "7c47544caf3a328a57f43835225a78ed9e3bed1e9d184a0b3dc590c05c6a5b38",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 12157,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/28971899f0a8f12684abab8dd164285fc6cf1a2be48f0919b4f3539a9cbb2b86"
+    },
+    {
+      "label": "MPP forecast validated",
+      "protocol": "mpp",
+      "scenario": "forecast",
+      "requisitionId": "5d315328-4736-44d5-9085-6df5806f77c9",
+      "offerId": "offer-testnet-mpp-forecast",
+      "orderId": "e868ced1-706d-4983-a16a-d3a90487f7b2",
+      "attemptId": "670da24f-cfea-41a3-91b1-0f3f7f5d38a8",
+      "trace": "795ad6d0-63b8-46fd-aedc-a77ef06594b1",
+      "transaction": "8388c9d0ca0010f48b1b2573a009f2aa6f1828378150387e7eaeb6b055515ead",
+      "ledger": 6448928,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "6062aa6fe6a57a520592c52e55d68bbfa7b1a13b1a8cc53cb0776df082eec648",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 3064,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8388c9d0ca0010f48b1b2573a009f2aa6f1828378150387e7eaeb6b055515ead"
+    },
+    {
+      "label": "MPP invalid delivery",
+      "protocol": "mpp",
+      "scenario": "invalid",
+      "requisitionId": "2f0edbf1-9e41-4af0-b6c0-119285cd05c9",
+      "offerId": "offer-testnet-mpp-invalid",
+      "orderId": "22bf6b4e-c69b-4f17-bea9-f4221a58adfc",
+      "attemptId": "76b2c690-9fe5-4761-ae07-02ca76af0271",
+      "trace": "5ea419ba-916d-4d4b-8998-9c24360a6516",
+      "transaction": "7014a75370acd967e7793b49ccf80bd44297e406fdb6e90c09781e2659b8fe6f",
+      "ledger": 6448930,
+      "status": "SUCCESS",
+      "deliveryReported": "invalid",
+      "acceptance": "invalid",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": false,
+      "validationFailures": [
+        {
+          "code": "REQUIRED_FIELD_MISSING",
+          "message": "required field \"temperature\" missing",
+          "field": "temperature"
+        },
+        {
+          "code": "REQUIRED_FIELD_MISSING",
+          "message": "required field \"unit\" missing",
+          "field": "unit"
+        },
+        {
+          "code": "NUMERIC_RANGE",
+          "message": "field \"temperature\" must be a finite number",
+          "field": "temperature"
+        },
+        {
+          "code": "ASSERTION_IN",
+          "message": "assertion failed: \"unit\" must be one of [\"C\",\"F\"]",
+          "field": "unit"
+        }
+      ],
+      "requestDigest": "66751d3839aca60ccb6d931935c8357a3eeb4b05cd0ae8ebed334cd4a7078d44",
+      "responseDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 2,
+      "latencyMs": 5105,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "rejected",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/7014a75370acd967e7793b49ccf80bd44297e406fdb6e90c09781e2659b8fe6f"
+    },
+    {
+      "label": "comparative arm",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "8e25d01f-442c-40c6-bb2e-66140f4732ab",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "e36a07a8-15e7-478f-a82b-da05e9b21aac",
+      "attemptId": "0de8bdf6-3238-40f4-904e-8bc8aee9a2f2",
+      "trace": "5f198e78-d6a5-4e05-814f-4a3d26754a17",
+      "transaction": "d8ea3e4d00b43e898d6767912a55a9040cab557f6b536aeef47754294397806f",
+      "ledger": 6448933,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "8e8a93c30fa97fc798f37ef1b80acc314e127bd923459047174bf8c3941d2237",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 7152,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d8ea3e4d00b43e898d6767912a55a9040cab557f6b536aeef47754294397806f"
+    },
+    {
+      "label": "comparative arm",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "12fb3b44-73ff-4928-9794-54c9a0660434",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "27500a8a-e0a4-49c5-b44c-2368ad60b10f",
+      "attemptId": "77503bf0-7593-48f5-bc34-49c75b59ddb6",
+      "trace": "2f599928-acd3-4bcb-aa46-7966838e1d18",
+      "transaction": "924cb8119b84f1627a9799b6d09b15f8ab402ea165584903148de7e1cd96fcc4",
+      "ledger": 6448936,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "595ebc0e45df9d5c55d43821971a538fd3205c3570c8382de95abf0a74a73312",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 7413,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/924cb8119b84f1627a9799b6d09b15f8ab402ea165584903148de7e1cd96fcc4"
+    },
+    {
+      "label": "comparative arm",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "13ba30e9-a8e0-40ba-8862-8e61bbc1eaf7",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "ede39f1c-e590-4e13-9cd8-cbf6786de3fd",
+      "attemptId": "2c01070e-34d5-4cb7-9d09-74ca66b8c2b0",
+      "trace": "3623d5cc-6e98-4e3f-bbf5-3ac362393aef",
+      "transaction": "adb4dfdeeb9d1ea2a50736089c88464cab1e0047fb2dffc77363350776acbffc",
+      "ledger": 6448940,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "6c90a84b1f367e4ac81257b002bda6fd318460d6ae9e099fbbcdbf44887f57e2",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 11461,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/adb4dfdeeb9d1ea2a50736089c88464cab1e0047fb2dffc77363350776acbffc"
+    },
+    {
+      "label": "comparative arm",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "7e3df932-d1ef-4908-a97d-8149303eccf4",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "7ff50d64-1a0d-4924-9821-5ce565540ffe",
+      "attemptId": "746b613e-80dd-4850-86ea-0ba825d92a26",
+      "trace": "a0e95a8d-6c5e-4507-b63c-3afce57585a0",
+      "transaction": "e2f062305ae699b13bd4cb920615dd6046c350a5207d1a72a96f9ef494269120",
+      "ledger": 6448943,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "79ab9135d7833673385210f0b1bf7f978959c158416d25a353e0685b17ff735d",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 7611,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/e2f062305ae699b13bd4cb920615dd6046c350a5207d1a72a96f9ef494269120"
+    },
+    {
+      "label": "comparative arm",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "22d40c91-d3a9-43ad-bc29-415c0222da7b",
+      "offerId": "offer-testnet-x402-forecast",
+      "orderId": "f56f6719-a67c-4f9b-846d-9b5b91a4c8a3",
+      "attemptId": "5449234f-2495-429f-8342-690635c2e7a6",
+      "trace": "fd993a7a-09e9-41cf-9518-5c3fb3f2ea68",
+      "transaction": "3b62fc08eb2e565cac12098a046901b9229fad05bd440f4723094f4f11fe3f66",
+      "ledger": 6448947,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "92952e6a3bbf8300d13a3325944fcfe74e5f0eb82ba72c7394b61b69b6033022",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 12192,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3b62fc08eb2e565cac12098a046901b9229fad05bd440f4723094f4f11fe3f66"
+    },
+    {
+      "label": "comparative Orbit arm",
+      "protocol": "mpp",
+      "scenario": "forecast",
+      "requisitionId": "24612429-197d-41e2-b0b5-6a3ac12a1282",
+      "offerId": "offer-testnet-mpp-forecast",
+      "orderId": "fc49e510-e040-49e0-92d3-1705dc2141c4",
+      "attemptId": "b7d5bcfc-46af-4b14-bd57-f9430b59e134",
+      "trace": "12fc966c-05fc-4f5a-bb01-26f4f8eb5c96",
+      "transaction": "03636071bace93c1aed6b94494ce6e927056b64a691419dcfafa0c574203ff1b",
+      "ledger": 6448949,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "653bb257d8e6a21249dda260c9d6618ea084df59410565e205c97fe0d07e5de2",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 3293,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/03636071bace93c1aed6b94494ce6e927056b64a691419dcfafa0c574203ff1b"
+    },
+    {
+      "label": "comparative baseline invalid attempt",
+      "protocol": "mpp",
+      "scenario": "invalid",
+      "requisitionId": "24612429-197d-41e2-b0b5-6a3ac12a1282",
+      "offerId": "offer-testnet-budget-mpp-invalid",
+      "orderId": "18a1ff58-b1f5-4f7a-a192-3764cf37b839",
+      "attemptId": "4fd32d70-0c84-49de-8bd7-92eb33bd78f5",
+      "trace": "5db05ba9-c8a3-4b99-a7d3-ad52469ce25b",
+      "transaction": "bb60ba5b02cef8de5864a2f0013c4aa3893c225f106fe04b73ac62c63b8b6eec",
+      "ledger": 6448951,
+      "status": "SUCCESS",
+      "deliveryReported": "invalid",
+      "acceptance": "invalid",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": false,
+      "validationFailures": [
+        {
+          "code": "REQUIRED_FIELD_MISSING",
+          "message": "required field \"temperature\" missing",
+          "field": "temperature"
+        },
+        {
+          "code": "REQUIRED_FIELD_MISSING",
+          "message": "required field \"unit\" missing",
+          "field": "unit"
+        },
+        {
+          "code": "NUMERIC_RANGE",
+          "message": "field \"temperature\" must be a finite number",
+          "field": "temperature"
+        },
+        {
+          "code": "ASSERTION_IN",
+          "message": "assertion failed: \"unit\" must be one of [\"C\",\"F\"]",
+          "field": "unit"
+        }
+      ],
+      "requestDigest": "c1b3e7b14a15166acb634e1525e38cf447c32cdc7dc67fd1049acf46d96b21b0",
+      "responseDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 2,
+      "latencyMs": 5014,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "rejected",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bb60ba5b02cef8de5864a2f0013c4aa3893c225f106fe04b73ac62c63b8b6eec"
+    },
+    {
+      "label": "comparative baseline accepted attempt",
+      "protocol": "mpp",
+      "scenario": "forecast",
+      "requisitionId": "24612429-197d-41e2-b0b5-6a3ac12a1282",
+      "offerId": "offer-testnet-budget-mpp-forecast",
+      "orderId": "6e9435d4-fd7c-48ac-9548-a199ff11e85c",
+      "attemptId": "5015f9ce-ceac-4e1b-b4ce-5c7236d4fdd4",
+      "trace": "db9dbd87-6c77-4db2-ad00-2f6d93547fa0",
+      "transaction": "52ddc1e88d3c0f75eba488c5029e78ab4290494179fcfc7aa1ae241e78bd2fcc",
+      "ledger": 6448953,
+      "status": "SUCCESS",
+      "deliveryReported": "validated",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "validationPassed": true,
+      "validationFailures": [],
+      "requestDigest": "ca6523915f1b50d497108103ca1ac496ecf4547c4d1327fde72a3eb9dcc1f8af",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "responseStatus": 200,
+      "responseContentType": "application/json",
+      "responseSize": 29,
+      "latencyMs": 4754,
+      "validatorVersion": "weather-json-v1.1.0",
+      "merchantAttested": true,
+      "orderStatus": "accepted",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/52ddc1e88d3c0f75eba488c5029e78ab4290494179fcfc7aa1ae241e78bd2fcc"
+    }
+  ],
+  "checks": [
+    {
+      "name": "disposable testnet accounts funded via friendbot",
+      "ok": true,
+      "detail": {
+        "payer": "GCVAM2WOEEQXRFQUK2QUXU2RULT4TRNKBAR2XMWD3OMFMAL5EELMQ3WT",
+        "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S"
+      }
+    },
+    {
+      "name": "isolated Postgres-compatible DB, collector, merchant and Orbit app started",
+      "ok": true,
+      "detail": {
+        "appPort": 3317,
+        "merchantPort": 4319
+      }
+    },
+    {
+      "name": "x402 forecast validated: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "66a86ca8-fe05-4b5b-9eb3-f14a95c07385",
+        "attemptId": "7cd1bb85-7813-4d06-8ee9-8904d5358b07",
+        "decision": "RECOMMENDED",
+        "kind": "exploration"
+      }
+    },
+    {
+      "name": "x402 forecast validated: genuine Stellar testnet x402 lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "28971899f0a8f12684abab8dd164285fc6cf1a2be48f0919b4f3539a9cbb2b86",
+        "ledger": 6448926,
+        "acceptance": "acceptable",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "MPP forecast validated: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "e868ced1-706d-4983-a16a-d3a90487f7b2",
+        "attemptId": "670da24f-cfea-41a3-91b1-0f3f7f5d38a8",
+        "decision": "RECOMMENDED",
+        "kind": "exploration"
+      }
+    },
+    {
+      "name": "MPP forecast validated: genuine Stellar testnet mpp lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "8388c9d0ca0010f48b1b2573a009f2aa6f1828378150387e7eaeb6b055515ead",
+        "ledger": 6448928,
+        "acceptance": "acceptable",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "MPP invalid delivery: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "22bf6b4e-c69b-4f17-bea9-f4221a58adfc",
+        "attemptId": "76b2c690-9fe5-4761-ae07-02ca76af0271",
+        "decision": "RECOMMENDED",
+        "kind": "exploration"
+      }
+    },
+    {
+      "name": "MPP invalid delivery: genuine Stellar testnet mpp lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "7014a75370acd967e7793b49ccf80bd44297e406fdb6e90c09781e2659b8fe6f",
+        "ledger": 6448930,
+        "acceptance": "invalid",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "reliable supplier reached minEvidence through genuine server-validated testnet outcomes",
+      "ok": true,
+      "detail": {
+        "acceptable": 7,
+        "invalid": 1,
+        "legacyCallerAsserted": 0
+      }
+    },
+    {
+      "name": "comparative decision: proven supplier recommended over cheaper cold-start supplier",
+      "ok": true,
+      "detail": {
+        "recommended": "offer-testnet-mpp-forecast",
+        "cheapestBaseline": "controlled-testnet-budget"
+      }
+    },
+    {
+      "name": "comparative Orbit arm: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "fc49e510-e040-49e0-92d3-1705dc2141c4",
+        "attemptId": "b7d5bcfc-46af-4b14-bd57-f9430b59e134",
+        "decision": "RECOMMENDED",
+        "kind": "proven"
+      }
+    },
+    {
+      "name": "comparative Orbit arm: genuine Stellar testnet mpp lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "03636071bace93c1aed6b94494ce6e927056b64a691419dcfafa0c574203ff1b",
+        "ledger": 6448949,
+        "acceptance": "acceptable",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "comparative baseline invalid attempt: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "18a1ff58-b1f5-4f7a-a192-3764cf37b839",
+        "attemptId": "4fd32d70-0c84-49de-8bd7-92eb33bd78f5",
+        "decision": "RECOMMENDED",
+        "kind": "proven"
+      }
+    },
+    {
+      "name": "comparative baseline invalid attempt: genuine Stellar testnet mpp lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "bb60ba5b02cef8de5864a2f0013c4aa3893c225f106fe04b73ac62c63b8b6eec",
+        "ledger": 6448951,
+        "acceptance": "invalid",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "comparative baseline accepted attempt: authorized order and atomic reservation",
+      "ok": true,
+      "detail": {
+        "orderId": "6e9435d4-fd7c-48ac-9548-a199ff11e85c",
+        "attemptId": "5015f9ce-ceac-4e1b-b4ce-5c7236d4fdd4",
+        "decision": "RECOMMENDED",
+        "kind": "proven"
+      }
+    },
+    {
+      "name": "comparative baseline accepted attempt: genuine Stellar testnet mpp lifecycle verified with server-side delivery validation",
+      "ok": true,
+      "detail": {
+        "tx": "52ddc1e88d3c0f75eba488c5029e78ab4290494179fcfc7aa1ae241e78bd2fcc",
+        "ledger": 6448953,
+        "acceptance": "acceptable",
+        "provenance": "SERVER_VALIDATED",
+        "merchantAttested": true
+      }
+    },
+    {
+      "name": "realized savings computed from genuine executed baseline and Orbit outcomes",
+      "ok": true,
+      "detail": {
+        "savingsMicros": "2000",
+        "savingsPct": "50.00",
+        "claimable": true
+      }
+    },
+    {
+      "name": "authoritative supplier performance updated idempotently by capability",
+      "ok": true,
+      "detail": {
+        "validatedAcceptable": 8,
+        "validatedInvalid": 1,
+        "legacyCallerAssertedAcceptable": 0,
+        "merchantAttested": 9
+      }
+    },
+    {
+      "name": "savings records: one claimable realized record, others explicitly unclaimable",
+      "ok": true,
+      "detail": {
+        "records": 11,
+        "claimable": 1
+      }
+    }
+  ],
+  "accounts": {
+    "payer": "GCVAM2WOEEQXRFQUK2QUXU2RULT4TRNKBAR2XMWD3OMFMAL5EELMQ3WT",
+    "recipient": "GCMCD2NMHHQJPHP336R4HBQ5JTLT2HCJFCL35SB74ZVYDRWXHH4IGE4S"
+  },
+  "reliableSeed": {
+    "org_id": "org-testnet",
+    "supplier_id": "controlled-testnet-merchant",
+    "capability_id": "weather.current",
+    "n_acceptable": 0,
+    "n_invalid": 0,
+    "n_unknown": 0,
+    "n_settlement_failed": 0,
+    "confirmed_refund_micro": "0",
+    "updated_at": "2026-12-26T07:01:57.375Z",
+    "n_validated_acceptable": 7,
+    "n_validated_invalid": 1,
+    "n_validated_unknown": 0,
+    "n_validated_settlement_failed": 0,
+    "n_merchant_attested": 8
+  },
+  "comparativeDecision": {
+    "requisitionId": "24612429-197d-41e2-b0b5-6a3ac12a1282",
+    "recommendedOfferId": "offer-testnet-mpp-forecast",
+    "recommendationKind": "proven",
+    "baselineCheapest": {
+      "kind": "cheapest_eligible",
+      "offerId": "offer-testnet-budget-mpp-forecast",
+      "supplierId": "controlled-testnet-budget",
+      "attemptCostMicros": "2000",
+      "reason": "Lowest normalized advertised price among hard-eligible offers; no outcome adjustment."
+    },
+    "baselineAgent402Native": {
+      "kind": "agent402_native",
+      "offerId": null,
+      "supplierId": null,
+      "attemptCostMicros": null,
+      "reason": "No eligible Agent402 offer returned."
+    },
+    "reliableCandidate": {
+      "nTotal": 8,
+      "nAcceptable": 7,
+      "nInvalid": 1,
+      "nUnknown": 0,
+      "nSettlementFailed": 0,
+      "unknownShareBps": 0,
+      "netAttemptCostMicros": "2000",
+      "refundPerAttemptMicros": "0",
+      "evidenceRefs": [],
+      "state": "PROVEN",
+      "pAcceptableLowBps": 529105,
+      "pAcceptableHighBps": 977583,
+      "pAcceptableLow": "0.529105",
+      "pAcceptableHigh": "0.977583",
+      "expectedTotalSpendMicros": "2942",
+      "expectedCostPerAcceptableMicros": "3780",
+      "expectedCostPerAcceptableOptimisticMicros": "2046",
+      "completionProbabilityBps": 778258,
+      "completionProbability": "0.778258",
+      "expectedAttempts": "1.4709",
+      "limitations": [
+        "Retry cost assumes independent attempts; correlated supplier failures may invalidate that assumption. Refund estimate uses confirmed refunds only.",
+        "Wilson 95% lower/upper bounds; unknown deliveries are excluded from optimistic bound."
+      ]
+    },
+    "budgetCandidate": {
+      "nTotal": 0,
+      "nAcceptable": 0,
+      "nInvalid": 0,
+      "nUnknown": 0,
+      "nSettlementFailed": 0,
+      "unknownShareBps": 0,
+      "netAttemptCostMicros": "2000",
+      "refundPerAttemptMicros": "0",
+      "evidenceRefs": [],
+      "state": "INSUFFICIENT_EVIDENCE",
+      "pAcceptableLowBps": null,
+      "pAcceptableHighBps": null,
+      "pAcceptableLow": null,
+      "pAcceptableHigh": null,
+      "expectedTotalSpendMicros": null,
+      "expectedCostPerAcceptableMicros": null,
+      "expectedCostPerAcceptableOptimisticMicros": null,
+      "completionProbabilityBps": null,
+      "completionProbability": null,
+      "expectedAttempts": null,
+      "limitations": [
+        "No outcome observations for this supplier/capability; reliability is not estimated."
+      ]
+    }
+  },
+  "comparative": {
+    "note": "Controlled testnet arms sharing the team merchant wallet. Micro-USD accounting treats 1 testnet XLM as $1; this is a testnet demonstration, not external market evidence.",
+    "orbitArm": {
+      "orderId": "fc49e510-e040-49e0-92d3-1705dc2141c4",
+      "costMicros": "2000",
+      "acceptable": 1,
+      "tx": "03636071bace93c1aed6b94494ce6e927056b64a691419dcfafa0c574203ff1b"
+    },
+    "baselineArm": {
+      "orderIds": [
+        "18a1ff58-b1f5-4f7a-a192-3764cf37b839",
+        "6e9435d4-fd7c-48ac-9548-a199ff11e85c"
+      ],
+      "costMicros": "4000",
+      "acceptable": 1,
+      "txs": [
+        "bb60ba5b02cef8de5864a2f0013c4aa3893c225f106fe04b73ac62c63b8b6eec",
+        "52ddc1e88d3c0f75eba488c5029e78ab4290494179fcfc7aa1ae241e78bd2fcc"
+      ]
+    },
+    "realized": {
+      "orbitCostMicros": "2000",
+      "orbitAcceptable": 1,
+      "baselineKind": "cheapest_eligible",
+      "baselineCostMicros": "4000",
+      "baselineAcceptable": 1,
+      "orbitCostPerAcceptableMicros": "2000",
+      "baselineCostPerAcceptableMicros": "4000",
+      "realizedSavingsMicros": "2000",
+      "realizedSavingsPct": "50.00",
+      "claimable": true,
+      "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+      "notes": [
+        "Baseline aggregate derived from finalized, server-validated, non-simulated baseline orders selected by caller."
+      ]
+    }
+  },
+  "performance": {
+    "org_id": "org-testnet",
+    "supplier_id": "controlled-testnet-merchant",
+    "capability_id": "weather.current",
+    "n_acceptable": 0,
+    "n_invalid": 0,
+    "n_unknown": 0,
+    "n_settlement_failed": 0,
+    "confirmed_refund_micro": "0",
+    "updated_at": "2026-12-26T07:02:06.558Z",
+    "n_validated_acceptable": 8,
+    "n_validated_invalid": 1,
+    "n_validated_unknown": 0,
+    "n_validated_settlement_failed": 0,
+    "n_merchant_attested": 9
+  },
+  "budgetPerformance": {
+    "org_id": "org-testnet",
+    "supplier_id": "controlled-testnet-budget",
+    "capability_id": "weather.current",
+    "n_acceptable": 0,
+    "n_invalid": 0,
+    "n_unknown": 0,
+    "n_settlement_failed": 0,
+    "confirmed_refund_micro": "0",
+    "updated_at": "2026-12-26T07:02:27.979Z",
+    "n_validated_acceptable": 1,
+    "n_validated_invalid": 1,
+    "n_validated_unknown": 0,
+    "n_validated_settlement_failed": 0,
+    "n_merchant_attested": 2
+  },
+  "savings": [
+    {
+      "id": "9077a9e7-2273-4ad4-9acf-5ebb7823aa9e",
+      "order_id": "6e9435d4-fd7c-48ac-9548-a199ff11e85c",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "2000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-budget-mpp-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": "-1780",
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "2000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-1780",
+          "baselineAttemptCostMicros": "2000",
+          "orbitExpectedCostPerAcceptableMicros": "3780"
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_5bf7fe14964ffad907bad86f",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:02:27.979Z"
+    },
+    {
+      "id": "bf1443f8-1d34-4a10-99c9-7b5fe619376c",
+      "order_id": "18a1ff58-b1f5-4f7a-a192-3764cf37b839",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "2000",
+      "orbit_acceptable": 0,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-budget-mpp-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": "-1780",
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded."
+          ],
+          "reason": "No acceptable outcome: cost per acceptable outcome is undefined; no savings can be claimed.",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 0,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": null,
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-1780",
+          "baselineAttemptCostMicros": "2000",
+          "orbitExpectedCostPerAcceptableMicros": "3780"
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": false,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_5bf7fe14964ffad907bad86f",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:02:17.402Z"
+    },
+    {
+      "id": "b4d073f3-5d19-489f-9371-5ecc567aa222",
+      "order_id": "fc49e510-e040-49e0-92d3-1705dc2141c4",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "2000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-budget-mpp-forecast",
+      "baseline_cost_micro": "4000",
+      "baseline_acceptable": 1,
+      "projected_savings_micro": "-1780",
+      "realized_savings_micro": "2000",
+      "realized_savings_pct": "50.00",
+      "claimable": true,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "2000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "realized": {
+          "notes": [
+            "Baseline aggregate derived from finalized, server-validated, non-simulated baseline orders selected by caller."
+          ],
+          "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+          "claimable": true,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": 1,
+          "baselineCostMicros": "4000",
+          "realizedSavingsPct": "50.00",
+          "realizedSavingsMicros": "2000",
+          "orbitCostPerAcceptableMicros": "2000",
+          "baselineCostPerAcceptableMicros": "4000"
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-1780",
+          "baselineAttemptCostMicros": "2000",
+          "orbitExpectedCostPerAcceptableMicros": "3780"
+        },
+        "simulated": false,
+        "updatedAt": "2026-12-26T07:02:28.498Z",
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_5bf7fe14964ffad907bad86f",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0",
+        "baselineOrderIds": [
+          "18a1ff58-b1f5-4f7a-a192-3764cf37b839",
+          "6e9435d4-fd7c-48ac-9548-a199ff11e85c"
+        ]
+      },
+      "created_at": "2026-12-26T07:02:06.558Z"
+    },
+    {
+      "id": "1a6bac17-c565-4bb6-bc98-8f78fc76f483",
+      "order_id": "f56f6719-a67c-4f9b-846d-9b5b91a4c8a3",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": "-3162",
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-3162",
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": "6162"
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_17e7e4b4ef2b7edbafb86a0a",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:01:57.375Z"
+    },
+    {
+      "id": "2ced3686-b045-46ed-b2e8-00e0c4cfb23d",
+      "order_id": "7ff50d64-1a0d-4924-9821-5ce565540ffe",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": "-3873",
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-3873",
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": "6873"
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_adb4faac0e84007195ba7f80",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:01:37.166Z"
+    },
+    {
+      "id": "445dab51-6260-4259-8529-de0dd3dc405f",
+      "order_id": "ede39f1c-e590-4e13-9cd8-cbf6786de3fd",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": "-4989",
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": "-4989",
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": "7989"
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_15dead5a0ddd53ef923c1c2e",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:01:21.587Z"
+    },
+    {
+      "id": "8bc4aea2-4057-4388-826d-d387e2476f4e",
+      "order_id": "27500a8a-e0a4-49c5-b44c-2368ad60b10f",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": null,
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": null,
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": null
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_3a138d7f9e4416a389d1d42b",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:01:02.265Z"
+    },
+    {
+      "id": "aecf4006-078c-48f8-86f8-486ffcbd022d",
+      "order_id": "e36a07a8-15e7-478f-a82b-da05e9b21aac",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": null,
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": null,
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": null
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_ee101c174196195e870a7258",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:00:47.339Z"
+    },
+    {
+      "id": "d7ddbd1a-503b-4f2b-b830-03a1e45d8b78",
+      "order_id": "22bf6b4e-c69b-4f17-bea9-f4221a58adfc",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "2000",
+      "orbit_acceptable": 0,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-budget-mpp-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": null,
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded."
+          ],
+          "reason": "No acceptable outcome: cost per acceptable outcome is undefined; no savings can be claimed.",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 0,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": null,
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": null,
+          "baselineAttemptCostMicros": "2000",
+          "orbitExpectedCostPerAcceptableMicros": null
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": false,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_0845dd2eaf7c39e34aadf967",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:00:32.382Z"
+    },
+    {
+      "id": "c57588e0-df8d-4c1d-b96b-b02ba877b603",
+      "order_id": "e868ced1-706d-4983-a16a-d3a90487f7b2",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "2000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-budget-mpp-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": null,
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "2000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "2000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": null,
+          "baselineAttemptCostMicros": "2000",
+          "orbitExpectedCostPerAcceptableMicros": null
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_9e357b8e151f90524902e95a",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:00:21.490Z"
+    },
+    {
+      "id": "deb7a0c4-44ca-4fc8-a5e5-d3074eb4390e",
+      "order_id": "66a86ca8-fe05-4b5b-9eb3-f14a95c07385",
+      "org_id": "org-testnet",
+      "orbit_cost_micro": "3000",
+      "orbit_acceptable": 1,
+      "baseline_kind": "cheapest_eligible",
+      "baseline_offer_id": "offer-testnet-x402-forecast",
+      "baseline_cost_micro": null,
+      "baseline_acceptable": null,
+      "projected_savings_micro": null,
+      "realized_savings_micro": null,
+      "realized_savings_pct": null,
+      "claimable": false,
+      "details": {
+        "note": "Projected values are estimates, not realized savings.",
+        "savings": {
+          "notes": [
+            "Baseline outcome is not observed in this record; realized savings remain unclaimable until comparative baseline outcomes with the same evidence provenance are recorded.",
+            "Baseline projected cost is not a realized outcome."
+          ],
+          "reason": "Baseline outcome not executed/observed; realized savings cannot be claimed (projected estimate only).",
+          "claimable": false,
+          "baselineKind": "cheapest_eligible",
+          "orbitAcceptable": 1,
+          "orbitCostMicros": "3000",
+          "baselineAcceptable": null,
+          "baselineCostMicros": null,
+          "realizedSavingsPct": null,
+          "realizedSavingsMicros": null,
+          "orbitCostPerAcceptableMicros": "3000",
+          "baselineCostPerAcceptableMicros": null
+        },
+        "projected": {
+          "note": "Projected comparison uses Orbit accepted-outcome estimate vs baseline advertised single-attempt cost; baseline outcome performance is unverified until executed. Not a realized saving.",
+          "projectedSavingsMicros": null,
+          "baselineAttemptCostMicros": "3000",
+          "orbitExpectedCostPerAcceptableMicros": null
+        },
+        "simulated": false,
+        "validator": {
+          "id": "weather-json-v1",
+          "passed": true,
+          "version": "weather-json-v1.1.0",
+          "criteriaVersion": 1
+        },
+        "decisionId": "dec_a5acdc588ad11ac271ee0769",
+        "provenance": "SERVER_VALIDATED",
+        "authoritative": true,
+        "algorithmVersion": "orbit-decision-1.0.0"
+      },
+      "created_at": "2026-12-26T07:00:12.663Z"
+    }
+  ],
+  "finishedAt": "2026-12-26T07:02:28.519Z"
+}

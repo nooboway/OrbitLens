@@ -105,10 +105,12 @@ if (scenario === "challenge") {
 			}),
 		};
 	}
+	const requestStartedAt = new Date().toISOString();
 	const paid = await fetch(url, {
 		...init,
-		headers: { ...headers, ...(policy ? { "orbit-trace-id": trace } : {}) },
+		headers: { ...headers, ...(policy || process.env.ORBIT_RESPONSE_MATERIAL === "1" ? { "orbit-trace-id": trace } : {}) },
 	});
+	const responseReceivedAt = new Date().toISOString();
 	if (!paid.ok) throw Error("Payment response HTTP " + paid.status);
 	const receipt =
 		protocol === "mpp"
@@ -130,11 +132,13 @@ if (scenario === "challenge") {
 			protocol === "mpp" ? "mpp-credential-challenge" : "x402-accepted-terms",
 	});
 	let delivery = "unknown";
-	if (
+	const willValidate =
 		scenario !== "unobserved" &&
-		(!policy || (policy.validation ?? "none") !== "none")
-	) {
-		const bytes = new Uint8Array(await paid.arrayBuffer());
+		(!policy || (policy.validation ?? "none") !== "none");
+	const captureMaterial = process.env.ORBIT_RESPONSE_MATERIAL === "1";
+	let bytes = null;
+	if (willValidate || captureMaterial) bytes = new Uint8Array(await paid.arrayBuffer());
+	if (willValidate) {
 		let data;
 		try {
 			data = JSON.parse(new TextDecoder().decode(bytes));
@@ -155,6 +159,16 @@ if (scenario === "challenge") {
 						: "invalid"),
 		});
 	}
+	const material = captureMaterial
+		? {
+				status: paid.status,
+				contentType: paid.headers.get("content-type"),
+				bodyText: new TextDecoder().decode(bytes),
+				requestStartedAt,
+				responseReceivedAt,
+				latencyMs: Date.parse(responseReceivedAt) - Date.parse(requestStartedAt),
+			}
+		: undefined;
 	console.log(
 		JSON.stringify({
 			trace,
@@ -162,6 +176,7 @@ if (scenario === "challenge") {
 			transaction,
 			scenario,
 			delivery,
+			...(material ? { material } : {}),
 			investigation: process.env.ORBIT_URL
 				? new URL("/payments/" + trace, process.env.ORBIT_URL).href
 				: undefined,

@@ -19,7 +19,8 @@ const MERCHANT_PORT = 4319;
 const DB_URL = `postgresql://postgres:postgres@127.0.0.1:${PG_PORT}/postgres`;
 const BASE = `http://127.0.0.1:${APP_PORT}`;
 const ASSET = "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC";
-const OUT = "C:/Users/dev/OrbitLens/docs/orbit/evidence/testnet-lifecycle.json";
+const OUT = "C:/Users/dev/OrbitLens/docs/orbit/phase-ii/evidence/testnet-lifecycle.json";
+const OUT_DIR = "docs/orbit/phase-ii/evidence";
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const dir = mkdtempSync(join(tmpdir(), "orbit-testnet-"));
@@ -70,7 +71,7 @@ try {
   evidence.accounts = { payer: payer.publicKey(), recipient: recipient.publicKey() };
   pass("disposable testnet accounts funded via friendbot", evidence.accounts);
 
-  const settle = (atomic) => ({ expectedSettlement: { asset: ASSET, recipient: recipient.publicKey(), atomic }, label: "controlled team testnet merchant, not an external market supplier" });
+  const settle = (atomic) => ({ expectedSettlement: { asset: ASSET, recipient: recipient.publicKey(), atomic }, label: "controlled team testnet merchant, not an external market supplier", merchantSource: "private-seller-demo", buyerSource: "private-buyer" });
   const offers = [
     { id: "offer-testnet-x402-forecast", supplierId: "controlled-testnet-merchant", supplierName: "Controlled Testnet Merchant", origin: `http://127.0.0.1:${MERCHANT_PORT}`, capabilityId: "weather.current", acceptanceValidatorId: "weather-json-v1", method: "GET", route: "/x402/forecast", description: "Controlled testnet weather forecast (x402 Exact)", priceMicros: "3000", feesMicros: "0", network: "stellar:testnet", protocol: "x402", asset: ASSET, recipient: recipient.publicKey(), source: "controlled-testnet", metadata: settle("30000") },
     { id: "offer-testnet-mpp-forecast", supplierId: "controlled-testnet-merchant", supplierName: "Controlled Testnet Merchant", origin: `http://127.0.0.1:${MERCHANT_PORT}`, capabilityId: "weather.current", acceptanceValidatorId: "weather-json-v1", method: "GET", route: "/mpp/forecast", description: "Controlled testnet weather forecast (MPP Charge)", priceMicros: "2000", feesMicros: "0", network: "stellar:testnet", protocol: "mpp", asset: ASSET, recipient: recipient.publicKey(), source: "controlled-testnet", metadata: settle("20000") },
@@ -111,7 +112,12 @@ try {
     const reqRes = await api("POST", "/requisitions", requesterToken, {
       capabilityId: "weather.current",
       taskSpec: { text: "Get current weather conditions for Austin, Texas", input: { city: "Austin, TX" }, controlledTestnet: true },
-      acceptanceCriteria: { validatorId: "weather-json-v1", requiredFields: ["temperature", "unit", "city"] },
+      acceptanceCriteria: {
+        validatorId: "weather-json-v1", criteriaVersion: 1,
+        http: { statuses: [200], contentTypes: ["application/json"] },
+        json: { requiredFields: ["temperature", "unit"], fieldTypes: { temperature: "number", unit: "string" }, numericRanges: { temperature: { min: -100, max: 150 } }, assertions: [{ path: "unit", op: "in", value: ["C", "F"] }] },
+        latency: { maxMs: 20000 },
+      },
       budgetUsd: "0.01", maxAttempts: 2, policy,
     });
     if (reqRes.status !== 201) throw Error("requisition failed " + reqRes.text);
@@ -133,16 +139,17 @@ try {
     const attemptId = ex.json.attemptId;
     if (label) pass(`${label}: authorized order and atomic reservation`, { orderId, attemptId, decision: decision.status, kind: decision.recommendationKind });
     // Execute genuine payment using existing client.
-    const clientRun = await run(["examples/client.mjs", protocol, scenario], { DEMO_PAYER: payer.secret(), DEMO_RECIPIENT: recipient.publicKey(), ORBIT_URL: BASE, ORBIT_TOKEN: buyerToken });
+    const clientRun = await run(["examples/client.mjs", protocol, scenario], { DEMO_PAYER: payer.secret(), DEMO_RECIPIENT: recipient.publicKey(), ORBIT_URL: BASE, ORBIT_TOKEN: buyerToken, ORBIT_RESPONSE_MATERIAL: "1" });
     if (clientRun.code !== 0) throw Error("client failed: " + clientRun.out.slice(-600));
     const line = clientRun.out.split(/\r?\n/).map((s) => s.trim()).filter((s) => s.startsWith("{")).pop();
     const result = JSON.parse(line);
     if (!result.transaction) throw Error("client returned no transaction");
+    if (!result.material) throw Error("client did not capture response material");
+    await pause(900); // allow the merchant's asynchronous response observation to reach the collector
     let recorded = null;
     for (let attempt = 0; attempt < 12; attempt++) {
       const rec = await api("POST", `/orders/${orderId}/attempts`, requesterToken, {
-        attemptId, txHash: result.transaction, traceId: result.trace,
-        delivery: { result: result.delivery, checks: { passed: result.delivery === "validated", validatorId: "weather-json-v1", scenario, evidence: { clientReported: result.delivery } } },
+        attemptId, txHash: result.transaction, traceId: result.trace, material: result.material,
       });
       if (rec.status === 201) { recorded = rec; break; }
       if (rec.status === 202) { await pause(1500); continue; }
@@ -151,9 +158,13 @@ try {
     if (!recorded) throw Error("settlement not indexed in time");
     const expectedAcceptance = scenario === "invalid" ? "invalid" : "acceptable";
     if (recorded.json.acceptance !== expectedAcceptance) throw Error(`unexpected acceptance ${recorded.json.acceptance}`);
+    if (recorded.json.provenance !== "SERVER_VALIDATED") throw Error("expected SERVER_VALIDATED provenance, got " + recorded.json.provenance);
+    if (recorded.json.authoritative !== true) throw Error("expected authoritative outcome");
+    if (recorded.json.validation.passed !== (scenario !== "invalid")) throw Error("unexpected server validation result: " + JSON.stringify(recorded.json.validation.failures));
+    if (recorded.json.merchantAttested !== true) throw Error("expected merchant attestation match for trace " + result.trace + ": " + JSON.stringify(recorded.json.merchantEvidence));
     const orderView = await api("GET", `/orders/${orderId}`, requesterToken);
-    evidence.cases.push({ label: label || "comparative arm", protocol, scenario, requisitionId: reqId, offerId, orderId, attemptId, trace: result.trace, transaction: result.transaction, ledger: recorded.json.settlement.ledger, status: recorded.json.settlement.status, deliveryReported: result.delivery, acceptance: recorded.json.acceptance, orderStatus: orderView.json.order.status, explorer: `https://stellar.expert/explorer/testnet/tx/${result.transaction}` });
-    if (label) pass(`${label}: genuine Stellar testnet ${protocol} lifecycle verified`, { tx: result.transaction, ledger: recorded.json.settlement.ledger, acceptance: recorded.json.acceptance });
+    evidence.cases.push({ label: label || "comparative arm", protocol, scenario, requisitionId: reqId, offerId, orderId, attemptId, trace: result.trace, transaction: result.transaction, ledger: recorded.json.settlement.ledger, status: recorded.json.settlement.status, deliveryReported: result.delivery, acceptance: recorded.json.acceptance, provenance: recorded.json.provenance, authoritative: recorded.json.authoritative, validationPassed: recorded.json.validation.passed, validationFailures: recorded.json.validation.failures, requestDigest: recorded.json.validation.requestDigest, responseDigest: recorded.json.validation.responseDigest, responseStatus: recorded.json.validation.responseStatus, responseContentType: recorded.json.validation.responseContentType, responseSize: recorded.json.validation.responseSize, latencyMs: recorded.json.validation.latencyMs, validatorVersion: recorded.json.validation.validatorVersion, merchantAttested: recorded.json.merchantAttested, orderStatus: orderView.json.order.status, explorer: `https://stellar.expert/explorer/testnet/tx/${result.transaction}` });
+    if (label) pass(`${label}: genuine Stellar testnet ${protocol} lifecycle verified with server-side delivery validation`, { tx: result.transaction, ledger: recorded.json.settlement.ledger, acceptance: recorded.json.acceptance, provenance: recorded.json.provenance, merchantAttested: recorded.json.merchantAttested });
     return { orderId, attemptId, result, recorded: recorded.json, orderStatus: orderView.json.order.status };
   }
 
@@ -181,7 +192,8 @@ try {
   }
   const perfBefore = (await api("GET", "/suppliers/controlled-testnet-merchant/performance?capability=weather.current", requesterToken)).json.performance[0];
   evidence.reliableSeed = perfBefore;
-  pass("reliable supplier reached minEvidence through genuine verified testnet outcomes", { acceptable: perfBefore.n_acceptable, invalid: perfBefore.n_invalid });
+  if (!perfBefore || perfBefore.n_validated_acceptable !== 7 || perfBefore.n_validated_invalid !== 1) throw Error("authoritative reliable performance mismatch: " + JSON.stringify(perfBefore));
+  pass("reliable supplier reached minEvidence through genuine server-validated testnet outcomes", { acceptable: perfBefore.n_validated_acceptable, invalid: perfBefore.n_validated_invalid, legacyCallerAsserted: perfBefore.n_acceptable });
   const perfBudgetBefore = (await api("GET", "/suppliers/controlled-testnet-budget/performance?capability=weather.current", requesterToken)).json.performance;
   if (perfBudgetBefore.length !== 0) throw Error("budget supplier should have no outcome evidence yet");
 
@@ -226,11 +238,11 @@ try {
   const perf = await api("GET", "/suppliers/controlled-testnet-merchant/performance?capability=weather.current", requesterToken);
   if (perf.status !== 200) throw Error("performance fetch failed");
   const row = perf.json.performance[0];
-  if (!row || row.n_acceptable !== 8 || row.n_invalid !== 1) throw Error("performance update mismatch: " + JSON.stringify(row));
+  if (!row || row.n_validated_acceptable !== 8 || row.n_validated_invalid !== 1 || row.n_acceptable !== 0 || row.n_merchant_attested < 1) throw Error("performance update mismatch: " + JSON.stringify(row));
   evidence.performance = row;
-  pass("supplier performance updated idempotently by capability", { acceptable: row.n_acceptable, invalid: row.n_invalid, unknown: row.n_unknown, settlementFailed: row.n_settlement_failed });
+  pass("authoritative supplier performance updated idempotently by capability", { validatedAcceptable: row.n_validated_acceptable, validatedInvalid: row.n_validated_invalid, legacyCallerAssertedAcceptable: row.n_acceptable, merchantAttested: row.n_merchant_attested });
   const perfBudget = (await api("GET", "/suppliers/controlled-testnet-budget/performance?capability=weather.current", requesterToken)).json.performance[0];
-  if (!perfBudget || perfBudget.n_acceptable !== 1 || perfBudget.n_invalid !== 1) throw Error("budget performance mismatch: " + JSON.stringify(perfBudget));
+  if (!perfBudget || perfBudget.n_validated_acceptable !== 1 || perfBudget.n_validated_invalid !== 1) throw Error("budget performance mismatch: " + JSON.stringify(perfBudget));
   evidence.budgetPerformance = perfBudget;
   const sav = await api("GET", "/savings", requesterToken);
   evidence.savings = sav.json.savings;
@@ -238,13 +250,13 @@ try {
   if (claimable.length !== 1) throw Error("expected exactly one claimable savings record, got " + claimable.length);
   pass("savings records: one claimable realized record, others explicitly unclaimable", { records: sav.json.savings.length, claimable: claimable.length });
   evidence.finishedAt = new Date().toISOString();
-  mkdirSync("docs/orbit/evidence", { recursive: true });
+  mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(OUT, JSON.stringify(evidence, null, 2));
   console.log("ORBIT TESTNET LIFECYCLE PASSED");
 } catch (e) {
   evidence.error = String(e?.stack || e);
   evidence.finishedAt = new Date().toISOString();
-  try { mkdirSync("docs/orbit/evidence", { recursive: true }); writeFileSync(OUT, JSON.stringify(evidence, null, 2)); } catch {}
+  try { mkdirSync(OUT_DIR, { recursive: true }); writeFileSync(OUT, JSON.stringify(evidence, null, 2)); } catch {}
   fail("testnet lifecycle", String(e?.message || e));
   console.error((app?.__log || "") + (merchant?.__log || ""));
   process.exitCode = 1;

@@ -1,0 +1,146 @@
+{
+  "generatedAt": "2026-12-26T06:43:01.690Z",
+  "label": "Review demo workspace populated from recorded genuine Stellar testnet settlement transactions (no new spend) and server-validated response material; not external market evidence.",
+  "screenshots": [
+    {
+      "name": "01-homepage-desktop",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\01-homepage-desktop.png",
+      "title": "Homepage (desktop)",
+      "caption": "Orbit leads with the procurement problem: advertised price does not establish purchasing value. The illustrative economics card is labelled as not a live quote."
+    },
+    {
+      "name": "02-homepage-mobile",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\02-homepage-mobile.png",
+      "title": "Homepage (mobile 390px)",
+      "caption": "Homepage at 390px with stacked navigation and no horizontal overflow."
+    },
+    {
+      "name": "03-connect-error-state",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\03-connect-error-state.png",
+      "title": "Workspace access and error state",
+      "caption": "Tokens are entered per tab and held in memory only. Invalid credentials fail closed with an explicit error."
+    },
+    {
+      "name": "04-overview",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\04-overview.png",
+      "title": "Application overview",
+      "caption": "Overview of requisitions, purchase orders, claimable realized savings and supplier evidence for the review demo organization."
+    },
+    {
+      "name": "05-purchase-request",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\05-purchase-request.png",
+      "title": "Purchase request creation",
+      "caption": "A requisition captures the requirement, acceptance validator, required response fields, latency bound, budget, approval threshold, per-purchase cap and daily organization/supplier limits before any decision or payment."
+    },
+    {
+      "name": "06-supplier-comparison",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\06-supplier-comparison.png",
+      "title": "Supplier comparison",
+      "caption": "Eligible offers are compared on conservative expected cost per acceptable outcome. Northstar (server-validated 8/2) is recommended; Budget Forecast is cheaper but cold-start INSUFFICIENT_EVIDENCE; Mainnet-Only is rejected by network policy."
+    },
+    {
+      "name": "07-recommendation-explanation",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\07-recommendation-explanation.png",
+      "title": "Recommendation explanation and limitations",
+      "caption": "Why Orbit decided, both baselines (cheapest eligible, Agent402 native routing) and explicit limitations are shown with the decision."
+    },
+    {
+      "name": "08-approval-pending",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\08-approval-pending.png",
+      "title": "Pending approval (requester view)",
+      "caption": "A non-recommended, exploratory or above-threshold purchase requires approval. The requester sees no execute control while waiting."
+    },
+    {
+      "name": "09-approval-workflow",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\09-approval-workflow.png",
+      "title": "Approval workflow (approver view)",
+      "caption": "An approver authorizes the order with a one-time token scoped to organization, actor, order, supplier, offer and amount, valid for ten minutes."
+    },
+    {
+      "name": "10-order-authorized",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\10-order-authorized.png",
+      "title": "Order authorized",
+      "caption": "Approval token issued once; order becomes authorized and execution remains with the external agent that holds wallet keys."
+    },
+    {
+      "name": "11-settlement-delivery-accepted",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\11-settlement-delivery-accepted.png",
+      "title": "Settlement and server-validated delivery evidence",
+      "caption": "Accepted order: Stellar transaction verified independently on RPC, response validated by the server-side weather-json-v1 validator, authoritative count, digests and savings record visible."
+    },
+    {
+      "name": "12-delivery-invalid",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\12-delivery-invalid.png",
+      "title": "Settled payment with invalid delivery",
+      "caption": "The Stellar transfer settled, but the response failed frozen acceptance criteria (required fields missing). The order is rejected; spend is counted as an invalid outcome."
+    },
+    {
+      "name": "13-supplier-performance",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\13-supplier-performance.png",
+      "title": "Supplier performance and provenance separation",
+      "caption": "Authoritative server-validated counts are separated from caller-asserted / historical legacy observations. Caller assertions never inflate ranking."
+    },
+    {
+      "name": "14-policies-savings",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\14-policies-savings.png",
+      "title": "Policies and savings evaluation",
+      "caption": "Realized savings are claimable only from server-validated executed outcomes on both arms. Other records stay explicitly unclaimable; projected values are never presented as realized."
+    },
+    {
+      "name": "15-failure-no-eligible",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\15-failure-no-eligible.png",
+      "title": "Failure state: no eligible supplier",
+      "caption": "Per-purchase cap enforced as a hard policy filter; every candidate is rejected with its reason and no order can be created."
+    },
+    {
+      "name": "16-failure-insufficient-evidence",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\16-failure-insufficient-evidence.png",
+      "title": "Failure state: insufficient evidence (cold start)",
+      "caption": "Cold-start supplier receives no invented performance percentage; without explicit exploration policy no recommendation is made."
+    },
+    {
+      "name": "17-workspace-overview-mobile",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\17-workspace-overview-mobile.png",
+      "title": "Workspace overview (mobile 390px)",
+      "caption": "Procurement workspace at 390px with no horizontal document overflow."
+    },
+    {
+      "name": "18-workspace-orders-mobile",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\18-workspace-orders-mobile.png",
+      "title": "Orders and evidence (mobile 390px)",
+      "caption": "Order and evidence area at 390px."
+    }
+  ],
+  "pages": [
+    {
+      "name": "01b-homepage-mobile",
+      "title": "Homepage (mobile 390px)",
+      "caption": "The same proposition, evidence replay and procurement workflow navigation at 390px; no horizontal document overflow.",
+      "path": "docs\\orbit\\phase-ii\\evidence\\screenshots\\01-homepage-desktop.png",
+      "hidden": true
+    }
+  ],
+  "video": {
+    "path": "docs\\orbit\\phase-ii\\visual-review\\Orbit-Phase-II-Walkthrough.mp4",
+    "sizeBytes": 27938113,
+    "mime": "video/mp4;codecs=avc1.42E01E",
+    "durationSeconds": 90.224767,
+    "width": 1440,
+    "height": 900,
+    "sourceWebmDurationSeconds": 90.2
+  },
+  "reviewDemo": {
+    "northstarOrderId": "2db91518-47cf-445d-b2ac-711bd11b0201",
+    "budgetBadOrderId": "1ba8c450-bdeb-4d69-96ab-4c9cb30a78b4",
+    "budgetGoodOrderId": "665a39f9-f12c-469a-8660-b1b0c21f9e2a",
+    "savingsMicros": "600",
+    "savingsPct": "37.50"
+  },
+  "pageErrors": [],
+  "pdf": {
+    "path": "docs\\orbit\\phase-ii\\visual-review\\Orbit-Phase-II-Visual-Review.pdf",
+    "pages": 20,
+    "sizeBytes": 2013834
+  },
+  "downloads": "C:/Users/dev/Downloads/Orbit-Phase-II-Review"
+}

@@ -21,6 +21,7 @@ const db = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl });
 await db.connect();
 try {
   await db.query(readFileSync("migrations/003.sql", "utf8"));
+  await db.query(readFileSync("migrations/004.sql", "utf8"));
   await db.query(
     `INSERT INTO orbit.procurement_actors(id,org_id,actor,role,digest,active) VALUES($1,$2,$3,$4,$5,true)
      ON CONFLICT (id) DO UPDATE SET org_id=EXCLUDED.org_id, actor=EXCLUDED.actor, role=EXCLUDED.role, digest=EXCLUDED.digest, active=true`,
