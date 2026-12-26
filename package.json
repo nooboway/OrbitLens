@@ -5,6 +5,10 @@
   "main": "instrument.mjs",
   "scripts": {
     "test": "node --test tests.mjs archive-test.mjs api-test.mjs phase2-test.mjs migration-test.mjs sprint-test.mjs",
+    "test:orbit": "node --test orbit-engine-test.mjs orbit-agent402-test.mjs orbit-migration-test.mjs && node orbit-api-test.mjs",
+    "test:orbit:browser": "node orbit-browser-test.mjs",
+    "test:orbit:testnet": "node scripts/orbit-e2e-testnet.mjs",
+    "eval:orbit": "node scripts/orbit-evaluation.mjs",
     "build": "tsc -p tsconfig.core.json && next build --webpack",
     "start": "next start",
     "dev": "tsc -p tsconfig.core.json && next dev --webpack",

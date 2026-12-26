@@ -27,6 +27,13 @@ export function Session({ children }: { children: React.ReactNode }) {
 		mark(false);
 		set((s) => ({ token, version: s.version + 1 }));
 	}
+	if (path === "/" || path === "/orbit" || path.startsWith("/orbit/")) {
+		return (
+			<Access.Provider value={session}>
+				<div key={session.version + path}>{children}</div>
+			</Access.Provider>
+		);
+	}
 	const home = path === "/" || path === "/about";
 	const links = home
 		? ["Explorer", "Developers", "Playground", "About"]

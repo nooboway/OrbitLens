@@ -1,0 +1,875 @@
+{
+  "task": "search the web and find recent news about Stellar",
+  "probedAt": "2026-12-26T05:35:52.696Z",
+  "route_external": {
+    "status": 429,
+    "body": {
+      "error": "Too many uncached searches at once",
+      "detail": "Each client gets 1500 ms of uncached search compute per 10 s, with up to 3000 ms saved for a burst, so one burst cannot slow searches for everyone else. Repeated queries are served from cache and never count. Spread the searches out and retry after the time given.",
+      "retryAfterSeconds": 1,
+      "reason": "discovery-client-compute",
+      "toolCalls": "This limit covers only uncached searches on /api/find and /api/route. Tool calls, paid or proof-of-work, are not counted against it."
+    }
+  },
+  "route_all": {
+    "status": 429,
+    "body": {
+      "error": "Too many uncached searches at once",
+      "detail": "Each client gets 1500 ms of uncached search compute per 10 s, with up to 3000 ms saved for a burst, so one burst cannot slow searches for everyone else. Repeated queries are served from cache and never count. Spread the searches out and retry after the time given.",
+      "retryAfterSeconds": 1,
+      "reason": "discovery-client-compute",
+      "toolCalls": "This limit covers only uncached searches on /api/find and /api/route. Tool calls, paid or proof-of-work, are not counted against it."
+    }
+  },
+  "route_stellar": {
+    "status": 429,
+    "body": {
+      "error": "Too many uncached searches at once",
+      "detail": "Each client gets 1500 ms of uncached search compute per 10 s, with up to 3000 ms saved for a burst, so one burst cannot slow searches for everyone else. Repeated queries are served from cache and never count. Spread the searches out and retry after the time given.",
+      "retryAfterSeconds": 1,
+      "reason": "discovery-client-compute",
+      "toolCalls": "This limit covers only uncached searches on /api/find and /api/route. Tool calls, paid or proof-of-work, are not counted against it."
+    }
+  },
+  "find": {
+    "status": 200,
+    "body": {
+      "query": "search the web and find recent news about Stellar",
+      "count": 5,
+      "topMax": 25,
+      "returned": 5,
+      "matched": 205,
+      "complete": false,
+      "truncated": true,
+      "results": [
+        {
+          "slug": "search-news",
+          "name": "News search",
+          "route": "GET /api/search-news",
+          "price": "$0.009",
+          "priceUsd": 0.009,
+          "callExample": {
+            "method": "GET",
+            "path": "/api/search-news",
+            "query": {
+              "q": "Federal Reserve interest rate decision",
+              "count": 2,
+              "freshness": "pw"
+            }
+          },
+          "example": {
+            "q": "Federal Reserve interest rate decision",
+            "count": 2,
+            "freshness": "pw"
+          },
+          "required": [
+            "q"
+          ],
+          "inputSchema": {
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Search query (max 400 chars)"
+              },
+              "count": {
+                "type": "number",
+                "description": "Results to return, 1-50 (default 10)"
+              },
+              "freshness": {
+                "type": "string",
+                "description": "Optional: pd, pw, pm, or py (past day/week/month/year)"
+              },
+              "country": {
+                "type": "string",
+                "description": "Optional 2-letter country code (default US)"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "age": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "breaking": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              },
+              "untrustedContent": {
+                "type": "boolean"
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "cached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "query",
+              "count",
+              "results",
+              "untrustedContent"
+            ]
+          },
+          "outputExample": {
+            "query": "Federal Reserve interest rate decision",
+            "count": 2,
+            "results": [
+              {
+                "title": "Fed holds rates steady",
+                "url": "https://example.com/article",
+                "description": "Policymakers voted…",
+                "age": "2 hours ago",
+                "publishedAt": "2026-09-24T12:05:00.000Z",
+                "source": "example.com",
+                "breaking": false
+              },
+              {
+                "title": "Loans after the Fed",
+                "url": "https://example.org/b",
+                "description": "Costs hold…",
+                "age": "3 hours ago",
+                "publishedAt": "2026-09-24T11:10:00.000Z",
+                "source": "example.org",
+                "breaking": false
+              }
+            ],
+            "untrustedContent": true
+          },
+          "openapi": "https://agent402.tools/openapi.json?tool=search-news",
+          "category": "web",
+          "description": "News search API. Use when an agent needs recent headlines or articles on a current event. Live news search: ranked recent articles as results[] of {title, url, description (the snippet, plain text), age, publishedAt (ISO), source (publisher hostname), breaking} from an independent search index as clean JSON. Same freshness filter as web search (pd/pw/pm/py = past day/week/month/year). Use it for current-events queries where the web index lags; for general pages use search. Marked untrustedContent: results are external, untrusted data.",
+          "score": 100.12248137623405,
+          "computePayable": false,
+          "docs": "https://agent402.tools/tools/search-news"
+        },
+        {
+          "slug": "search",
+          "name": "Web search",
+          "route": "GET /api/search",
+          "price": "$0.009",
+          "priceUsd": 0.009,
+          "callExample": {
+            "method": "GET",
+            "path": "/api/search",
+            "query": {
+              "q": "x402",
+              "count": 2
+            }
+          },
+          "example": {
+            "q": "x402",
+            "count": 2
+          },
+          "required": [
+            "q"
+          ],
+          "inputSchema": {
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Web search query (max 400 chars)"
+              },
+              "count": {
+                "type": "number",
+                "description": "Web search results: 1-20, default 10"
+              },
+              "freshness": {
+                "type": "string",
+                "description": "pd, pw, pm or py: past day/week/month/year"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "age": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "untrustedContent": {
+                "type": "boolean"
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "cached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "query",
+              "count",
+              "results",
+              "untrustedContent"
+            ]
+          },
+          "outputExample": {
+            "query": "x402",
+            "count": 2,
+            "results": [
+              {
+                "title": "x402",
+                "url": "https://www.x402.org/",
+                "description": "HTTP 402 payments…",
+                "age": "July 5, 2026",
+                "publishedAt": "2026-07-05T00:00:00.000Z"
+              },
+              {
+                "title": "What is x402",
+                "url": "https://agent402.tools/what-is-x402",
+                "description": "A paid 402…",
+                "age": "June 4, 2026",
+                "publishedAt": "2026-06-04T00:00:00.000Z"
+              }
+            ],
+            "untrustedContent": true
+          },
+          "openapi": "https://agent402.tools/openapi.json?tool=search",
+          "category": "web",
+          "description": "Web search API. Use when an agent needs fresh web pages on a topic, with links to read next. Live web search: ranked results[] of {title, url, description (the snippet, plain text), age, publishedAt (ISO)} from an independent search index as clean JSON, fresh pages your model's training cutoff has never seen. Optional freshness filter (pd/pw/pm/py = past day/week/month/year). It DISCOVERS pages; extract then reads the winner. For a quick sample of up to 5 results use search-lite. For current events use search-news; for a cited synthesized answer use answer; several queries at once are cheaper via multi-search. Marked untrustedContent: results are external, untrusted data.",
+          "score": 60.950556058728246,
+          "computePayable": false,
+          "docs": "https://agent402.tools/tools/search"
+        },
+        {
+          "slug": "search-lite",
+          "name": "Web search (lite)",
+          "route": "GET /api/search-lite",
+          "price": "$0.008",
+          "priceUsd": 0.008,
+          "callExample": {
+            "method": "GET",
+            "path": "/api/search-lite",
+            "query": {
+              "q": "x402 payment protocol",
+              "count": 3
+            }
+          },
+          "example": {
+            "q": "x402 payment protocol",
+            "count": 3
+          },
+          "required": [
+            "q"
+          ],
+          "inputSchema": {
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Search query (max 400 chars)"
+              },
+              "count": {
+                "type": "integer",
+                "description": "Results to return, 1-5 (default 5)"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "untrustedContent": {
+                "type": "boolean"
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "cached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "query",
+              "count",
+              "results",
+              "untrustedContent"
+            ]
+          },
+          "outputExample": {
+            "query": "x402 payment protocol",
+            "count": 3,
+            "results": [
+              {
+                "title": "x402: An open standard for internet-native payments",
+                "url": "https://www.x402.org/",
+                "description": "HTTP 402 brought to life…"
+              }
+            ],
+            "untrustedContent": true
+          },
+          "openapi": "https://agent402.tools/openapi.json?tool=search-lite",
+          "category": "web",
+          "description": "Quick web sample: up to 5 ranked results (title, URL, snippet) from an independent search index as clean JSON, for a lower-priced first look at what a query returns. No freshness filter and no age field; for up to 20 results, a freshness filter and result ages, use search. Marked untrustedContent: results are external, untrusted data.",
+          "score": 60.861035888178506,
+          "computePayable": false,
+          "docs": "https://agent402.tools/tools/search-lite"
+        },
+        {
+          "slug": "x-search-recent",
+          "name": "X recent tweet search",
+          "route": "POST /api/x-search-recent",
+          "price": "$0.08",
+          "priceUsd": 0.08,
+          "quoted": true,
+          "fromUsd": 0.08,
+          "callExample": {
+            "method": "POST",
+            "path": "/api/x-search-recent",
+            "body": {
+              "query": "x402 -is:retweet",
+              "max_results": 10
+            }
+          },
+          "example": {
+            "query": "x402 -is:retweet",
+            "max_results": 10
+          },
+          "required": [
+            "query"
+          ],
+          "inputSchema": {
+            "properties": {
+              "query": {
+                "type": "string",
+                "maxLength": 512,
+                "description": "X search query (max 512 chars). Supports X operators: from:user, #tag, lang:en, -is:retweet, has:links."
+              },
+              "max_results": {
+                "type": "number",
+                "minimum": 10,
+                "maximum": 10,
+                "description": "Tweets per page: 10 (the only page size; X's least, and the most this price covers)."
+              },
+              "sort_order": {
+                "type": "string",
+                "description": "recency (default) or relevancy."
+              },
+              "next_token": {
+                "type": "string",
+                "maxLength": 200,
+                "description": "Pagination token from a previous response."
+              },
+              "authors": {
+                "type": "boolean",
+                "description": "true adds each author's username, name and verification to every row, and a link by username; that call is quoted at $0.216. Default false (authorId only, at the listed price)."
+              }
+            },
+            "required": [
+              "query"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "source": {
+                "type": "string"
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "tweets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "lang": {
+                      "type": "string"
+                    },
+                    "authorId": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "object",
+                      "properties": {
+                        "username": {},
+                        "name": {},
+                        "verified": {}
+                      }
+                    },
+                    "conversationId": {
+                      "type": "string"
+                    },
+                    "possiblySensitive": {
+                      "type": "boolean"
+                    },
+                    "metrics": {
+                      "type": "object",
+                      "properties": {
+                        "likes": {
+                          "type": "number"
+                        },
+                        "retweets": {
+                          "type": "number"
+                        },
+                        "replies": {
+                          "type": "number"
+                        },
+                        "quotes": {
+                          "type": "number"
+                        },
+                        "bookmarks": {
+                          "type": "number"
+                        },
+                        "impressions": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "authorsIncluded": {
+                "type": "boolean"
+              },
+              "nextToken": {
+                "type": "string"
+              },
+              "cached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "source",
+              "fetchedAt",
+              "query",
+              "count",
+              "tweets",
+              "authorsIncluded",
+              "nextToken"
+            ]
+          },
+          "outputExample": {
+            "source": "x-api-v2",
+            "fetchedAt": "2026-08-20T14:10:00.000Z",
+            "query": "x402 -is:retweet",
+            "count": 1,
+            "tweets": [
+              {
+                "id": "20",
+                "text": "just setting up my twttr",
+                "createdAt": "2006-03-21T20:50:14.000Z",
+                "lang": "en",
+                "authorId": "12",
+                "author": {
+                  "username": null,
+                  "name": null,
+                  "verified": null
+                },
+                "conversationId": "20",
+                "possiblySensitive": false,
+                "metrics": {
+                  "likes": 180000,
+                  "retweets": 120000,
+                  "replies": 10000,
+                  "quotes": 30000,
+                  "bookmarks": 5000,
+                  "impressions": 0
+                },
+                "url": "https://x.com/i/web/status/20"
+              }
+            ],
+            "authorsIncluded": false,
+            "nextToken": "b26v89c19zqg8o3fpzbl7xxxxx"
+          },
+          "openapi": "https://agent402.tools/openapi.json?tool=x-search-recent",
+          "category": "web",
+          "description": "X tweet search: public tweets from the last 7 days on X (Twitter) by query; each row names its author by id only (authorId) unless you add authors: true. Uses X API v2 search operators (keywords, from:, #hashtag, lang:, -is:retweet). Returns up to 10 tweets per call with text, created time, language, engagement metrics (likes, retweets, replies, quotes, impressions), authorId and a link by status id, plus a next_token for paging; authorsIncluded says whether author names were read. Add authors: true for each author's username, name and verification and a link by username; that call is quoted at $0.216 in its 402.",
+          "score": 60.861035888178506,
+          "computePayable": false,
+          "docs": "https://agent402.tools/tools/x-search-recent"
+        },
+        {
+          "slug": "search-videos",
+          "name": "Video search",
+          "route": "GET /api/search-videos",
+          "price": "$0.02",
+          "priceUsd": 0.02,
+          "callExample": {
+            "method": "GET",
+            "path": "/api/search-videos",
+            "query": {
+              "q": "agent payments",
+              "count": 5
+            }
+          },
+          "example": {
+            "q": "agent payments",
+            "count": 5
+          },
+          "required": [
+            "q"
+          ],
+          "inputSchema": {
+            "properties": {
+              "q": {
+                "type": "string",
+                "description": "Search query (max 400 chars)"
+              },
+              "count": {
+                "type": "number",
+                "description": "Results to return, 1-50 (default 10)"
+              },
+              "freshness": {
+                "type": "string",
+                "description": "Optional: pd, pw, pm, or py (past day/week/month/year)"
+              },
+              "safesearch": {
+                "type": "string",
+                "description": "Optional: 'strict' (default) or 'off'"
+              },
+              "country": {
+                "type": "string",
+                "description": "Optional 2-letter country code (default US)"
+              }
+            },
+            "required": [
+              "q"
+            ]
+          },
+          "outputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "count": {
+                "type": "number"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "age": {
+                      "type": "string"
+                    },
+                    "duration": {
+                      "type": "string"
+                    },
+                    "creator": {
+                      "type": "string"
+                    },
+                    "publisher": {
+                      "type": "string"
+                    },
+                    "thumbnail": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "fetchedAt": {
+                "type": "string"
+              },
+              "cached": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "query",
+              "count",
+              "results"
+            ]
+          },
+          "outputExample": {
+            "query": "agent payments",
+            "count": 2,
+            "results": [
+              {
+                "title": "The future of agentic payments",
+                "url": "https://www.youtube.com/watch?v=example",
+                "description": "How payment infrastructure for AI agents is built…",
+                "age": "March 23, 2026",
+                "duration": "14:58",
+                "creator": "Example Channel",
+                "publisher": "YouTube",
+                "thumbnail": "https://imgs.search.brave.com/..."
+              }
+            ]
+          },
+          "openapi": "https://agent402.tools/openapi.json?tool=search-videos",
+          "category": "web",
+          "description": "Live video search: ranked video results (title, video page URL, description, duration, creator, publisher, thumbnail, age) from an independent search index as clean JSON. Completes the web/news/images search family. Same freshness filter (pd/pw/pm/py); strict safe-search is on by default.",
+          "score": 33.05512475417504,
+          "computePayable": false,
+          "docs": "https://agent402.tools/tools/search-videos"
+        }
+      ],
+      "packs": [
+        {
+          "slug": "search-and-cite",
+          "title": "Answer-a-question with sources",
+          "tagline": "Search and cite skill: one call returns a cited answer to a question (the answer step is model-backed) beside web and news results for it, then fetches the top citation and extracts its entities, so each claim can be traced to a fetched page.",
+          "toolSlugs": [
+            "answer",
+            "search",
+            "search-news",
+            "extract",
+            "extract-entities"
+          ],
+          "score": 21,
+          "url": "https://agent402.tools/skills/search-and-cite",
+          "promptName": "search-and-cite",
+          "method": "POST",
+          "route": "/api/skill/search-and-cite",
+          "callUrl": "https://agent402.tools/api/skill/search-and-cite",
+          "price": "$0.091",
+          "aLaCarteUsd": 0.101,
+          "oneCall": "POST https://agent402.tools/api/skill/search-and-cite runs all 5 steps for one $0.091 payment (partial success per step). The same 5 tools bought individually total $0.101 - the bundle is also the cheaper path."
+        },
+        {
+          "slug": "ipo-watch",
+          "title": "IPO watch",
+          "tagline": "What companies are going public? Recent S-1/IPO filings from EDGAR plus a web search for IPO news.",
+          "toolSlugs": [
+            "edgar-recent-ipos",
+            "search",
+            "search-news"
+          ],
+          "score": 16,
+          "url": "https://agent402.tools/skills/ipo-watch",
+          "promptName": "ipo-watch",
+          "method": "POST",
+          "route": "/api/skill/ipo-watch",
+          "callUrl": "https://agent402.tools/api/skill/ipo-watch",
+          "price": "$0.021",
+          "aLaCarteUsd": 0.023,
+          "oneCall": "POST https://agent402.tools/api/skill/ipo-watch runs all 3 steps for one $0.021 payment (partial success per step). The same 3 tools bought individually total $0.023 - the bundle is also the cheaper path."
+        }
+      ],
+      "rarestTerm": "stellar",
+      "rarestTermCovered": true,
+      "coverageShare": 0.47,
+      "plan": {
+        "kind": "sketch",
+        "builtBy": "keyword match per step; no model, not judged",
+        "steps": [
+          {
+            "step": 1,
+            "task": "search the web",
+            "match": "strong",
+            "tool": {
+              "slug": "search",
+              "name": "Web search",
+              "route": "GET /api/search",
+              "price": "$0.009",
+              "priceUsd": 0.009,
+              "free": false,
+              "required": [
+                "q"
+              ],
+              "callExample": {
+                "method": "GET",
+                "path": "/api/search",
+                "query": {
+                  "q": "x402",
+                  "count": 2
+                }
+              }
+            },
+            "fallbacks": [
+              {
+                "slug": "search-lite",
+                "route": "GET /api/search-lite",
+                "price": "$0.008"
+              },
+              {
+                "slug": "search-videos",
+                "route": "GET /api/search-videos",
+                "price": "$0.02"
+              }
+            ],
+            "dependsOn": []
+          },
+          {
+            "step": 2,
+            "task": "find recent news about Stellar",
+            "match": "strong",
+            "tool": {
+              "slug": "search-news",
+              "name": "News search",
+              "route": "GET /api/search-news",
+              "price": "$0.009",
+              "priceUsd": 0.009,
+              "free": false,
+              "required": [
+                "q"
+              ],
+              "callExample": {
+                "method": "GET",
+                "path": "/api/search-news",
+                "query": {
+                  "q": "Federal Reserve interest rate decision",
+                  "count": 2,
+                  "freshness": "pw"
+                }
+              }
+            },
+            "fallbacks": [
+              {
+                "slug": "x-search-recent",
+                "route": "POST /api/x-search-recent",
+                "price": "$0.08"
+              },
+              {
+                "slug": "edgar-recent-ipos",
+                "route": "GET /api/edgar-recent-ipos",
+                "price": "$0.005"
+              }
+            ],
+            "dependsOn": [
+              1
+            ]
+          }
+        ],
+        "stepCount": 2,
+        "truncated": false,
+        "estimatedCostUsd": 0.018,
+        "estimatedCostIsFloor": false,
+        "howToRun": "Call each step's tool in order with your own inputs (callExample shows the shape), or send execute.body to POST /api/decide/execute and Agent402 runs each step once the steps it takes input from have finished.",
+        "execute": {
+          "route": "POST /api/decide/execute",
+          "body": {
+            "steps": [
+              "search",
+              "search-news"
+            ],
+            "params": {
+              "1": {
+                "q": "<q>"
+              }
+            }
+          },
+          "priceUsd": 0.018,
+          "note": "Agent402 runs each step once the steps it takes input from have finished (steps that share nothing run side by side, a few at a time; a step that saves state keeps plan order), at each tool's list price (the proof-of-work free tier applies to direct calls only); a later step takes its one required input from the step before, or pass params for it. A run where no step succeeds is not charged on x402."
+        },
+        "upgrade": {
+          "tool": "decide",
+          "route": "POST /api/decide",
+          "mcp": "decide.plan",
+          "depth": "plan",
+          "price": "$0.01",
+          "prices": {
+            "quick": "$0.003",
+            "plan": "$0.01",
+            "full": "$0.03"
+          },
+          "note": "a judged plan with your inputs filled in and fallbacks checked; the fee is credited toward running it with decide-execute"
+        }
+      }
+    }
+  }
+}

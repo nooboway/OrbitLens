@@ -19,6 +19,16 @@ Both archived purchases settled. Both participants reported matching fingerprint
 
 ![Payment, observation, verification and investigation flow](submission/ARCHITECTURE.svg)
 
+## Orbit — procurement intelligence (Phase I, branch `feature/orbit-procurement`)
+
+The branch adds **Orbit**, procurement intelligence for autonomous agents, on top of OrbitLens settlement/delivery evidence. The homepage presents the Orbit proposition and `/orbit` is the procurement workspace with five areas: Overview; Requests and sourcing; Suppliers and performance; Purchase orders and evidence; Policies and savings. Legacy OrbitLens routes (`/explorer`, `/payments/...`, `/developers`, `/about`) remain available.
+
+What is implemented and verified on Stellar testnet: outcome-adjusted supplier selection (conservative expected cost per acceptable outcome with Wilson bounds and cold-start `INSUFFICIENT_EVIDENCE`), evidence-backed capability performance, policy-controlled orders with scoped one-time approvals and atomic daily budget reservations, independent Stellar settlement verification, delivery outcome recording, and realized savings only from executed baseline + Orbit outcomes. Agent402 free discovery is read-only with caching and graceful 429/outage fallback.
+
+Run procurement tests (after `npm run build`): `npm run test:orbit` (engine, Agent402 adapter, migration 003, isolated PGlite API/policy tests), `npm run test:orbit:browser` (Playwright desktop/mobile, isolated DB), `npm run test:orbit:testnet` (genuine Stellar testnet x402/MPP lifecycle using disposable friendbot accounts and the existing controlled merchant/client), `npm run eval:orbit` (labelled simulated evaluation). Provision actors with `scripts/orbit-provision.mjs` and seed offers with `scripts/orbit-seed-offers.mjs`; see `.env.example`.
+
+Honest limits: no external Agent402 paid market pilot has been run (requires explicit mainnet expenditure authorization); controlled testnet evidence uses team-controlled merchants sharing one testnet wallet; the simulated evaluation is synthetic. Full status, architecture, security limitations and acceptance record are in [`docs/orbit/`](docs/orbit/00-implementation-status.md), with sanitized evidence in `docs/orbit/evidence/`. Nothing has been merged, pushed or deployed.
+
 ## Run locally
 
 Use Node 24 and npm 11. No database or credentials are required for the historical workspace.

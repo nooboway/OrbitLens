@@ -1,11 +1,13 @@
-import { readFileSync } from "node:fs";
+﻿import { readFileSync } from "node:fs";
 import Workspace from "../workspace";
+import OrbitLanding from "../orbit/orbit-landing";
 export default async function Page({
 	params,
 }: {
 	params: Promise<{ slug?: string[] }>;
 }) {
 	const { slug = [] } = await params;
+	if (slug.length === 0) return <OrbitLanding />;
 	return (
 		<Workspace
 			example={

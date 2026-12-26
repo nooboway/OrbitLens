@@ -1,0 +1,421 @@
+{
+  "label": "SIMULATED — synthetic suppliers, not external market evidence, not a paid pilot",
+  "algorithmVersion": "orbit-decision-1.0.0",
+  "generatedAt": "2026-12-26T06:00:58.694Z",
+  "seed": 20261225,
+  "trialsPerArm": 400,
+  "methodology": {
+    "calibration": "Deterministic 3-attempt outcomes per supplier (pilot minEvidence=3) before comparative trials; calibration outcomes are fixed synthetic fixtures.",
+    "trials": "Each arm executes one single-attempt purchase per trial according to its pre-registered selection rule. Outcomes are Bernoulli draws at each supplier's fixed synthetic true acceptable probability. Retries are not simulated at execution; retry expectation enters Orbit ranking.",
+    "arms": {
+      "A": "Baseline A: cheapest hard-eligible offer (from engine decision.baselines.cheapestEligible).",
+      "B": "Baseline B: first eligible Agent402 offer in native /api/route order (engine decision.baselines.agent402Native).",
+      "C": "Orbit: engine recommendation (proven outcome-adjusted, else bounded exploration); supplier performance updates after each verified synthetic outcome."
+    },
+    "savings": "Realized arm savings computed with engine computeRealizedSavings from arm-level observed total cost and acceptable counts vs baseline A; directional only."
+  },
+  "workloads": [
+    {
+      "id": "W1-weather",
+      "name": "Weather current conditions (synthetic)",
+      "candidates": [
+        {
+          "offerId": "w1-cheap-flaky",
+          "supplierId": "sim-flaky",
+          "source": "agent402",
+          "nativeRank": 1,
+          "priceMicros": "1000",
+          "trueP": 0.3,
+          "trueCostPerAcceptableMicros": "3333",
+          "calibrationOutcomes": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "offerId": "w1-mid",
+          "supplierId": "sim-mid",
+          "source": "agent402",
+          "nativeRank": 0,
+          "priceMicros": "1800",
+          "trueP": 0.65,
+          "trueCostPerAcceptableMicros": "2769",
+          "calibrationOutcomes": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "offerId": "w1-reliable",
+          "supplierId": "sim-reliable",
+          "source": "orbit-registry",
+          "nativeRank": null,
+          "priceMicros": "2000",
+          "trueP": 0.95,
+          "trueCostPerAcceptableMicros": "2105",
+          "calibrationOutcomes": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "referenceDecision": {
+        "status": "RECOMMENDED",
+        "baselineAOfferId": "w1-cheap-flaky",
+        "baselineBOfferId": "w1-mid",
+        "baselineAAttemptCostMicros": "1000",
+        "baselineBAttemptCostMicros": "1800"
+      },
+      "arms": {
+        "baselineA": {
+          "offerIds": [
+            "w1-cheap-flaky"
+          ],
+          "trials": 400,
+          "totalCostMicros": "400000",
+          "acceptable": 127,
+          "acceptableRate": 0.3175,
+          "costPerAcceptableMicros": "3149",
+          "costPerAcceptableUsd": "$0.003149"
+        },
+        "baselineB": {
+          "offerIds": [
+            "w1-mid"
+          ],
+          "trials": 400,
+          "totalCostMicros": "720000",
+          "acceptable": 263,
+          "acceptableRate": 0.6575,
+          "costPerAcceptableMicros": "2737",
+          "costPerAcceptableUsd": "$0.002737"
+        },
+        "orbit": {
+          "offerIds": [
+            "w1-reliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "800000",
+          "acceptable": 379,
+          "acceptableRate": 0.9475,
+          "costPerAcceptableMicros": "2110",
+          "costPerAcceptableUsd": "$0.00211",
+          "offerCounts": {
+            "w1-reliable": 400
+          },
+          "decisionKinds": {
+            "proven": 400,
+            "exploration": 0,
+            "none": 0
+          }
+        }
+      },
+      "orbitDecisionSample": [
+        {
+          "trial": 0,
+          "recommendedOfferId": "w1-reliable",
+          "kind": "proven",
+          "status": "RECOMMENDED",
+          "summary": "Recommended Sim Reliable (https://sim-reliable.invalid) via GET /run: expected cost per acceptable outcome $0.004562; normalized attempt cost $0.002."
+        }
+      ],
+      "realizedSavingsVsA": {
+        "orbitCostMicros": "800000",
+        "orbitAcceptable": 379,
+        "baselineKind": "cheapest_eligible",
+        "baselineCostMicros": "400000",
+        "baselineAcceptable": 127,
+        "orbitCostPerAcceptableMicros": "2110",
+        "baselineCostPerAcceptableMicros": "3149",
+        "realizedSavingsMicros": "1039",
+        "realizedSavingsPct": "32.99",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline A."
+        ]
+      },
+      "realizedSavingsVsB": {
+        "orbitCostMicros": "800000",
+        "orbitAcceptable": 379,
+        "baselineKind": "agent402_native",
+        "baselineCostMicros": "720000",
+        "baselineAcceptable": 263,
+        "orbitCostPerAcceptableMicros": "2110",
+        "baselineCostPerAcceptableMicros": "2737",
+        "realizedSavingsMicros": "627",
+        "realizedSavingsPct": "22.91",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline B."
+        ]
+      },
+      "meetsMarginVsBoth": true
+    },
+    {
+      "id": "W2-extraction",
+      "name": "Structured web extraction (synthetic)",
+      "candidates": [
+        {
+          "offerId": "w2-cheap-reliable",
+          "supplierId": "sim-cheap-good",
+          "source": "agent402",
+          "nativeRank": 0,
+          "priceMicros": "800",
+          "trueP": 0.97,
+          "trueCostPerAcceptableMicros": "825",
+          "calibrationOutcomes": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "offerId": "w2-pricey",
+          "supplierId": "sim-pricey",
+          "source": "orbit-registry",
+          "nativeRank": null,
+          "priceMicros": "2000",
+          "trueP": 0.99,
+          "trueCostPerAcceptableMicros": "2020",
+          "calibrationOutcomes": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "referenceDecision": {
+        "status": "RECOMMENDED",
+        "baselineAOfferId": "w2-cheap-reliable",
+        "baselineBOfferId": "w2-cheap-reliable",
+        "baselineAAttemptCostMicros": "800",
+        "baselineBAttemptCostMicros": "800"
+      },
+      "arms": {
+        "baselineA": {
+          "offerIds": [
+            "w2-cheap-reliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "320000",
+          "acceptable": 392,
+          "acceptableRate": 0.98,
+          "costPerAcceptableMicros": "816",
+          "costPerAcceptableUsd": "$0.000816"
+        },
+        "baselineB": {
+          "offerIds": [
+            "w2-cheap-reliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "320000",
+          "acceptable": 390,
+          "acceptableRate": 0.975,
+          "costPerAcceptableMicros": "820",
+          "costPerAcceptableUsd": "$0.00082"
+        },
+        "orbit": {
+          "offerIds": [
+            "w2-cheap-reliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "320000",
+          "acceptable": 386,
+          "acceptableRate": 0.965,
+          "costPerAcceptableMicros": "829",
+          "costPerAcceptableUsd": "$0.000829",
+          "offerCounts": {
+            "w2-cheap-reliable": 400
+          },
+          "decisionKinds": {
+            "proven": 400,
+            "exploration": 0,
+            "none": 0
+          }
+        }
+      },
+      "orbitDecisionSample": [
+        {
+          "trial": 0,
+          "recommendedOfferId": "w2-cheap-reliable",
+          "kind": "proven",
+          "status": "RECOMMENDED",
+          "summary": "Recommended Sim Cheap Good (https://sim-cheap-good.invalid) via GET /run: expected cost per acceptable outcome $0.001825; normalized attempt cost $0.0008."
+        }
+      ],
+      "realizedSavingsVsA": {
+        "orbitCostMicros": "320000",
+        "orbitAcceptable": 386,
+        "baselineKind": "cheapest_eligible",
+        "baselineCostMicros": "320000",
+        "baselineAcceptable": 392,
+        "orbitCostPerAcceptableMicros": "829",
+        "baselineCostPerAcceptableMicros": "816",
+        "realizedSavingsMicros": "-13",
+        "realizedSavingsPct": "-1.59",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline A."
+        ]
+      },
+      "realizedSavingsVsB": {
+        "orbitCostMicros": "320000",
+        "orbitAcceptable": 386,
+        "baselineKind": "agent402_native",
+        "baselineCostMicros": "320000",
+        "baselineAcceptable": 390,
+        "orbitCostPerAcceptableMicros": "829",
+        "baselineCostPerAcceptableMicros": "820",
+        "realizedSavingsMicros": "-9",
+        "realizedSavingsPct": "-1.10",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline B."
+        ]
+      },
+      "meetsMarginVsBoth": false
+    },
+    {
+      "id": "W3-summarize",
+      "name": "Summarization (synthetic)",
+      "candidates": [
+        {
+          "offerId": "w3-cheap-unreliable",
+          "supplierId": "sim-unreliable",
+          "source": "agent402",
+          "nativeRank": 0,
+          "priceMicros": "1000",
+          "trueP": 0.4,
+          "trueCostPerAcceptableMicros": "2500",
+          "calibrationOutcomes": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "offerId": "w3-premium",
+          "supplierId": "sim-premium",
+          "source": "orbit-registry",
+          "nativeRank": null,
+          "priceMicros": "1600",
+          "trueP": 0.9,
+          "trueCostPerAcceptableMicros": "1778",
+          "calibrationOutcomes": [
+            1,
+            1,
+            1
+          ]
+        }
+      ],
+      "referenceDecision": {
+        "status": "RECOMMENDED",
+        "baselineAOfferId": "w3-cheap-unreliable",
+        "baselineBOfferId": "w3-cheap-unreliable",
+        "baselineAAttemptCostMicros": "1000",
+        "baselineBAttemptCostMicros": "1000"
+      },
+      "arms": {
+        "baselineA": {
+          "offerIds": [
+            "w3-cheap-unreliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "400000",
+          "acceptable": 162,
+          "acceptableRate": 0.405,
+          "costPerAcceptableMicros": "2469",
+          "costPerAcceptableUsd": "$0.002469"
+        },
+        "baselineB": {
+          "offerIds": [
+            "w3-cheap-unreliable"
+          ],
+          "trials": 400,
+          "totalCostMicros": "400000",
+          "acceptable": 157,
+          "acceptableRate": 0.3925,
+          "costPerAcceptableMicros": "2547",
+          "costPerAcceptableUsd": "$0.002547"
+        },
+        "orbit": {
+          "offerIds": [
+            "w3-premium"
+          ],
+          "trials": 400,
+          "totalCostMicros": "640000",
+          "acceptable": 369,
+          "acceptableRate": 0.9225,
+          "costPerAcceptableMicros": "1734",
+          "costPerAcceptableUsd": "$0.001734",
+          "offerCounts": {
+            "w3-premium": 400
+          },
+          "decisionKinds": {
+            "proven": 400,
+            "exploration": 0,
+            "none": 0
+          }
+        }
+      },
+      "orbitDecisionSample": [
+        {
+          "trial": 0,
+          "recommendedOfferId": "w3-premium",
+          "kind": "proven",
+          "status": "RECOMMENDED",
+          "summary": "Recommended Sim Premium (https://sim-premium.invalid) via GET /run: expected cost per acceptable outcome $0.003649; normalized attempt cost $0.0016."
+        }
+      ],
+      "realizedSavingsVsA": {
+        "orbitCostMicros": "640000",
+        "orbitAcceptable": 369,
+        "baselineKind": "cheapest_eligible",
+        "baselineCostMicros": "400000",
+        "baselineAcceptable": 162,
+        "orbitCostPerAcceptableMicros": "1734",
+        "baselineCostPerAcceptableMicros": "2469",
+        "realizedSavingsMicros": "735",
+        "realizedSavingsPct": "29.77",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline A."
+        ]
+      },
+      "realizedSavingsVsB": {
+        "orbitCostMicros": "640000",
+        "orbitAcceptable": 369,
+        "baselineKind": "agent402_native",
+        "baselineCostMicros": "400000",
+        "baselineAcceptable": 157,
+        "orbitCostPerAcceptableMicros": "1734",
+        "baselineCostPerAcceptableMicros": "2547",
+        "realizedSavingsMicros": "813",
+        "realizedSavingsPct": "31.92",
+        "claimable": true,
+        "reason": "Realized cost per acceptable outcome comparison from executed/verified outcomes.",
+        "notes": [
+          "SIMULATED arm-level aggregate vs Baseline B."
+        ]
+      },
+      "meetsMarginVsBoth": true
+    }
+  ],
+  "summary": {
+    "workloads": 3,
+    "meetsPreRegisteredMarginOnAtLeast2of3": true,
+    "marginThresholdPct": 15,
+    "workloadsMeetingMargin": [
+      "W1-weather",
+      "W3-summarize"
+    ],
+    "interpretation": "Directional simulation only. It shows the mechanism can reduce cost per acceptable outcome when the cheapest supplier is unreliable and cold-start calibration identifies a better supplier; it also shows no advantage when the cheapest supplier is already reliable. External Agent402 market pilot has NOT been run (blocked pending explicit mainnet expenditure authorization)."
+  }
+}
