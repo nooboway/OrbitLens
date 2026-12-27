@@ -841,7 +841,7 @@ export default function DemoClient() {
             <Link href="/">Home</Link>
             <Link href="/demo">Experiment</Link>
             <Link href="/orbit">Workspace</Link>
-            <Link href="/explorer">Archive</Link>
+            <Link href="/about">About</Link>
           </div>
         </div>
       </footer>

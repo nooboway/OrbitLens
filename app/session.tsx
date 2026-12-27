@@ -27,7 +27,7 @@ export function Session({ children }: { children: React.ReactNode }) {
 		mark(false);
 		set((s) => ({ token, version: s.version + 1 }));
 	}
-	if (path === "/" || path === "/orbit" || path.startsWith("/orbit/") || path === "/demo" || path.startsWith("/demo/")) {
+	if (path === "/" || path === "/about" || path === "/orbit" || path.startsWith("/orbit/") || path === "/demo" || path.startsWith("/demo/")) {
 		return (
 			<Access.Provider value={session}>
 				<div key={session.version + path}>{children}</div>
@@ -70,9 +70,12 @@ export function Session({ children }: { children: React.ReactNode }) {
 								/>
 								<circle cx="22" cy="22" r="3" fill="currentColor" />
 							</svg>
-							OrbitLens
+							Orbit
 						</Link>
 						<div className="links">
+							<Link href="/demo">Experiment</Link>
+							<Link href="/demo#evidence">Evidence</Link>
+							<Link href="/orbit">Workspace</Link>
 							{links.map((n) => (
 								<Link
 									key={n}
@@ -86,8 +89,8 @@ export function Session({ children }: { children: React.ReactNode }) {
 							))}
 						</div>
 						{home && (
-							<Link className="outline" href="/payments">
-								Open workspace ↗
+							<Link className="outline" href="/demo">
+								Launch experiment ↗
 							</Link>
 						)}
 					</nav>
@@ -156,8 +159,10 @@ export function Session({ children }: { children: React.ReactNode }) {
 					<div key={session.version + path}>{children}</div>
 				</main>
 				<footer>
-					<Link href="/about">About OrbitLens</Link>{" "}
-					<span>Every request. Every payment. Every settlement.</span>
+					<Link href="/">Orbit</Link>{" "}
+					<span>One agent learns. Every agent benefits.</span>{" "}
+					<Link href="/demo">Experiment</Link>{" "}
+					<Link href="/orbit">Workspace</Link>
 				</footer>
 			</div>
 		</Access.Provider>

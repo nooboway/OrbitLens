@@ -185,8 +185,8 @@ export default function OrbitLanding() {
               <Link href="/demo#evidence" className="o-btn">
                 Verify live on Stellar Testnet
               </Link>
-              <Link href="/explorer" className="o-btn secondary">
-                Browse payment archive
+              <Link href="/demo" className="o-btn secondary">
+                Launch experiment
               </Link>
             </div>
           </div>
@@ -226,7 +226,7 @@ node --test orbit-hardening-test.mjs`}</pre>
             <Link href="/demo">Experiment</Link>
             <Link href="/demo#evidence">Stellar evidence</Link>
             <Link href="/orbit">Workspace</Link>
-            <Link href="/explorer">Archive</Link>
+            <Link href="/about">About</Link>
           </div>
         </div>
       </footer>
