@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-27T14:21:14.572Z",
+  "downloads": "C:/Users/dev/Downloads/Orbit-Final-Release-Review",
+  "fileCount": 31,
+  "files": [
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/00-EXECUTIVE-SUMMARY.md",
+      "bytes": 3487
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/01-HACKATHON-COMPLIANCE.md",
+      "bytes": 5115
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/02-EVIDENCE-AUTHENTICITY.md",
+      "bytes": 6518
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/03-SOROBAN-ARCHITECTURE.md",
+      "bytes": 5800
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/04-REPUTATION-THREAT-MODEL.md",
+      "bytes": 4955
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/05-COMPETITIVE-BENCHMARK.md",
+      "bytes": 3571
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/06-ECONOMIC-VALIDATION.md",
+      "bytes": 4628
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/07-PRODUCT-EXPERIENCE.md",
+      "bytes": 3473
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/08-USABILITY-ACCEPTANCE.md",
+      "bytes": 3134
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/09-SECURITY-ASSESSMENT.md",
+      "bytes": 5355
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/10-MOCK-JUDGING.md",
+      "bytes": 7336
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/11-OPERATIONAL-SUSTAINABILITY.md",
+      "bytes": 2444
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/12-FINAL-ACCEPTANCE.md",
+      "bytes": 4857
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/13-SUBMISSION-DRAFT.md",
+      "bytes": 5964
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/docs-archive/14-ORGANIZER-CLARIFICATION.md",
+      "bytes": 1890
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/evidence/competitive-benchmark-a-f.json",
+      "bytes": 319814
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/evidence/hardening-testnet-evidence.json",
+      "bytes": 12933
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/evidence/sample-evidence-bundle.json",
+      "bytes": 2650
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Acceptance.md",
+      "bytes": 4857
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Competitive-Assessment.md",
+      "bytes": 3571
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Economic-Evaluation.md",
+      "bytes": 4628
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Interactive-Walkthrough.mp4",
+      "bytes": 11139866
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Security-Assessment.md",
+      "bytes": 5355
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Submission-Draft.md",
+      "bytes": 5964
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/Orbit-Final-Visual-Review.pdf",
+      "bytes": 2605683
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/01-landing-desktop.png",
+      "bytes": 544056
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/02-demo-experiment-desktop.png",
+      "bytes": 795474
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/03-demo-sybil-integrity-desktop.png",
+      "bytes": 811246
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/04-demo-soroban-verified-desktop.png",
+      "bytes": 212671
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/05-demo-mobile.png",
+      "bytes": 767171
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Release-Review/screenshots/06-landing-mobile.png",
+      "bytes": 495186
+    }
+  ]
+}

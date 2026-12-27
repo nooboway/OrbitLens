@@ -21,3 +21,4 @@ supabase/.temp/
 
 public/network.json.lock
 public/network.json.tmp
+contracts/evidence-registry/target/

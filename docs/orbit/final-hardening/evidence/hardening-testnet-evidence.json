@@ -1,0 +1,299 @@
+{
+  "mode": "controlled_testnet_hardened",
+  "startedAt": "2026-12-27T09:32:17.759Z",
+  "network": "stellar:testnet",
+  "expenditure": "disposable Friendbot testnet XLM only; $0 mainnet funds",
+  "disclosure": "Team-operated controlled testnet experiment with logically separated Stellar keypairs (Agent A, Agent B, Merchant, Registry Attester). Demonstrates authentic server-observed x402 & MPP purchases, merchant Ed25519 signatures, and live Soroban commitment registry operations. Not external commercial market validation.",
+  "soroban": {
+    "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+    "wasmHash": "459f367198613146dcfae2bc8177a98effc357d5239c408ef2332ef97c302b21",
+    "wasmBytes": 12779,
+    "uploadTxHash": "0f98a80f44aec4a9acf9d2fbc2c4e7e8ca1b9fe704b3879766f925cef50977c9",
+    "deployTxHash": "aa5ea4075d0233782f40374d2c3af26d7336dc576996c5f397f8d5891be67e5f",
+    "deployLedger": 6468036,
+    "deployFeeStroops": "261028",
+    "contractExplorerUrl": "https://stellar.expert/explorer/testnet/contract/CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+    "deployExplorerUrl": "https://stellar.expert/explorer/testnet/tx/aa5ea4075d0233782f40374d2c3af26d7336dc576996c5f397f8d5891be67e5f",
+    "verificationDemo": {
+      "activeCommitment": "114eee89e96a3bccda23cacf175e07fcf2f2185765669d879f07a41867dd8112",
+      "activeVerification": {
+        "exists": true,
+        "active": true,
+        "state": "Active",
+        "schemaVersion": 1,
+        "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+        "ledgerSequence": 6468046,
+        "ledgerTimestamp": 1798363890,
+        "revision": 1,
+        "supersededBy": null,
+        "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+        "rpcEndpoint": "https://soroban-testnet.stellar.org"
+      },
+      "tamperedDetection": {
+        "offChainErrors": [
+          "EVIDENCE_DIGEST_TAMPERED"
+        ],
+        "onChainExists": false
+      },
+      "revocation": {
+        "commitment": "f08711724e0ded3c28691b04629c961bfc8a510e247168006794c39f5fe0cf6a",
+        "txHash": "24d325045f2ed3ad0aff0ee87a0ee16bf88409e9f7ba13d2d164547ab94b478e",
+        "ledger": 6468055,
+        "explorerUrl": "https://stellar.expert/explorer/testnet/tx/24d325045f2ed3ad0aff0ee87a0ee16bf88409e9f7ba13d2d164547ab94b478e",
+        "verifiedState": "Revoked"
+      },
+      "supersession": {
+        "oldCommitment": "2120b7ec8fcb50cfcab970e4af196f1a29e375826d2a7c7f3f009650195e6e7f",
+        "newCommitment": "03cc90aa94748e559b934815ebf1c58461f966dceebe02afcc99f6de958de40f",
+        "txHash": "f4debb9e4cefc9b63138a62d8f04138a08ebf82ebc9dd4c8d7a88d9aa11659e9",
+        "ledger": 6468056,
+        "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f4debb9e4cefc9b63138a62d8f04138a08ebf82ebc9dd4c8d7a88d9aa11659e9",
+        "oldState": "Superseded",
+        "newRevision": 2
+      }
+    }
+  },
+  "cases": [
+    {
+      "label": "Agent A · Budget Forecast · Server-Observed MPP · Invalid · Soroban Anchored",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "payer": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+      "supplierId": "budget-forecast",
+      "protocol": "mpp",
+      "settlementTxHash": "636cbd7c3c59422021e80d7de3099202c67aa571d30a9fc2eeb5687d7eb2f8a0",
+      "settlementLedger": 6468039,
+      "settlementExplorerUrl": "https://stellar.expert/explorer/testnet/tx/636cbd7c3c59422021e80d7de3099202c67aa571d30a9fc2eeb5687d7eb2f8a0",
+      "acceptance": "invalid",
+      "evidenceClass": "MERCHANT_SIGNED",
+      "serverObserved": true,
+      "merchantSigned": true,
+      "evidenceDigest": "f08711724e0ded3c28691b04629c961bfc8a510e247168006794c39f5fe0cf6a",
+      "sorobanTxHash": "b96d36e079ed41f9b332dfc9ec72049b6820a81d0807fba004eb63561ed8c92f",
+      "sorobanLedger": 6468040,
+      "sorobanExplorerUrl": "https://stellar.expert/explorer/testnet/tx/b96d36e079ed41f9b332dfc9ec72049b6820a81d0807fba004eb63561ed8c92f",
+      "sharedObservationId": "ec564cdd-2158-45b2-929c-84357cecaea9"
+    },
+    {
+      "label": "Agent A · Budget Forecast · Second Server-Observed MPP · Invalid · Soroban Anchored",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "payer": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+      "supplierId": "budget-forecast",
+      "protocol": "mpp",
+      "settlementTxHash": "6122622b85f42307fe762f3cc0b95f8727fc30ef44702e63949337f50bf9e105",
+      "settlementLedger": 6468041,
+      "settlementExplorerUrl": "https://stellar.expert/explorer/testnet/tx/6122622b85f42307fe762f3cc0b95f8727fc30ef44702e63949337f50bf9e105",
+      "acceptance": "invalid",
+      "evidenceClass": "MERCHANT_SIGNED",
+      "serverObserved": true,
+      "merchantSigned": true,
+      "evidenceDigest": "77eb073f0a6e55d447289d54ab54dfad23e23b350bf12fb7af2b19f530f3fd87",
+      "sorobanTxHash": "dc9d496123810174b4ea5f615f968b7cbd5d2d99980c1379f0d04c4654079a0b",
+      "sorobanLedger": 6468042,
+      "sorobanExplorerUrl": "https://stellar.expert/explorer/testnet/tx/dc9d496123810174b4ea5f615f968b7cbd5d2d99980c1379f0d04c4654079a0b",
+      "sharedObservationId": "d0a59b22-4104-4077-bc96-9e15ba2547c9"
+    },
+    {
+      "label": "Agent A · Northstar Forecast · Server-Observed x402 · Acceptable · Soroban Anchored",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "payer": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+      "supplierId": "northstar-forecast",
+      "protocol": "x402",
+      "settlementTxHash": "85617c67bbb9299d250cf848efe3c595f44d9350ba3aa820af5dee2b4f8760af",
+      "settlementLedger": 6468045,
+      "settlementExplorerUrl": "https://stellar.expert/explorer/testnet/tx/85617c67bbb9299d250cf848efe3c595f44d9350ba3aa820af5dee2b4f8760af",
+      "acceptance": "acceptable",
+      "evidenceClass": "MERCHANT_SIGNED",
+      "serverObserved": true,
+      "merchantSigned": true,
+      "evidenceDigest": "114eee89e96a3bccda23cacf175e07fcf2f2185765669d879f07a41867dd8112",
+      "sorobanTxHash": "bcda44e9394e5b7fdb9bacfb0a56d46b3ca193166b33bdd231a02925a8196161",
+      "sorobanLedger": 6468046,
+      "sorobanExplorerUrl": "https://stellar.expert/explorer/testnet/tx/bcda44e9394e5b7fdb9bacfb0a56d46b3ca193166b33bdd231a02925a8196161",
+      "sharedObservationId": "b695b280-b19b-4084-a595-6df1210abe15"
+    },
+    {
+      "label": "Agent A · Northstar Forecast · Second Server-Observed x402 · Acceptable · Soroban Anchored",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "payer": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+      "supplierId": "northstar-forecast",
+      "protocol": "x402",
+      "settlementTxHash": "1b7ff3e88673ac270fd3c0d14902dc6333df37820853315b41801ee708e34844",
+      "settlementLedger": 6468049,
+      "settlementExplorerUrl": "https://stellar.expert/explorer/testnet/tx/1b7ff3e88673ac270fd3c0d14902dc6333df37820853315b41801ee708e34844",
+      "acceptance": "acceptable",
+      "evidenceClass": "MERCHANT_SIGNED",
+      "serverObserved": true,
+      "merchantSigned": true,
+      "evidenceDigest": "b979d39163154ea1678c28bfaa63df387e1711e337fe7dd4dfe2d9ef950cd5ce",
+      "sorobanTxHash": "3ed2738f30bd6bcf4a5afec545a655232ac4a790b4b7cb4ee1d684fa93cc7aa1",
+      "sorobanLedger": 6468050,
+      "sorobanExplorerUrl": "https://stellar.expert/explorer/testnet/tx/3ed2738f30bd6bcf4a5afec545a655232ac4a790b4b7cb4ee1d684fa93cc7aa1",
+      "sharedObservationId": "aeab063c-dee8-4bd2-8265-39c44dc91ef2"
+    },
+    {
+      "label": "Agent B · Northstar Forecast · Server-Observed x402 · Acceptable · Soroban Anchored",
+      "buyerOrg": "org-beta",
+      "agent": "agent-beta",
+      "payer": "GBBD6XUHHB3SEHC5VAHG57NZTLE6WGIKNDYUBEK56KGLOAMKN6VSXOA5",
+      "supplierId": "northstar-forecast",
+      "protocol": "x402",
+      "settlementTxHash": "c1ef6f70e0b1562a53a4b9e351332973dc100767e9814e5ba9a9c63b739a3972",
+      "settlementLedger": 6468053,
+      "settlementExplorerUrl": "https://stellar.expert/explorer/testnet/tx/c1ef6f70e0b1562a53a4b9e351332973dc100767e9814e5ba9a9c63b739a3972",
+      "acceptance": "acceptable",
+      "evidenceClass": "MERCHANT_SIGNED",
+      "serverObserved": true,
+      "merchantSigned": true,
+      "evidenceDigest": "2120b7ec8fcb50cfcab970e4af196f1a29e375826d2a7c7f3f009650195e6e7f",
+      "sorobanTxHash": "2ed57cd6779113915c6b558ca08a7633098fdbb3b013b9db78831ac31d15a285",
+      "sorobanLedger": 6468054,
+      "sorobanExplorerUrl": "https://stellar.expert/explorer/testnet/tx/2ed57cd6779113915c6b558ca08a7633098fdbb3b013b9db78831ac31d15a285",
+      "sharedObservationId": "ca7a98ea-737b-4754-a026-b1bc04088011"
+    }
+  ],
+  "checks": [
+    {
+      "name": "distinct disposable testnet accounts funded",
+      "ok": true,
+      "detail": {
+        "payerA": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+        "payerB": "GBBD6XUHHB3SEHC5VAHG57NZTLE6WGIKNDYUBEK56KGLOAMKN6VSXOA5",
+        "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7"
+      }
+    },
+    {
+      "name": "Soroban OrbitEvidenceRegistry deployed to Stellar Testnet",
+      "ok": true,
+      "detail": {
+        "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+        "ledger": 6468036
+      }
+    },
+    {
+      "name": "Orbit app and signed testnet merchant started",
+      "ok": true
+    },
+    {
+      "name": "Agent A · Budget Forecast · Server-Observed MPP · Invalid · Soroban Anchored",
+      "ok": true,
+      "detail": {
+        "tx": "636cbd7c3c5942",
+        "sorobanTx": "b96d36e079ed41",
+        "class": "MERCHANT_SIGNED"
+      }
+    },
+    {
+      "name": "Agent A · Budget Forecast · Second Server-Observed MPP · Invalid · Soroban Anchored",
+      "ok": true,
+      "detail": {
+        "tx": "6122622b85f423",
+        "sorobanTx": "dc9d4961238101",
+        "class": "MERCHANT_SIGNED"
+      }
+    },
+    {
+      "name": "Agent A · Northstar Forecast · Server-Observed x402 · Acceptable · Soroban Anchored",
+      "ok": true,
+      "detail": {
+        "tx": "85617c67bbb929",
+        "sorobanTx": "bcda44e9394e5b",
+        "class": "MERCHANT_SIGNED"
+      }
+    },
+    {
+      "name": "Agent A · Northstar Forecast · Second Server-Observed x402 · Acceptable · Soroban Anchored",
+      "ok": true,
+      "detail": {
+        "tx": "1b7ff3e88673ac",
+        "sorobanTx": "3ed2738f30bd6b",
+        "class": "MERCHANT_SIGNED"
+      }
+    },
+    {
+      "name": "Agent B cold start without shared evidence abstains",
+      "ok": true,
+      "detail": {
+        "status": "INSUFFICIENT_EVIDENCE"
+      }
+    },
+    {
+      "name": "Agent B uses Agent A server-observed evidence to recommend Northstar",
+      "ok": true,
+      "detail": {
+        "matched": 4,
+        "reputationState": "CONCENTRATED_EVIDENCE"
+      }
+    },
+    {
+      "name": "Agent B · Northstar Forecast · Server-Observed x402 · Acceptable · Soroban Anchored",
+      "ok": true,
+      "detail": {
+        "tx": "c1ef6f70e0b156",
+        "sorobanTx": "2ed57cd6779113",
+        "class": "MERCHANT_SIGNED"
+      }
+    },
+    {
+      "name": "Independent Soroban verification confirmed Active commitment on Testnet",
+      "ok": true,
+      "detail": {
+        "ledger": 6468046,
+        "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7"
+      }
+    },
+    {
+      "name": "Tampered evidence rejected off-chain and not found on Soroban",
+      "ok": true,
+      "detail": {
+        "offChainErrors": [
+          "EVIDENCE_DIGEST_TAMPERED"
+        ],
+        "onChainExists": false
+      }
+    },
+    {
+      "name": "Soroban revocation verified on Stellar Testnet",
+      "ok": true,
+      "detail": {
+        "txHash": "24d325045f2ed3ad0aff0ee87a0ee16bf88409e9f7ba13d2d164547ab94b478e",
+        "state": "Revoked"
+      }
+    },
+    {
+      "name": "Soroban supersession verified on Stellar Testnet",
+      "ok": true,
+      "detail": {
+        "txHash": "f4debb9e4cefc9b63138a62d8f04138a08ebf82ebc9dd4c8d7a88d9aa11659e9",
+        "oldState": "Superseded",
+        "newRevision": 2
+      }
+    }
+  ],
+  "accounts": {
+    "payerA": "GDR7TZKP24YF7XRTFFVFM2OOGIGIR7TCHXJX7KZOVGXCJSIO6B4M5AN2",
+    "payerB": "GBBD6XUHHB3SEHC5VAHG57NZTLE6WGIKNDYUBEK56KGLOAMKN6VSXOA5",
+    "merchantRecipient": "GCGPIMO3M4CJVZN3PYRGVD5B7ESIJXYPKGW674ZA6M4QLZEXJYFVQLZJ",
+    "registryAttester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+    "note": "Disposable Stellar Testnet accounts; secret keys used in-process only and never written to disk."
+  },
+  "summary": {
+    "purchases": 5,
+    "serverObservedCount": 5,
+    "merchantSignedCount": 5,
+    "sorobanAnchoredCount": 5,
+    "protocols": [
+      "mpp",
+      "x402"
+    ],
+    "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+    "ledgerRange": [
+      6468039,
+      6468056
+    ]
+  },
+  "finishedAt": "2026-12-27T09:34:22.500Z"
+}

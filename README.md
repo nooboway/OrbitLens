@@ -1,84 +1,74 @@
-# OrbitLens
-Observability infrastructure for Stellar’s machine economy.
+# Orbit
 
-**The payment succeeded. Did the purchase?**
+**Collective procurement intelligence for autonomous agents.**  
+*One agent learns. Every agent benefits.*
 
-An agent pays for a weather forecast. Stellar confirms the transfer. The response fails the buyer’s validation. [Inspect that purchase in Payment DNA](https://orbitlens-gamma.vercel.app/playground/2cfd9c64-5482-4107-baad-6d7335532455) without an account, wallet or new payment.
+## The Problem
+Autonomous agents pay for machine APIs (weather, structured extraction, summarization) over HTTP 402 rails such as x402 and MPP. A settled payment proves funds moved—not that the supplier delivered usable output. Without shared verified memory, every agent pays to calibrate the same suppliers over and over.
 
-[Live app](https://orbitlens-gamma.vercel.app) · [About](https://orbitlens-gamma.vercel.app/about) · [Developer guide](https://orbitlens-gamma.vercel.app/developers) · [Submission materials](submission/README.md)
+## The Solution
+Orbit turns verified Stellar purchases into reusable, integrity-hardened procurement intelligence:
+1. **Frozen Acceptance Criteria**: Before payment, the buyer freezes deterministic server-side validation rules (`app/orbit-lib/validator.ts`).
+2. **Authoritative Server-Observed Execution**: Via `POST /api/procurement/orders/:id/execute-observed`, Orbit fetches the 402 challenge, lets the buyer sign locally (non-custodial), submits the paid request directly to the supplier with SSRF/redirect/size/timeout/prompt-injection protections, verifies Stellar settlement on RPC, verifies optional Ed25519 merchant signatures, and binds a signed 16-field canonical evidence record (`app/orbit-lib/observer.ts`).
+3. **Portable Soroban Commitment Registry**: `contracts/evidence-registry` (`soroban-sdk v30.1.0`) anchors minimal evidence commitments and public revocation/supersession state on Stellar Testnet so separate organizations can verify evidence independently without trusting Orbit's database.
+4. **Reputation Hardening**: Correlated-payer clustering, supplier self-purchase blocking, per-contributor caps, time decay, conflict detection, and 5-state evidence quality classification (`app/orbit-lib/reputation.ts`).
 
-## Built for Stellar's 2026 Evolution
+## What Makes Orbit Different (Honest Trade-Off)
+We benchmark Orbit (**Baseline F**) fairly against five alternatives, including **Baseline E (Hardened Centralized Cache)** with identical validation and Sybil controls:
+- **Vs. Independent Calibration (C)**: Orbit reduces cost per acceptable outcome by **87.60%** (100-agent synthetic weather workload), breaking even at **2 participating agents**.
+- **Vs. Hardened Centralized Cache (E)**: Both make identical decisions; E is ~0.78% cheaper inside a single trusted organization. Orbit's advantage is **cross-organization portability, tamper-evident commitments, and independent verification** via Soroban.
+- **No-Benefit Case Preserved**: When the cheapest supplier is already reliable (Extraction workload), Cheapest (A) beats all shared strategies.
 
-The Stellar Hacks organizers suggested **Agent Payments Dashboard** and **Checkout for the CLI**. OrbitLens connects them through Payment DNA. A developer starts an approved x402 Exact or MPP Charge purchase using Node or the Stellar CLI plugin. Developer instrumentation records the request, receipt and response fingerprints. Reconciliation compares the expected transfer with Stellar RPC events and keeps buyer validation separate from the ledger result.
+## Why Stellar Matters
+- **x402 & MPP Micro-Settlements**: Low fees and ~5s finality make \$0.001–\$0.003 machine API purchases viable.
+- **Soroban Protocol 30 Registry**: Low-cost on-chain commitment, revocation, and supersession anchoring without putting private supplier payloads on-chain.
 
-[Valid x402 forecast](https://orbitlens-gamma.vercel.app/payments/370d8adc-36c9-45b3-a212-7541755d2e20) · [Invalid MPP forecast](https://orbitlens-gamma.vercel.app/payments/d2881845-0a7a-47f7-a901-7b9e11929895)
-
-Both archived purchases settled. Both participants reported matching fingerprints. Only one response contained a usable forecast.
-
-> Stellar enables machines to pay. OrbitLens helps developers understand what happened when they did.
-
-![Payment, observation, verification and investigation flow](submission/ARCHITECTURE.svg)
-
-## Orbit — collective procurement intelligence (final sprint)
-
-**What one agent learns, every agent benefits from.** Autonomous agents buy the same paid APIs over and over and each pays to learn whether a supplier actually delivers acceptable results. Orbit turns verified purchases into collective procurement intelligence: Agent A's Stellar settlement is independently verified and the delivered response is validated server-side against acceptance criteria frozen before payment; only authoritative, settlement-linked evidence enters the shared layer (metadata, digests, verdicts — never private response bodies). Agent B, starting cold, retrieves applicable evidence scoped by capability, validator, acceptance criteria hash, network/protocol and freshness, sees provenance and limitations, and makes an informed decision explained by the observations that affected it. Duplicate settlement transactions, caller-asserted claims, stale observations and out-of-scope workloads are rejected/excluded and reported.
-
-**Judge experience (no account, wallet, API key or payment):** `npm ci && npm run build && npm start`, open `/`, click **Run experiment** → `/demo`. The interactive experiment runs the real Orbit decision engine in labelled deterministic simulation mode (choose workload, 1–100 agents, honest/untrusted/stale evidence, freshness window; test duplicate, untrusted claims, stale exclusion, cold start and no-benefit case) and separately displays genuine controlled Stellar testnet evidence (5 purchases, x402 + MPP, ledgers 6452634–6452650) where Agent A's verified evidence changes Agent B's recommendation and purchase. `/demo` needs no database; operator workspace `/orbit` still uses Postgres/actor tokens as documented below.
-
-**Honest boundaries:** simulation is synthetic and not external market evidence; when contributors are honest, a conventional shared cache makes the same decisions and is equal or slightly cheaper (Orbit pays verification overhead); Orbit's verified advantage is integrity under untrusted/stale contributions; shared intelligence is **not Sybil-resistant** and evidence digests prove integrity within the service, not supplier-origin truth; controlled testnet merchants/orgs share a team wallet and response material is client-submitted then server-validated (`serverObserved:false`); mainnet spend $0; paid Agent402 $0; no paid infra; existing hackathon submission and production deployment untouched; existing BUIDL edit/replace vs separate submission unresolved. Details/evidence: [`docs/orbit/final/`](docs/orbit/final/) (competitive research, economic validation, mechanism/trust, acceptance, submission draft; economic JSON and testnet evidence under `docs/orbit/final/evidence/`). Tests: `npm run test:orbit:collective`, `npm run e2e:orbit:collective`, `npm run eval:orbit:final`, `npm run package:orbit:final`.
-
-## Orbit — procurement intelligence (Phase I, branch `feature/orbit-procurement`)
-
-The branch adds **Orbit**, procurement intelligence for autonomous agents, on top of OrbitLens settlement/delivery evidence. The homepage presents the Orbit proposition and `/orbit` is the procurement workspace with five areas: Overview; Requests and sourcing; Suppliers and performance; Purchase orders and evidence; Policies and savings. Legacy OrbitLens routes (`/explorer`, `/payments/...`, `/developers`, `/about`) remain available.
-
-What is implemented and verified on Stellar testnet: outcome-adjusted supplier selection (conservative expected cost per acceptable outcome with Wilson bounds, cold-start `INSUFFICIENT_EVIDENCE` and overlapping-interval `NO_MEANINGFUL_DIFFERENCE`), evidence-backed capability performance from server-validated outcomes only, policy-controlled orders with scoped one-time approvals, per-purchase caps and atomic daily organization + supplier budget reservations, independent Stellar settlement verification, **server-side deterministic delivery validation** against acceptance criteria frozen before authorization (allowlisted versioned validator registry, bounded response material, request/response digests, redaction), delivery provenance (`SERVER_VALIDATED` / `CALLER_ASSERTED` / `MERCHANT_ATTESTED` / `UNVERIFIED`) with legacy caller-asserted observations kept separate and non-authoritative, optional scoped merchant corroboration, and realized savings only from executed server-validated baseline + Orbit outcomes. Agent402 free discovery is read-only with caching, stale-data warnings and graceful 429/503/outage fallback.
-
-Run procurement tests (after `npm run build`): `npm run test:orbit` (engine, Agent402 adapter, validator framework, migration 003+004, isolated PGlite Phase I/Phase II API/policy/financial invariant and degraded-dependency tests), `npm run test:orbit:browser` (Playwright desktop/mobile, isolated DB), `npm run test:orbit:testnet` (genuine Stellar testnet x402/MPP lifecycle using disposable friendbot accounts and the existing controlled merchant/client, server-validated delivery and merchant attestation), `npm run verify:orbit-evidence` (read-only RPC re-verification of recorded testnet transactions), `npm run eval:orbit` (labelled simulated evaluation), `npm run preflight:orbit` (free live Agent402/supplier quote preflight), `npm run review:orbit` (screenshots, PDF and MP4 visual review package). Provision actors with `scripts/orbit-provision.mjs` and seed offers with `scripts/orbit-seed-offers.mjs`; see `.env.example`.
-
-Honest limits: no external Agent402 paid market pilot has been run (requires explicit mainnet expenditure authorization; preflight and authorization request are in `docs/orbit/phase-ii/06-external-pilot-preflight.md`); controlled testnet evidence uses team-controlled merchants sharing one testnet wallet; the simulated evaluation is synthetic; server-side validation runs on client-submitted response bytes after settlement (optional merchant corroboration is not independent validation); no independent security audit; no automatic retry execution; non-testnet execution is rejected. Full Phase II status, security findings, financial invariants, economics, operational guidance and acceptance record are in [`docs/orbit/phase-ii/`](docs/orbit/phase-ii/00-executive-status.md); Phase I docs/evidence remain under `docs/orbit/`. Nothing has been merged, pushed or deployed.
-
-## Run locally
-
-Use Node 24 and npm 11. No database or credentials are required for the historical workspace.
-
-```sh
-git clone https://github.com/nooboway/OrbitLens.git
-cd OrbitLens
+## Try the Interactive Demo (30 Seconds, No Wallet or Credentials)
+```bash
 npm ci
 npm run build
 npm start
+# Open http://localhost:3000 -> Click "Run experiment" -> /demo
+```
+`/demo` runs completely stateless without `DATABASE_URL`, lets you compare Baselines A–F, stress-test Sybil/untrusted/stale/duplicate attacks, and click **Verify genuine commitment on Soroban** against live Stellar Testnet RPC.
+
+## Genuine Stellar Testnet Evidence
+- **Soroban Registry Contract**: [`CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH`](https://stellar.expert/explorer/testnet/contract/CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH) (Deploy tx `aa5ea4075d0233782f40374d2c3af26d7336dc576996c5f397f8d5891be67e5f`, ledger `6468036`)
+- **5 Server-Observed, Merchant-Signed Purchases (MPP + x402, ledgers `6468039`–`6468053`)** + **Revocation** (`24d32504...`, ledger `6468055`) + **Supersession** (`f4debb9e...`, ledger `6468056`)
+- Full sanitized evidence archive: [`docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json`](docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json)
+
+## Reproducibility Commands
+```bash
+# 1. Independently verify a live Soroban commitment (zero DB, zero wallet):
+node scripts/orbit-verify-soroban.mjs docs/orbit/final-hardening/evidence/sample-evidence-bundle.json
+
+# 2. Run Phase A/C security, evidence authenticity & Sybil adversarial tests:
+node --test orbit-hardening-test.mjs
+
+# 3. Run Baselines A-F competitive economic benchmark:
+node scripts/orbit-hardening-economics.mjs
+
+# 4. Run full regression, procurement API, collective intelligence & browser suites:
+npm run typecheck && npm run lint && npm test && npm run test:orbit && npm run test:orbit:phase3 && npm run test:orbit:collective
+
+# 5. Run Soroban contract Rust unit tests (requires Rust toolchain):
+cd contracts/evidence-registry && cargo test
 ```
 
-Open [localhost](http://localhost:3000). Choose **Explore a real payment** and expand **Transfer event and XDR**. Compare [MPP with invalid delivery](https://stellar.expert/explorer/testnet/tx/763e030f08e6d32181356392a24a2741205cc5fd30cc343d702500d02b75bebc) and [x402 with validated delivery](https://stellar.expert/explorer/testnet/tx/c3e8b3a97a99c4d943c72c480588fa0e36419eb6ec3f81c07dfe2a1173e6a7ac).
+## Architecture
+- `app/orbit-lib/engine.ts` — Deterministic procurement decision engine (Wilson bounds, micro-USD BigInt arithmetic, abstention).
+- `app/orbit-lib/validator.ts` — Allowlisted, bounded server-side response validator.
+- `app/orbit-lib/observer.ts` — Non-custodial server-observed execution, SSRF/redirect/size/prompt-injection guards, Ed25519 merchant & observer signatures.
+- `app/orbit-lib/reputation.ts` — Correlated-payer clustering, self-purchase exclusion, per-contributor caps, time decay, conflict detection, 5-state classification.
+- `app/orbit-lib/soroban-registry.ts` & `contracts/evidence-registry/` — Protocol 30 Soroban commitment, revocation, and supersession registry.
+- `app/api/procurement/[...path]/route.ts` — Multi-tenant procurement API (`migrations/001.sql`–`006.sql`).
+- `app/demo/` — Public zero-wallet interactive judge experiment & live Soroban verifier.
 
-Run `npm test` and `node submission/verify.mjs` for the assessment tests and archive checks. Add `--live` to the latter for testnet RPC lookups while records are retained.
+## Material Limitations
+- All live transactions run on **Stellar Testnet** with team-operated test accounts (\$0 mainnet spend); external paid commercial supplier validation has not been executed.
+- Economic comparisons (A–F) are deterministic simulations using the real Orbit decision engine, not external market telemetry.
+- Defense-in-depth reputation controls bound single-operator and correlated-payer manipulation, but wallet addresses cannot prove independent real-world ownership (not completely Sybil-immune).
+- Pre-existing transitive dependency advisories (`toml` via `@stellar/stellar-sdk@15.1.0`, `mppx` EVM gas advisory) are documented with reachability analysis in `docs/orbit/final-hardening/09-SECURITY-ASSESSMENT.md`.
 
-## Connect an existing Node buyer
-
-From the built checkout, run `npm pack`. Install the resulting tarball in the buyer using `npm install /path/to/orbitlens-1.0.0.tgz`. Configure ORBIT_URL and ORBIT_TOKEN on the buyer server.
-
-```js
-import { observer } from "orbitlens"
-const trace = crypto.randomUUID()
-const emit = observer(trace, "x402", { onError: console.warn })
-await emit({ kind: "request", resource: "/forecast" })
-```
-
-Reuse that emitter throughout the purchase. The [complete client](examples/client.mjs) handles both rails. See [configuration and investigation](submission/INTEGRATION.md) and [architecture](docs/architecture.md).
-
-## Scope
-
-The public historical view includes 15 original interactions plus two CLI checkouts. Two local and two hosted acceptance traces are separate [evidence sets](submission/EVIDENCE.md). Two public paired investigations bring the total to 23 controlled testnet interactions across five datasets. 18 unique settlements totaled 0.038 XLM. Nine passed client validation, seven failed and two lacked a delivery result. Five challenges stopped before settlement. The external mainnet snapshot is limited and excluded. Commercial evidence relies on participant reports. Clock differences prevent reliable latency inference. No unrestricted checkout, MPP Sessions or mainnet signing.
-
-[MIT](LICENSE) · [Third-party notices](submission/NOTICES.md) · [Dependency review](submission/DEPENDENCIES.md)
-
-
-## Replay and indexing
-
-Use [the sprint walkthrough](submission/PRODUCT-DEMO.md#two-responses-one-failed-validation) for the new views. In Explorer choose Mainnet for a manual Agent402 wallet snapshot. Testnet remains the default. Run `node external-index.mjs` from the repository root to refresh locally before rebuilding. Leave the previous snapshot in place on failure.
-
-After the production build, `node sprint-accept.mjs` replays two separately archived testnet checkouts against temporary local PostgreSQL-compatible storage and Next.js. It needs Chrome, free loopback ports 3498 and 55447 and access to Stellar for ledger lookup. Replay never signs or pays. See [checkout policy and merchant setup](submission/INTEGRATION.md#approved-testnet-checkout).
-
-## Production health monitoring
-
-See [production health monitoring](docs/health-monitoring.md) for the read-only PostgreSQL health endpoint, the eight-hour GitHub Actions schedule, failure-notification setup, Supabase free-tier pause limitations and project recovery steps.
+## License
+MIT — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

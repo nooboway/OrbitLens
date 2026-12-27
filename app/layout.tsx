@@ -21,7 +21,7 @@ const sans = localFont({
 	variable: "--ui",
 	display: "swap",
 });
-export const metadata = { title: "OrbitLens | Machine payments on Stellar" };
+export const metadata = { title: "Orbit | Collective procurement intelligence for autonomous agents" };
 export default function Layout({ children }: { children: React.ReactNode }) {
 	return (
 		<html lang="en" className={`${serif.variable} ${sans.variable}`}>

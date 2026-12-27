@@ -1,5 +1,7 @@
 import pg from "pg";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { Challenge, Receipt } from "mppx";
+import * as x402Wire from "@x402/core/http";
 import { retrieve } from "../../../../verify.ts";
 import {
   evaluateOffers,
@@ -26,6 +28,20 @@ import {
 } from "../../../orbit-lib/validator.ts";
 import { discoverAgent402 } from "../../../orbit-lib/agent402.ts";
 import { procurementLimiter, rateLimitRulesFor } from "../../../orbit-lib/rate-limit.ts";
+import {
+  buildSignedEvidenceEnvelope,
+  safeFetchSupplier,
+  verifyMerchantAttestation,
+  type EvidenceClass,
+  type SignedEvidenceEnvelope,
+} from "../../../orbit-lib/observer.ts";
+import { evaluateSupplierReputation, type SharedObservationInput } from "../../../orbit-lib/reputation.ts";
+import {
+  computeScopeCommitment,
+  computeSettlementRef,
+  registerEvidenceCommitment,
+  verifyEvidenceCommitment,
+} from "../../../orbit-lib/soroban-registry.ts";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -87,8 +103,11 @@ async function insertSharedObservation(db: pg.Pool | pg.PoolClient, p: {
   supplierId: string; capabilityId: string; validatorId: string; validatorVersion: string | null;
   criteriaHash: string; network: string; protocol: string; priceMicros: string; settlementTxHash: string;
   acceptance: "acceptable" | "invalid" | "unknown"; observedAt: string; requestDigest: string | null; responseDigest: string | null;
+  evidenceClass?: EvidenceClass; serverObserved?: boolean; merchantSigned?: boolean;
+  canonicalEvidence?: SignedEvidenceEnvelope | null; payerAddress?: string | null;
+  sorobanContractId?: string | null; sorobanTxHash?: string | null; sorobanLedger?: number | null;
 }): Promise<{ shared: boolean; id?: string; evidenceDigest: string; duplicate?: boolean; reason?: string }> {
-  const evidenceDigest = digest(stableStringify({
+  const evidenceDigest = p.canonicalEvidence?.evidenceDigest ?? digest(stableStringify({
     settlementTxHash: p.settlementTxHash, supplierId: p.supplierId, capabilityId: p.capabilityId,
     validatorId: p.validatorId, validatorVersion: p.validatorVersion, criteriaHash: p.criteriaHash,
     network: p.network, protocol: p.protocol, priceMicros: p.priceMicros, acceptance: p.acceptance,
@@ -97,12 +116,16 @@ async function insertSharedObservation(db: pg.Pool | pg.PoolClient, p: {
   const id = randomUUID();
   const res = await db.query(
     `INSERT INTO orbit.procurement_shared_observations
-      (id,contributor_org,contributor_pseudonym,source_order_id,source_attempt_id,supplier_id,capability_id,validator_id,validator_version,criteria_hash,network,protocol,price_micro,settlement_tx_hash,acceptance,provenance,authoritative,simulated,observed_at,request_digest,response_digest,evidence_digest)
-     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'SERVER_VALIDATED',true,false,$16,$17,$18,$19)
+      (id,contributor_org,contributor_pseudonym,source_order_id,source_attempt_id,supplier_id,capability_id,validator_id,validator_version,criteria_hash,network,protocol,price_micro,settlement_tx_hash,acceptance,provenance,authoritative,simulated,observed_at,request_digest,response_digest,evidence_digest,evidence_class,server_observed,merchant_signed,canonical_evidence,observer_signature,observer_public_key,payer_address,soroban_contract_id,soroban_tx_hash,soroban_ledger)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'SERVER_VALIDATED',true,false,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29)
      ON CONFLICT DO NOTHING RETURNING id`,
     [id, p.contributorOrg, p.contributorPseudonym, p.sourceOrderId, p.sourceAttemptId, p.supplierId, p.capabilityId,
      p.validatorId, p.validatorVersion, p.criteriaHash, p.network, p.protocol, p.priceMicros, p.settlementTxHash,
-     p.acceptance, p.observedAt, p.requestDigest, p.responseDigest, evidenceDigest],
+     p.acceptance, p.observedAt, p.requestDigest, p.responseDigest, evidenceDigest,
+     p.evidenceClass ?? "CLIENT_SUBMITTED", p.serverObserved === true, p.merchantSigned === true,
+     p.canonicalEvidence ? JSON.stringify(p.canonicalEvidence) : null,
+     p.canonicalEvidence?.observerSignatureBase64 ?? null, p.canonicalEvidence?.observerPublicKeyHex ?? null,
+     p.payerAddress ?? null, p.sorobanContractId ?? null, p.sorobanTxHash ?? null, p.sorobanLedger ?? null],
   );
   if (res.rows.length) return { shared: true, id, evidenceDigest };
   const existing = await db.query(
@@ -358,29 +381,73 @@ async function handle(req: Request) {
       let staleExcluded = 0;
       if (useShared) {
         const sr = await pool!.query(
-          "SELECT * FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at >= $5 ORDER BY observed_at DESC LIMIT 1000",
+          "SELECT * FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at >= $5 AND revoked_at IS NULL AND superseded_by IS NULL ORDER BY observed_at DESC LIMIT 1000",
           [actor.org_id, reqObj.capabilityId, reqObj.acceptanceCriteria.validatorId, criteriaHash, cutoffIso],
         );
         sharedRows = sr.rows.filter((r) => reqObj.policy.allowedNetworks.includes(String(r.network)) && reqObj.policy.allowedProtocols.includes(String(r.protocol)));
         const staleRes = await pool!.query(
-          "SELECT COUNT(*)::int AS n FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at < $5",
+          "SELECT COUNT(*)::int AS n FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at < $5 AND revoked_at IS NULL AND superseded_by IS NULL",
           [actor.org_id, reqObj.capabilityId, reqObj.acceptanceCriteria.validatorId, criteriaHash, cutoffIso],
         );
         staleExcluded = Number(staleRes.rows[0]?.n ?? 0);
       }
       type SharedAgg = { nAcceptable: number; nInvalid: number; nUnknown: number; refs: string[]; contributors: Set<string>; newest: string; oldest: string; rows: Json[] };
       const sharedBySupplier = new Map<string, SharedAgg>();
+      const offerRecipientBySupplier = new Map<string, string>();
+      for (const o of offers) if (o.recipient) offerRecipientBySupplier.set(o.supplierId, o.recipient);
+      const rawBySupplier = new Map<string, Json[]>();
       for (const r of sharedRows) {
         const sid = String(r.supplier_id);
-        const agg = sharedBySupplier.get(sid) ?? { nAcceptable: 0, nInvalid: 0, nUnknown: 0, refs: [], contributors: new Set<string>(), newest: String(r.observed_at), oldest: String(r.observed_at), rows: [] };
-        if (r.acceptance === "acceptable") agg.nAcceptable++; else if (r.acceptance === "invalid") agg.nInvalid++; else agg.nUnknown++;
-        agg.contributors.add(String(r.contributor_pseudonym));
-        agg.refs.push(`shared:${String(r.id)}`);
-        agg.rows.push(r);
-        const obs = observedIso(r.observed_at);
-        if (obs > agg.newest) agg.newest = obs;
-        if (obs < agg.oldest) agg.oldest = obs;
-        sharedBySupplier.set(sid, agg);
+        const list = rawBySupplier.get(sid) ?? [];
+        list.push(r);
+        rawBySupplier.set(sid, list);
+      }
+      const reputationBySupplier: Record<string, ReturnType<typeof evaluateSupplierReputation>> = {};
+      for (const [sid, rows] of rawBySupplier.entries()) {
+        const repInput: SharedObservationInput[] = rows.map((r) => ({
+          id: String(r.id),
+          contributorPseudonym: String(r.contributor_pseudonym),
+          payerAddress: r.payer_address ? String(r.payer_address) : null,
+          supplierId: sid,
+          supplierRecipient: offerRecipientBySupplier.get(sid) ?? null,
+          capabilityId: String(r.capability_id),
+          validatorId: String(r.validator_id),
+          criteriaHash: String(r.criteria_hash),
+          settlementTxHash: String(r.settlement_tx_hash),
+          evidenceDigest: String(r.evidence_digest),
+          acceptance: String(r.acceptance) as "acceptable" | "invalid" | "unknown",
+          observedAt: observedIso(r.observed_at),
+          evidenceClass: (r.evidence_class ? String(r.evidence_class) : "CLIENT_SUBMITTED") as EvidenceClass,
+          revokedAt: r.revoked_at ? String(r.revoked_at) : null,
+          supersededBy: r.superseded_by ? String(r.superseded_by) : null,
+          authoritative: r.authoritative !== false,
+          simulated: r.simulated === true,
+        }));
+        const rep = evaluateSupplierReputation({
+          supplierId: sid,
+          observations: repInput,
+          policy: {
+            minEvidence: reqObj.policy.minEvidence,
+            maxAgeSeconds,
+            minDistinctContributors: Number(body.minDistinctContributors ?? 1),
+          },
+        });
+        reputationBySupplier[sid] = rep;
+        const rejectedIds = new Set(rep.rejections.map((x) => x.id));
+        const keptRows = rows.filter((r) => !rejectedIds.has(String(r.id)));
+        if (keptRows.length) {
+          const agg: SharedAgg = { nAcceptable: 0, nInvalid: 0, nUnknown: 0, refs: [], contributors: new Set<string>(), newest: observedIso(keptRows[0].observed_at), oldest: observedIso(keptRows[0].observed_at), rows: [] };
+          for (const r of keptRows) {
+            if (r.acceptance === "acceptable") agg.nAcceptable++; else if (r.acceptance === "invalid") agg.nInvalid++; else agg.nUnknown++;
+            agg.contributors.add(String(r.contributor_pseudonym));
+            agg.refs.push(`shared:${String(r.id)}`);
+            agg.rows.push(r);
+            const obs = observedIso(r.observed_at);
+            if (obs > agg.newest) agg.newest = obs;
+            if (obs < agg.oldest) agg.oldest = obs;
+          }
+          sharedBySupplier.set(sid, agg);
+        }
       }
       const supplierIds = new Set([...ownBySupplier.keys(), ...sharedBySupplier.keys()]);
       const performance: SupplierPerformance[] = [];
@@ -413,6 +480,7 @@ async function handle(req: Request) {
         observationsMatched: sharedRows.length, contributors: new Set(sharedRows.map((r) => String(r.contributor_pseudonym))).size,
         staleExcluded, countsBySupplier: Object.fromEntries([...sharedBySupplier.entries()].map(([sid, a]) => [sid, { acceptable: a.nAcceptable, invalid: a.nInvalid, unknown: a.nUnknown, observations: a.rows.length, contributors: a.contributors.size, newestObservedAt: a.newest, oldestObservedAt: a.oldest }])),
         observations: sharedObservations,
+        reputationBySupplier,
         ownAuthoritativePerformance: Object.fromEntries([...ownBySupplier.entries()].map(([sid, o]) => [sid, { acceptable: o.nAcceptable, invalid: o.nInvalid, unknown: o.nUnknown, settlementFailed: o.nSettlementFailed }])),
         weighting: "Own authoritative outcomes + fresh verified shared observations from other organizations are summed equally per observation; duplicate settlement transactions cannot be counted twice (global unique shared settlement hash and per-order tx uniqueness); own org shared rows excluded here to avoid double counting.",
         exclusions: ["Different capability/validator/acceptance criteria hash", "Different network/protocol than policy allows", "Stale observations older than maxAgeSeconds", "Caller-asserted/merchant-only/simulated/unverified observations", "Own organization's shared observations (already in own performance)"],
@@ -534,6 +602,468 @@ async function handle(req: Request) {
         await audit(db, actor.org_id, "order", id, "order_approved", actor.id, { approvalId, approverActor: actor.actor, scope, expiresAt: expiresAt.toISOString() });
         await db.query("COMMIT");
         return send({ orderId: id, approvalId, approvalToken: token, expiresAt: expiresAt.toISOString(), scope });
+      } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
+    }
+
+    // ---------------- authoritative server-observed execution (Phase A) ----------------
+    if (resource === "orders" && id && action === "execute-observed" && req.method === "POST") {
+      if (!uuidRe.test(id)) return send({ error: "invalid order id" }, 400);
+      let body: Json = {};
+      try { body = (await req.json()) as Json; } catch { body = {}; }
+      const phase = typeof body.challengeId === "string" && body.challengeId ? "settle" : "challenge";
+
+      if (phase === "challenge") {
+        // Step 1: Authorize order, reserve budget atomically, fetch 402 challenge directly from supplier.
+        const db = await pool!.connect();
+        let attemptId = "";
+        let attemptNo = 1;
+        let offer: Json = {};
+        let expected: Json = {};
+        let criteriaSnap: Json = {};
+        let attemptCost = 0n;
+        let day = "";
+        let supplierReserved = false;
+        try {
+          await db.query("BEGIN");
+          const oRes = await db.query("SELECT * FROM orbit.procurement_orders WHERE id=$1 AND org_id=$2 FOR UPDATE", [id, actor.org_id]);
+          if (!oRes.rows.length) { await db.query("ROLLBACK"); return send({ error: "order not found" }, 404); }
+          const o = oRes.rows[0];
+          if (o.status !== "authorized") { await db.query("ROLLBACK"); return send({ error: `order not authorized (status ${o.status})` }, 409); }
+          assertTransition("order", o.status, "executing");
+          offer = o.offer_snapshot as Json;
+          criteriaSnap = o.acceptance_criteria_snapshot as Json;
+          if (o.approval_id) {
+            const token = typeof body.approvalToken === "string" ? body.approvalToken : "";
+            const aRes = await db.query("SELECT * FROM orbit.procurement_approvals WHERE id=$1 AND order_id=$2 AND org_id=$3 FOR UPDATE", [o.approval_id, id, actor.org_id]);
+            if (!aRes.rows.length) { await db.query("ROLLBACK"); return send({ error: "approval missing" }, 403); }
+            const a = aRes.rows[0];
+            const scope = (a.scope && typeof a.scope === "object" ? a.scope : {}) as Json;
+            if (a.revoked_at) { await db.query("ROLLBACK"); return send({ error: "approval revoked" }, 403); }
+            if (a.used_at) { await db.query("ROLLBACK"); return send({ error: "approval already used" }, 409); }
+            if (new Date(a.expires_at).getTime() <= Date.now()) { await db.query("ROLLBACK"); return send({ error: "approval expired" }, 403); }
+            if (!token || digest(token) !== a.token_digest) { await db.query("ROLLBACK"); return send({ error: "invalid approval token" }, 403); }
+            if (scope.orgId !== actor.org_id || scope.actorId !== actor.id || scope.orderId !== id || scope.offerId !== offer.id || scope.supplierId !== offer.supplierId) {
+              await db.query("ROLLBACK"); return send({ error: "approval scope mismatch" }, 403);
+            }
+            await db.query("UPDATE orbit.procurement_approvals SET used_at=now() WHERE id=$1", [a.id]);
+          }
+          if (String(offer.network) !== "stellar:testnet") {
+            await db.query("ROLLBACK");
+            return send({ error: `execution on network ${String(offer.network)} is not authorized (Stellar testnet only)` }, 422);
+          }
+          const meta = isObj(offer.metadata) ? offer.metadata : {};
+          const exp = isObj(meta.expectedSettlement) ? meta.expectedSettlement : null;
+          if (!exp || !exp.asset || !exp.recipient || !exp.atomic) {
+            await db.query("ROLLBACK");
+            return send({ error: "offer lacks exact Stellar settlement terms" }, 422);
+          }
+          expected = exp;
+          attemptCost = BigInt(String(offer.priceMicros)) + BigInt(String(offer.feesMicros ?? "0"));
+          if (attemptCost > BigInt(o.authorized_cap_micro)) { await db.query("ROLLBACK"); return send({ error: "attempt cost exceeds authorized cap" }, 409); }
+          const cnt = await db.query("SELECT COALESCE(MAX(attempt_no),0)::int AS n FROM orbit.procurement_attempts WHERE order_id=$1", [id]);
+          attemptNo = Number(cnt.rows[0].n) + 1;
+          if (attemptNo > Number(o.max_attempts)) { await db.query("ROLLBACK"); return send({ error: "max attempts reached" }, 409); }
+          const policySnap = o.policy_snapshot as ProcurementPolicy;
+          day = new Date().toISOString().slice(0, 10);
+          const orgLimit = BigInt(policySnap.dailyBudgetMicros ?? o.authorized_cap_micro);
+          await db.query(
+            "INSERT INTO orbit.procurement_budgets(org_id,day,limit_micro) VALUES($1,$2,$3) ON CONFLICT (org_id,day) DO UPDATE SET limit_micro=GREATEST(orbit.procurement_budgets.limit_micro, EXCLUDED.limit_micro)",
+            [actor.org_id, day, orgLimit.toString()],
+          );
+          const bud = await db.query(
+            "UPDATE orbit.procurement_budgets SET reserved_micro=reserved_micro+$3, updated_at=now() WHERE org_id=$1 AND day=$2 AND reserved_micro+spent_micro+$3 <= limit_micro RETURNING *",
+            [actor.org_id, day, attemptCost.toString()],
+          );
+          if (!bud.rows.length) { await db.query("ROLLBACK"); return send({ error: "daily organization budget exceeded" }, 409); }
+          if (policySnap.dailySupplierBudgetMicros !== undefined) {
+            const supplierLimit = BigInt(policySnap.dailySupplierBudgetMicros);
+            await db.query(
+              "INSERT INTO orbit.procurement_supplier_budgets(org_id,supplier_id,day,limit_micro) VALUES($1,$2,$3,$4) ON CONFLICT (org_id,supplier_id,day) DO UPDATE SET limit_micro=GREATEST(orbit.procurement_supplier_budgets.limit_micro, EXCLUDED.limit_micro)",
+              [actor.org_id, String(offer.supplierId), day, supplierLimit.toString()],
+            );
+            const sb = await db.query(
+              "UPDATE orbit.procurement_supplier_budgets SET reserved_micro=reserved_micro+$4, updated_at=now() WHERE org_id=$1 AND supplier_id=$2 AND day=$3 AND reserved_micro+spent_micro+$4 <= limit_micro RETURNING *",
+              [actor.org_id, String(offer.supplierId), day, attemptCost.toString()],
+            );
+            if (!sb.rows.length) { await db.query("ROLLBACK"); return send({ error: "daily supplier budget exceeded" }, 409); }
+            supplierReserved = true;
+          }
+          attemptId = randomUUID();
+          await db.query(
+            "INSERT INTO orbit.procurement_attempts(id,order_id,org_id,attempt_no,state,protocol,network,amount_micro,budget_day,supplier_budget_reserved,evidence_provenance) VALUES($1,$2,$3,$4,'executing',$5,$6,$7,$8,$9,'UNVERIFIED')",
+            [attemptId, id, actor.org_id, attemptNo, String(offer.protocol), String(offer.network), attemptCost.toString(), day, supplierReserved],
+          );
+          await db.query("UPDATE orbit.procurement_orders SET status='executing', reserved_micro=reserved_micro+$3, updated_at=now() WHERE id=$1 AND org_id=$2", [id, actor.org_id, attemptCost.toString()]);
+          await db.query("COMMIT");
+        } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
+
+        // Direct server-to-supplier request with strict SSRF / redirect / timeout / size controls.
+        const supplierUrl = `${String(offer.origin).replace(/\/$/, "")}${String(offer.route)}`;
+        const protocol = String(offer.protocol);
+        let challengeFetch: Awaited<ReturnType<typeof safeFetchSupplier>>;
+        try {
+          challengeFetch = await safeFetchSupplier({ url: supplierUrl, method: String(offer.method ?? "GET") });
+        } catch (e) {
+          const rdb = await pool!.connect();
+          try {
+            await rdb.query("BEGIN");
+            await releaseReservations(rdb, actor.org_id, String(offer.supplierId), day, attemptCost, supplierReserved);
+            await rdb.query("UPDATE orbit.procurement_attempts SET state='failed', failure_class='SUPPLIER_CHALLENGE_ERROR', updated_at=now() WHERE id=$1", [attemptId]);
+            await rdb.query("UPDATE orbit.procurement_orders SET status='failed', reserved_micro=GREATEST(0,reserved_micro-$3), updated_at=now() WHERE id=$1 AND org_id=$2", [id, actor.org_id, attemptCost.toString()]);
+            await rdb.query("COMMIT");
+          } finally { rdb.release(); }
+          return send({ error: `server-observed challenge failed: ${(e as Error).message}`, code: (e as Error & { code?: string }).code ?? "SUPPLIER_ERROR" }, 502);
+        }
+
+        if (challengeFetch.status !== 402) {
+          const rdb = await pool!.connect();
+          try {
+            await rdb.query("BEGIN");
+            await releaseReservations(rdb, actor.org_id, String(offer.supplierId), day, attemptCost, supplierReserved);
+            await rdb.query("UPDATE orbit.procurement_attempts SET state='failed', failure_class='EXPECTED_402_CHALLENGE', updated_at=now() WHERE id=$1", [attemptId]);
+            await rdb.query("UPDATE orbit.procurement_orders SET status='failed', reserved_micro=GREATEST(0,reserved_micro-$3), updated_at=now() WHERE id=$1 AND org_id=$2", [id, actor.org_id, attemptCost.toString()]);
+            await rdb.query("COMMIT");
+          } finally { rdb.release(); }
+          return send({ error: `expected HTTP 402 payment challenge from supplier, got ${challengeFetch.status}` }, 502);
+        }
+
+        let challengeHeader = "";
+        let challengeTerms: Json = {};
+        try {
+          if (protocol === "mpp") {
+            const wwwAuth = challengeFetch.headers["www-authenticate"] ?? "";
+            if (!wwwAuth) throw new Error("missing www-authenticate header");
+            const syntheticRes = new Response(null, { status: 402, headers: { "www-authenticate": wwwAuth } });
+            const parsed = Challenge.fromResponseList(syntheticRes);
+            if (parsed.length !== 1 || parsed[0].method !== "stellar" || parsed[0].intent !== "charge") {
+              throw new Error("unsupported MPP challenge");
+            }
+            const reqTerms = parsed[0].request as Json;
+            if (String(reqTerms.recipient) !== String(expected.recipient) || String(reqTerms.currency) !== String(expected.asset) || String(reqTerms.amount) !== String(expected.atomic)) {
+              throw new Error("MPP challenge terms do not match frozen order expectedSettlement");
+            }
+            challengeHeader = wwwAuth;
+            challengeTerms = { id: parsed[0].id, method: parsed[0].method, intent: parsed[0].intent, request: reqTerms };
+          } else {
+            const payReq = challengeFetch.headers["payment-required"] ?? "";
+            if (!payReq) throw new Error("missing payment-required header");
+            const decoded = x402Wire.decodePaymentRequiredHeader(payReq);
+            if (decoded.x402Version !== 2 || !decoded.accepts?.length) throw new Error("unsupported x402 challenge");
+            const acc = decoded.accepts[0] as unknown as Json;
+            if (String(acc.payTo) !== String(expected.recipient) || String(acc.asset) !== String(expected.asset) || String(acc.amount) !== String(expected.atomic)) {
+              throw new Error("x402 challenge terms do not match frozen order expectedSettlement");
+            }
+            challengeHeader = payReq;
+            challengeTerms = { x402Version: decoded.x402Version, resource: decoded.resource, accepts: decoded.accepts };
+          }
+        } catch (e) {
+          const rdb = await pool!.connect();
+          try {
+            await rdb.query("BEGIN");
+            await releaseReservations(rdb, actor.org_id, String(offer.supplierId), day, attemptCost, supplierReserved);
+            await rdb.query("UPDATE orbit.procurement_attempts SET state='failed', failure_class='CHALLENGE_TERMS_MISMATCH', updated_at=now() WHERE id=$1", [attemptId]);
+            await rdb.query("UPDATE orbit.procurement_orders SET status='failed', reserved_micro=GREATEST(0,reserved_micro-$3), updated_at=now() WHERE id=$1 AND org_id=$2", [id, actor.org_id, attemptCost.toString()]);
+            await rdb.query("COMMIT");
+          } finally { rdb.release(); }
+          return send({ error: `challenge verification failed: ${(e as Error).message}` }, 409);
+        }
+
+        const binding = {
+          orderId: id, attemptId, attemptNo, orgId: actor.org_id, supplierId: offer.supplierId,
+          offerId: offer.id, capabilityId: offer.capabilityId, method: offer.method, route: offer.route,
+          network: offer.network, protocol, criteriaValidatorId: String(criteriaSnap.validatorId ?? ""),
+        };
+        const reqDigest = requestBindingDigest(binding);
+        const challengeId = randomUUID();
+        const expiresAt = new Date(Date.now() + 90_000).toISOString();
+        await pool!.query(
+          `INSERT INTO orbit.procurement_challenges(id,order_id,attempt_id,org_id,protocol,supplier_url,challenge_header,challenge_terms,expected_settlement,request_digest,expires_at)
+           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+          [challengeId, id, attemptId, actor.org_id, protocol, supplierUrl, challengeHeader, JSON.stringify(challengeTerms), JSON.stringify(expected), reqDigest, expiresAt],
+        );
+        await audit(pool!, actor.org_id, "order", id, "observed_challenge_received", actor.id, { challengeId, attemptId, protocol, supplierUrl });
+        return send({
+          phase: "challenge_observed",
+          orderId: id,
+          attemptId,
+          challengeId,
+          protocol,
+          supplierUrl,
+          challengeHeader,
+          challengeTerms,
+          expectedSettlement: expected,
+          requestDigest: reqDigest,
+          expiresAt,
+          nonCustodialNote: "Sign this verified payment challenge locally with your Stellar keypair and submit paymentHeader to complete server-observed execution.",
+        }, 201);
+      }
+
+      // Step 2 (phase === "settle"): Submit buyer-signed payment header directly from Orbit server to supplier,
+      // directly observe supplier response bytes, verify merchant Ed25519 signature if present, independently verify
+      // Stellar settlement on Soroban RPC, run frozen server-side validator, and bind canonical signed evidence.
+      const challengeId = String(body.challengeId);
+      if (!uuidRe.test(challengeId)) return send({ error: "invalid challengeId" }, 400);
+      const paymentHeader = typeof body.paymentHeader === "string" ? body.paymentHeader.trim() : "";
+      if (!paymentHeader || paymentHeader.length > 16_384) return send({ error: "paymentHeader required" }, 400);
+
+      const chRes = await pool!.query(
+        "SELECT * FROM orbit.procurement_challenges WHERE id=$1 AND order_id=$2 AND org_id=$3",
+        [challengeId, id, actor.org_id],
+      );
+      if (!chRes.rows.length) return send({ error: "challenge not found" }, 404);
+      const ch = chRes.rows[0];
+      if (ch.used_at) return send({ error: "challenge already used" }, 409);
+      if (new Date(ch.expires_at).getTime() <= Date.now()) return send({ error: "challenge expired" }, 409);
+
+      const oRes = await pool!.query("SELECT * FROM orbit.procurement_orders WHERE id=$1 AND org_id=$2", [id, actor.org_id]);
+      if (!oRes.rows.length) return send({ error: "order not found" }, 404);
+      const o = oRes.rows[0];
+      const offer = o.offer_snapshot as Json;
+      const criteria = o.acceptance_criteria_snapshot as Json;
+      const expected = ch.expected_settlement as Json;
+      const protocol = String(ch.protocol);
+      const traceId = typeof body.traceId === "string" && uuidRe.test(body.traceId) ? body.traceId : randomUUID();
+      const payHeaders: Record<string, string> = protocol === "mpp"
+        ? { Authorization: paymentHeader, "orbit-trace-id": traceId }
+        : { "payment-signature": paymentHeader, "orbit-trace-id": traceId };
+
+      let paidFetch: Awaited<ReturnType<typeof safeFetchSupplier>>;
+      try {
+        paidFetch = await safeFetchSupplier({
+          url: String(ch.supplier_url),
+          method: String(offer.method ?? "GET"),
+          headers: payHeaders,
+        });
+      } catch (e) {
+        return send({ error: `server-observed paid request failed: ${(e as Error).message}`, code: (e as Error & { code?: string }).code ?? "SUPPLIER_ERROR" }, 502);
+      }
+
+      // Extract settlement tx hash from protocol receipt header.
+      let txHash = "";
+      try {
+        if (protocol === "mpp") {
+          const synthetic = new Response(null, { status: paidFetch.status, headers: paidFetch.headers });
+          const receipt = Receipt.fromResponse(synthetic);
+          txHash = String(receipt.reference ?? "").toLowerCase();
+        } else {
+          const payResp = paidFetch.headers["payment-response"] ?? "";
+          if (!payResp) throw new Error("missing payment-response header");
+          const decoded = x402Wire.decodePaymentResponseHeader(payResp);
+          txHash = String(decoded.transaction ?? "").toLowerCase();
+        }
+      } catch (e) {
+        return send({ error: `could not extract settlement receipt from supplier response: ${(e as Error).message}`, httpStatus: paidFetch.status }, 502);
+      }
+      if (!sigRe.test(txHash)) return send({ error: "supplier returned malformed settlement transaction hash" }, 502);
+
+      // Independently verify Stellar settlement on Soroban Testnet RPC (brief retry for ledger indexing).
+      let ledgerEv: Awaited<ReturnType<typeof retrieve>> | undefined;
+      for (let i = 0; i < 10; i++) {
+        ledgerEv = await retrieve(txHash);
+        if (ledgerEv) break;
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      if (!ledgerEv) return send({ error: "settlement transaction not yet indexed on Stellar testnet RPC", txHash }, 202);
+      if (ledgerEv.status !== "SUCCESS") return send({ error: `Stellar settlement status is ${ledgerEv.status}`, txHash }, 409);
+      const matchedTransfer = ledgerEv.transfers.find(
+        (t) =>
+          t.asset === String(expected.asset) &&
+          t.recipient === String(expected.recipient) &&
+          BigInt(t.atomic) === BigInt(String(expected.atomic)),
+      );
+      if (!matchedTransfer) {
+        return send({ error: "Stellar ledger transfer does not match frozen expectedSettlement terms", txHash }, 409);
+      }
+
+      // Verify optional Ed25519 merchant attestation header.
+      const meta = isObj(offer.metadata) ? offer.metadata : {};
+      const merchantAtt = verifyMerchantAttestation({
+        route: String(offer.route),
+        transaction: txHash,
+        responseDigest: paidFetch.responseDigest,
+        status: paidFetch.status,
+        contentType: paidFetch.contentType,
+        headerPubkey: paidFetch.headers["x-orbit-merchant-pubkey"] ?? null,
+        headerSignature: paidFetch.headers["x-orbit-merchant-signature"] ?? null,
+        pinnedPublicKeyHex: typeof meta.merchantPublicKey === "string" ? meta.merchantPublicKey : null,
+      });
+
+      // Execute frozen server-side deterministic validator directly on server-observed bytes.
+      const validation = validateResponse(
+        criteria,
+        {
+          status: paidFetch.status,
+          contentType: paidFetch.contentType ?? undefined,
+          bodyText: paidFetch.bodyText,
+          latencyMs: paidFetch.latencyMs,
+          requestStartedAt: paidFetch.requestStartedAt,
+          responseReceivedAt: paidFetch.responseReceivedAt,
+          requestDigest: String(ch.request_digest),
+          responseDigest: paidFetch.responseDigest,
+        },
+        String(ch.request_digest),
+      );
+
+      const acceptance: "acceptable" | "invalid" = validation.passed ? "acceptable" : "invalid";
+      const criteriaHash = criteriaDigest(criteria);
+      const envelope = buildSignedEvidenceEnvelope({
+        supplierId: String(offer.supplierId),
+        supplierEndpoint: String(ch.supplier_url),
+        capabilityId: String(offer.capabilityId),
+        canonicalRequestDigest: String(ch.request_digest),
+        frozenCriteriaDigest: criteriaHash,
+        responseDigest: paidFetch.responseDigest,
+        paymentProtocol: protocol,
+        stellarNetwork: String(offer.network),
+        settlementTxHash: txHash,
+        paymentAmountMicros: String(BigInt(String(offer.priceMicros)) + BigInt(String(offer.feesMicros ?? "0"))),
+        paymentAsset: String(expected.asset),
+        paymentAtomic: String(expected.atomic),
+        validationMethod: validation.validatorId,
+        validationVersion: validation.validatorVersion,
+        validationResult: acceptance,
+        observationTimestamp: paidFetch.responseReceivedAt,
+        merchantAttestation: merchantAtt,
+        trustFlags: {
+          merchantSigned: Boolean(merchantAtt?.verified),
+          serverObserved: true,
+          clientSubmitted: false,
+          settlementVerified: true,
+          deliveryValidated: true,
+          simulated: false,
+        },
+      });
+
+      // Optional Soroban commitment anchoring when configured via env.
+      let sorobanReceipt: { contractId: string; txHash: string; ledger: number; explorerUrl: string } | null = null;
+      const regContractId = process.env.ORBIT_REGISTRY_CONTRACT_ID;
+      const regSigner = process.env.ORBIT_REGISTRY_ATTESTER_SECRET;
+      if (body.anchorOnSoroban === true && regContractId && regSigner) {
+        try {
+          const scopeCommit = computeScopeCommitment({
+            capabilityId: String(offer.capabilityId),
+            validatorId: validation.validatorId,
+            criteriaHash,
+            network: String(offer.network),
+            protocol,
+          });
+          const sr = await registerEvidenceCommitment({
+            contractId: regContractId,
+            attesterSecret: regSigner,
+            commitmentHex: envelope.evidenceDigest,
+            settlementRefHex: computeSettlementRef(txHash),
+            scopeCommitmentHex: scopeCommit,
+          });
+          sorobanReceipt = { contractId: sr.contractId, txHash: sr.txHash, ledger: sr.ledger, explorerUrl: sr.explorerUrl };
+        } catch (e) {
+          sorobanReceipt = null;
+          await audit(pool!, actor.org_id, "order", id, "soroban_anchor_failed", actor.id, { error: String((e as Error).message) });
+        }
+      }
+
+      const db = await pool!.connect();
+      try {
+        await db.query("BEGIN");
+        const chLock = await db.query("UPDATE orbit.procurement_challenges SET used_at=now() WHERE id=$1 AND used_at IS NULL RETURNING id", [challengeId]);
+        if (!chLock.rows.length) { await db.query("ROLLBACK"); return send({ error: "challenge already used" }, 409); }
+        const aRes = await db.query("SELECT * FROM orbit.procurement_attempts WHERE id=$1 FOR UPDATE", [ch.attempt_id]);
+        const a = aRes.rows[0];
+        const attemptCost = BigInt(a.amount_micro);
+        const dupTx = await db.query("SELECT id FROM orbit.procurement_outcomes WHERE settlement_tx_hash=$1 LIMIT 1", [txHash]);
+        if (dupTx.rows.length) { await db.query("ROLLBACK"); return send({ error: "DUPLICATE_SETTLEMENT_TX: transaction already recorded" }, 409); }
+
+        const outcomeId = randomUUID();
+        const orderStatus = acceptance === "acceptable" ? "accepted" : "rejected";
+        await db.query(
+          `INSERT INTO orbit.procurement_outcomes(id,attempt_id,order_id,org_id,acceptance,checks,evidence,simulated,
+             validation_provenance,authoritative,validator_id,validator_version,criteria_version,request_digest,response_digest,
+             response_status,response_content_type,response_size,latency_ms,validation,merchant_attested,merchant_evidence,settlement_tx_hash,
+             evidence_class,server_observed,merchant_signed,canonical_evidence,observer_signature,observer_public_key,soroban_contract_id,soroban_tx_hash,soroban_ledger)
+           VALUES($1,$2,$3,$4,$5,$6,$7,false,'SERVER_VALIDATED',true,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,true,$22,$23,$24,$25,$26,$27,$28)`,
+          [
+            outcomeId, a.id, id, actor.org_id, acceptance, JSON.stringify(validation.checks),
+            JSON.stringify({ txHash, ledger: ledgerEv.ledger, closedAt: ledgerEv.closedAt, transfer: matchedTransfer, securityInspection: { untrustedSupplierData: true, promptInjectionDetected: paidFetch.securityInspection.promptInjectionDetected, signals: paidFetch.securityInspection.signals } }),
+            validation.validatorId, validation.validatorVersion, validation.criteriaVersion,
+            String(ch.request_digest), paidFetch.responseDigest, paidFetch.status, paidFetch.contentType, paidFetch.bodyBytes.byteLength, paidFetch.latencyMs,
+            JSON.stringify(validation), Boolean(merchantAtt?.verified), JSON.stringify(merchantAtt ?? { checked: false, attested: false }), txHash,
+            envelope.record.evidenceClass, Boolean(merchantAtt?.verified), JSON.stringify(envelope),
+            envelope.observerSignatureBase64, envelope.observerPublicKeyHex,
+            sorobanReceipt?.contractId ?? null, sorobanReceipt?.txHash ?? null, sorobanReceipt?.ledger ?? null,
+          ],
+        );
+        await db.query(
+          "UPDATE orbit.procurement_attempts SET state=$3, tx_hash=$4, trace_id=$5, delivery_result=$6, failure_class=$7, evidence=$8, evidence_provenance='SERVER_VALIDATED', response_digest=$9, updated_at=now() WHERE id=$1 AND order_id=$2",
+          [a.id, id, orderStatus, txHash, traceId, acceptance === "acceptable" ? "validated" : "invalid", acceptance === "invalid" ? "DELIVERY_INVALID" : null, JSON.stringify(ledgerEv), paidFetch.responseDigest],
+        );
+        await db.query(
+          "UPDATE orbit.procurement_orders SET status=$3, reserved_micro=GREATEST(0,reserved_micro-$4), spent_micro=spent_micro+$4, updated_at=now() WHERE id=$1 AND org_id=$2",
+          [id, actor.org_id, orderStatus, attemptCost.toString()],
+        );
+        const budgetDayStr = a.budget_day instanceof Date ? a.budget_day.toISOString().slice(0, 10) : String(a.budget_day ?? new Date().toISOString().slice(0, 10)).slice(0, 10);
+        await convertReservationToSpend(db, actor.org_id, String(offer.supplierId), budgetDayStr, attemptCost, Boolean(a.supplier_budget_reserved));
+        const perfCol = acceptance === "acceptable" ? "n_validated_acceptable" : "n_validated_invalid";
+        await db.query(
+          `INSERT INTO orbit.procurement_performance(org_id,supplier_id,capability_id,${perfCol},n_merchant_attested) VALUES($1,$2,$3,1,$4)
+           ON CONFLICT (org_id,supplier_id,capability_id) DO UPDATE SET ${perfCol}=orbit.procurement_performance.${perfCol}+1, n_merchant_attested=orbit.procurement_performance.n_merchant_attested+$4, updated_at=now()`,
+          [actor.org_id, String(offer.supplierId), String(offer.capabilityId), merchantAtt?.verified ? 1 : 0],
+        );
+
+        let sharedObservation: { shared: boolean; id?: string; evidenceDigest?: string; duplicate?: boolean; reason?: string } | null = null;
+        if (body.shareToNetwork === true) {
+          sharedObservation = await insertSharedObservation(db, {
+            contributorOrg: actor.org_id,
+            contributorPseudonym: contributorPseudonym(actor.org_id, actor.actor),
+            sourceOrderId: id,
+            sourceAttemptId: a.id,
+            supplierId: String(offer.supplierId),
+            capabilityId: String(offer.capabilityId),
+            validatorId: validation.validatorId,
+            validatorVersion: validation.validatorVersion,
+            criteriaHash,
+            network: String(offer.network),
+            protocol,
+            priceMicros: attemptCost.toString(),
+            settlementTxHash: txHash,
+            acceptance,
+            observedAt: observedIso(ledgerEv.closedAt),
+            requestDigest: String(ch.request_digest),
+            responseDigest: paidFetch.responseDigest,
+            evidenceClass: envelope.record.evidenceClass,
+            serverObserved: true,
+            merchantSigned: Boolean(merchantAtt?.verified),
+            canonicalEvidence: envelope,
+            payerAddress: matchedTransfer.payer,
+            sorobanContractId: sorobanReceipt?.contractId ?? null,
+            sorobanTxHash: sorobanReceipt?.txHash ?? null,
+            sorobanLedger: sorobanReceipt?.ledger ?? null,
+          });
+        }
+        await audit(db, actor.org_id, "order", id, "observed_outcome_recorded", actor.id, {
+          attemptId: a.id, outcomeId, acceptance, evidenceClass: envelope.record.evidenceClass,
+          serverObserved: true, merchantSigned: Boolean(merchantAtt?.verified), txHash, sorobanReceipt,
+        });
+        await db.query("COMMIT");
+        return send({
+          phase: "settled_and_observed",
+          orderId: id,
+          attemptId: a.id,
+          outcomeId,
+          orderStatus,
+          acceptance,
+          provenance: "SERVER_VALIDATED",
+          evidenceClass: envelope.record.evidenceClass,
+          serverObserved: true,
+          merchantSigned: Boolean(merchantAtt?.verified),
+          authoritative: true,
+          simulated: false,
+          settlement: { transaction: txHash, ledger: ledgerEv.ledger, status: ledgerEv.status, closedAt: ledgerEv.closedAt, payer: matchedTransfer.payer, recipient: matchedTransfer.recipient, atomic: matchedTransfer.atomic },
+          validation,
+          merchantAttestation: merchantAtt,
+          securityInspection: { untrustedSupplierData: true, promptInjectionDetected: paidFetch.securityInspection.promptInjectionDetected, signals: paidFetch.securityInspection.signals },
+          canonicalEvidence: envelope,
+          soroban: sorobanReceipt,
+          sharedObservation,
+        }, 201);
       } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
     }
 
@@ -957,6 +1487,34 @@ async function handle(req: Request) {
       } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
     }
 
+    // ---------------- intelligence revocation & Soroban verification (Phase B/C) ----------------
+    if (resource === "intelligence" && id === "revoke" && !action && req.method === "POST") {
+      let body: Json;
+      try { body = (await req.json()) as Json; } catch { return send({ error: "invalid JSON" }, 400); }
+      const obsId = typeof body.observationId === "string" && uuidRe.test(body.observationId) ? body.observationId : null;
+      const digestParam = typeof body.evidenceDigest === "string" && sigRe.test(body.evidenceDigest) ? body.evidenceDigest.toLowerCase() : null;
+      if (!obsId && !digestParam) return send({ error: "observationId or evidenceDigest required" }, 400);
+      const res = obsId
+        ? await pool!.query("UPDATE orbit.procurement_shared_observations SET revoked_at=now() WHERE id=$1 AND contributor_org=$2 AND revoked_at IS NULL RETURNING id, evidence_digest, revoked_at", [obsId, actor.org_id])
+        : await pool!.query("UPDATE orbit.procurement_shared_observations SET revoked_at=now() WHERE evidence_digest=$1 AND contributor_org=$2 AND revoked_at IS NULL RETURNING id, evidence_digest, revoked_at", [digestParam, actor.org_id]);
+      if (!res.rows.length) return send({ error: "active shared observation not found for organization" }, 404);
+      await audit(pool!, actor.org_id, "shared_observation", String(res.rows[0].id), "shared_observation_revoked", actor.id, { reason: String(body.reason ?? "contributor_revoked") });
+      return send({ revoked: true, id: res.rows[0].id, evidenceDigest: res.rows[0].evidence_digest, revokedAt: res.rows[0].revoked_at });
+    }
+
+    if (resource === "intelligence" && id === "verify" && !action && req.method === "GET") {
+      const commitment = url.searchParams.get("commitment")?.trim().toLowerCase() ?? "";
+      const contractId = url.searchParams.get("contractId")?.trim() || process.env.ORBIT_REGISTRY_CONTRACT_ID || "";
+      if (!sigRe.test(commitment)) return send({ error: "commitment must be 64 hex chars" }, 400);
+      if (!contractId) return send({ error: "contractId query parameter or ORBIT_REGISTRY_CONTRACT_ID env required" }, 400);
+      try {
+        const status = await verifyEvidenceCommitment({ contractId, commitmentHex: commitment });
+        return send({ verified: status.exists && status.active, status });
+      } catch (e) {
+        return send({ error: `Soroban registry verification unavailable: ${(e as Error).message}` }, 503);
+      }
+    }
+
     // ---------------- collective purchasing intelligence ----------------
     if (resource === "intelligence" && id === "contribute" && !action && req.method === "POST") {
       let body: Json;
@@ -1072,6 +1630,7 @@ async function handle(req: Request) {
     return send({ error: "unknown route" }, 404);
   } catch (e) {
     if ((e as Error).name === "OrbitTransitionError") return send({ error: (e as Error).message }, 409);
+    console.error("[orbit-procurement-error]", e);
     return send({ error: "procurement service error", detail: process.env.NODE_ENV === "development" ? String((e as Error).message) : undefined }, 503);
   }
 }

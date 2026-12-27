@@ -1,13 +1,27 @@
 import { merchantObserver, responseDigest } from "../instrument.mjs";
 import { Receipt } from "mppx";
 import { createServer } from "node:http";
-import { randomBytes } from "node:crypto";
+import { createHash, createPrivateKey, createPublicKey, randomBytes, sign as cryptoSign } from "node:crypto";
 import { Store } from "mppx";
 import { Mppx, stellar } from "@stellar/mpp/charge/server";
 import { XLM_SAC_TESTNET as asset } from "@stellar/mpp";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/facilitator";
 import * as wire from "@x402/core/http";
+
+const ED25519_PKCS8_PREFIX = Buffer.from("302e020100300506032b657004220420", "hex");
+let merchantSigner = null;
+if (process.env.DEMO_MERCHANT_SIGNING_SEED && /^[0-9a-f]{64}$/i.test(process.env.DEMO_MERCHANT_SIGNING_SEED)) {
+	const der = Buffer.concat([ED25519_PKCS8_PREFIX, Buffer.from(process.env.DEMO_MERCHANT_SIGNING_SEED, "hex")]);
+	const privateKey = createPrivateKey({ key: der, format: "der", type: "pkcs8" });
+	const spki = createPublicKey(privateKey).export({ format: "der", type: "spki" });
+	merchantSigner = { privateKey, publicKeyHex: spki.subarray(spki.length - 32).toString("hex") };
+}
+function stableStr(v) {
+	if (v === null || typeof v !== "object") return JSON.stringify(v);
+	if (Array.isArray(v)) return `[${v.map(stableStr).join(",")}]`;
+	return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableStr(v[k])}`).join(",")}}`;
+}
 const network = "stellar:testnet",
 	recipient = process.env.DEMO_RECIPIENT;
 const facilitator = new ExactStellarScheme([
@@ -99,7 +113,29 @@ const server = createServer(async (req, res) => {
 			}
 		}
 		const bytes = Buffer.from(await response.arrayBuffer());
-		res.writeHead(response.status, Object.fromEntries(response.headers));
+		const outHeaders = Object.fromEntries(response.headers);
+		if (response.ok && merchantSigner) {
+			try {
+				const isMpp = req.url.startsWith("/mpp");
+				const tx = isMpp
+					? Receipt.fromResponse(response).reference
+					: wire.decodePaymentResponseHeader(response.headers.get("payment-response")).transaction;
+				const respDigest = createHash("sha256").update(bytes).digest("hex");
+				const ct = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+				const payload = stableStr({
+					scheme: "ed25519-header-v1",
+					route: req.url,
+					transaction: String(tx).toLowerCase(),
+					responseDigest: respDigest.toLowerCase(),
+					status: response.status,
+					contentType: ct,
+				});
+				const sig = cryptoSign(null, Buffer.from(payload, "utf8"), merchantSigner.privateKey);
+				outHeaders["x-orbit-merchant-pubkey"] = merchantSigner.publicKeyHex;
+				outHeaders["x-orbit-merchant-signature"] = sig.toString("base64");
+			} catch {}
+		}
+		res.writeHead(response.status, outHeaders);
 		res.end(bytes);
 		const trace = req.headers["orbit-trace-id"];
 		if (response.ok && trace && process.env.ORBIT_MERCHANT_TOKEN) {

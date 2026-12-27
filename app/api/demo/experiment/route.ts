@@ -10,7 +10,7 @@ export async function GET() {
   return Response.json({
     workloads: Object.values(DEMO_WORKLOADS).map((w) => ({ id: w.id, title: w.title, problem: w.problem, suppliers: w.suppliers.map((s) => ({ supplierId: s.supplierId, name: s.name, priceMicros: s.priceMicros, listedAs: s.source })) })),
     agentOptions: [1, 5, 10, 25, 50, 100],
-    scenarios: ["honest", "untrusted", "stale"],
+    scenarios: ["honest", "untrusted", "sybil", "stale", "degrading"],
     mode: "simulation",
     note: "Synthetic deterministic experiment using the real Orbit decision engine; no external market data, no payments, no secrets.",
   }, { headers: NO_STORE });
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const agents = Number(body.agents ?? 10);
   if (!Number.isFinite(agents) || agents < 1 || agents > 100) return Response.json({ error: "agents must be 1..100" }, { status: 400, headers: NO_STORE });
   const scenario = String(body.scenario ?? "honest") as DemoScenario;
-  if (!["honest", "untrusted", "stale"].includes(scenario)) return Response.json({ error: "Unknown scenario" }, { status: 400, headers: NO_STORE });
+  if (!["honest", "untrusted", "sybil", "stale", "degrading"].includes(scenario)) return Response.json({ error: "Unknown scenario" }, { status: 400, headers: NO_STORE });
   const maxAgeSeconds = body.maxAgeSeconds == null ? 3600 : Number(body.maxAgeSeconds);
   if (!Number.isFinite(maxAgeSeconds) || maxAgeSeconds < 60 || maxAgeSeconds > 86400) return Response.json({ error: "maxAgeSeconds must be 60..86400" }, { status: 400, headers: NO_STORE });
   try {

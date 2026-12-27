@@ -6,14 +6,31 @@ export const revalidate = 0;
 const NO_STORE = { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store" };
 
 export async function GET() {
-  const path = resolve("docs/orbit/final/evidence/collective-testnet-evidence.json");
-  if (!existsSync(path)) {
-    return Response.json({ available: false, mode: "controlled_testnet", note: "Controlled testnet evidence has not been generated in this checkout. Run npm run e2e:orbit:collective with testnet assets; nothing is fabricated here." }, { status: 200, headers: NO_STORE });
+  const hardenedPath = resolve("docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json");
+  const legacyPath = resolve("docs/orbit/final/evidence/collective-testnet-evidence.json");
+  const hardened = existsSync(hardenedPath) ? JSON.parse(readFileSync(hardenedPath, "utf8")) : null;
+  const legacy = existsSync(legacyPath) ? JSON.parse(readFileSync(legacyPath, "utf8")) : null;
+
+  if (!hardened && !legacy) {
+    return Response.json(
+      {
+        available: false,
+        mode: "controlled_testnet",
+        note: "Controlled testnet evidence has not been generated in this checkout. Nothing is fabricated here.",
+      },
+      { status: 200, headers: NO_STORE },
+    );
   }
-  try {
-    const data = JSON.parse(readFileSync(path, "utf8"));
-    return Response.json({ available: true, mode: "controlled_testnet", evidence: data, note: "Genuine Stellar testnet purchases by controlled team merchant(s), same wallet for multiple buyer identities where disclosed; independent settlement verification and server-validated response material (client-submitted bytes, labelled serverObserved:false, not proven server-observed origin). Not external market evidence." }, { headers: NO_STORE });
-  } catch {
-    return Response.json({ available: false, mode: "controlled_testnet", note: "Evidence file unreadable; no simulated data substituted." }, { status: 503, headers: NO_STORE });
-  }
+  return Response.json(
+    {
+      available: true,
+      mode: hardened ? "controlled_testnet_hardened" : "controlled_testnet",
+      hardened,
+      evidence: legacy ?? hardened,
+      note: hardened
+        ? "Genuine Stellar Testnet purchases via Orbit's server-observed execution path (x402 + MPP, Ed25519 merchant signatures, Soroban commitment registry on Stellar Testnet). Team-operated controlled experiment with distinct buyer/merchant/attester keypairs; not external commercial market validation."
+        : "Genuine Stellar testnet purchases by controlled team merchant(s); client-submitted bytes then server-validated (labelled serverObserved:false).",
+    },
+    { headers: NO_STORE },
+  );
 }

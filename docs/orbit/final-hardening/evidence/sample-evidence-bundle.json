@@ -1,0 +1,51 @@
+{
+  "description": "Standalone verifiable Orbit procurement evidence bundle (Active on Stellar Testnet Soroban Registry). Run: node scripts/orbit-verify-soroban.mjs docs/orbit/final-hardening/evidence/sample-evidence-bundle.json",
+  "soroban": {
+    "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+    "txHash": "bcda44e9394e5b7fdb9bacfb0a56d46b3ca193166b33bdd231a02925a8196161",
+    "ledger": 6468046,
+    "explorerUrl": "https://stellar.expert/explorer/testnet/tx/bcda44e9394e5b7fdb9bacfb0a56d46b3ca193166b33bdd231a02925a8196161"
+  },
+  "envelope": {
+    "record": {
+      "protocolVersion": "orbit-evidence-1.0.0",
+      "supplierId": "northstar-forecast",
+      "supplierEndpoint": "http://127.0.0.1:4321/x402/forecast",
+      "capabilityId": "weather.current",
+      "canonicalRequestDigest": "aa2f529bad285ac147bbd32f155be2616d80a99111451b487249717b0ddd6bc6",
+      "frozenCriteriaDigest": "5d2439c688980c015f731e97fb543639f8b9515af1648989b3a00ce80986386e",
+      "responseDigest": "d38a9ce05715f0ddd0bab780804be1be9c06c9f05aa2f91925446cf0f7167587",
+      "paymentProtocol": "x402",
+      "stellarNetwork": "stellar:testnet",
+      "settlementTxHash": "85617c67bbb9299d250cf848efe3c595f44d9350ba3aa820af5dee2b4f8760af",
+      "paymentAmountMicros": "3000",
+      "paymentAsset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "paymentAtomic": "30000",
+      "validationMethod": "weather-json-v1",
+      "validationVersion": "weather-json-v1.1.0",
+      "validationResult": "acceptable",
+      "observationTimestamp": "2026-12-27T09:33:27.388Z",
+      "merchantAttestation": {
+        "scheme": "ed25519-header-v1",
+        "publicKeyHex": "4560c80f912e306c4a3da3f385983f752796628d0757ec2f7cebd116864a2ec9",
+        "signatureBase64": "tD+olDu+52XjgvDv/EfG6YhkvYoQovEuG2UH7BRkT15HQXMwVvPlNfCDa1H4e9bJQZ4muMCDJzGQxJ1EYORkCw==",
+        "verified": true,
+        "keyPinned": true
+      },
+      "trustFlags": {
+        "merchantSigned": true,
+        "serverObserved": true,
+        "clientSubmitted": false,
+        "settlementVerified": true,
+        "deliveryValidated": true,
+        "simulated": false
+      },
+      "observerIdentity": "orbit-observer:9fa2628af1f05e09",
+      "evidenceClass": "MERCHANT_SIGNED"
+    },
+    "evidenceDigest": "114eee89e96a3bccda23cacf175e07fcf2f2185765669d879f07a41867dd8112",
+    "observerPublicKeyHex": "9fa2628af1f05e0961b94957f712dbdf719d03e25a06cbf0e5d83f43601f0b8f",
+    "observerSignatureBase64": "PwkyoukqqNs6V3pB3OWkLDdO7RASnqkKhjnrwHdRUC2/pTwCbrant614sK545R2ymGk4dq2TPSwIUKiZ26x4Bw==",
+    "observerSignatureScope": "orbit_server_observation_only"
+  }
+}

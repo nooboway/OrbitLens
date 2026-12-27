@@ -110,7 +110,7 @@ try {
   assert.equal(decNo.json.decision.status, "INSUFFICIENT_EVIDENCE"); assert.equal(decNo.json.sharedIntelligence.observationsMatched, 0);
   // Agent B with shared evidence -> proven reliable recommended; explanations name shared evidence.
   const reqB = await api("POST", "/requisitions", tok.bReq, { capabilityId: "weather.current", taskSpec: { text: "Austin weather" }, acceptanceCriteria: criteria, budgetUsd: "0.01", maxAttempts: 2, policy: { ...policy, allowExploration: false } });
-  const decB = await api("POST", `/requisitions/${reqB.json.requisition.id}/decide`, tok.bReq, { discoverAgent402: false, useSharedEvidence: true });
+  const decB = await api("POST", `/requisitions/${reqB.json.requisition.id}/decide`, tok.bReq, { discoverAgent402: false, useSharedEvidence: true, sharedEvidenceMaxAgeSeconds: 2_592_000 });
   assert.equal(decB.status, 200, decB.text);
   const dB = decB.json.decision;
   assert.equal(dB.status, "RECOMMENDED"); assert.equal(dB.recommendedOfferId, "offer-reliable");
@@ -130,7 +130,7 @@ try {
   assert.equal(recB.status, 409);
   pass(++n, "settlement transaction reuse across organizations is rejected even with shared evidence", { status: recB.status });
   // GET /intelligence output safety and filtering.
-  const intel = await api("GET", "/intelligence?capability=weather.current&validatorId=weather-json-v1", tok.bReq);
+  const intel = await api("GET", "/intelligence?capability=weather.current&validatorId=weather-json-v1&maxAgeSeconds=2592000", tok.bReq);
   assert.equal(intel.status, 200);
   assert.equal(intel.json.observations.length, 4);
   assert.equal(intel.json.staleExcludedCount, 0);
@@ -142,7 +142,8 @@ try {
   pass(++n, "shared evidence API exposes metadata/digests/verdicts only, pseudonymous contributors, correct supplier counts, no response bodies or org names", { observations: intel.json.observations.length, summary: intel.json.summary.length });
   // Filter by other capability/validator returns none; criteria mismatch excluded.
   assert.equal((await api("GET", "/intelligence?capability=other.capability", tok.bReq)).json.observations.length, 0);
-  // Stale exclusion: mark cheap observations old -> excluded from shared evidence.
+  // Stale exclusion: mark reliable fresh and cheap old -> cheap excluded from shared evidence.
+  await db.query("UPDATE orbit.procurement_shared_observations SET observed_at = now() WHERE supplier_id='reliable-supplier'");
   await db.query("UPDATE orbit.procurement_shared_observations SET observed_at = now() - interval '2 days' WHERE supplier_id='cheap-supplier'");
   const intelStale = await api("GET", "/intelligence?capability=weather.current&maxAgeSeconds=86400", tok.bReq);
   assert.equal(intelStale.json.observations.length, 2); assert.equal(intelStale.json.staleExcludedCount, 2);
