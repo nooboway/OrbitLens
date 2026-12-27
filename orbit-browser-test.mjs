@@ -56,12 +56,9 @@ try {
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(BASE + "/");
-    await p.getByRole("heading", { level: 1, name: /Why should a thousand AI agents pay to learn the same thing/ }).waitFor();
-    assert.match(await p.locator("body").innerText(), /Orbit turns verified purchases into collective procurement intelligence/);
-    assert.match(await p.locator("#economics").innerText(), /Not a live supplier quote/);
-    assert.match(await p.locator("#economics").innerText(), /INSUFFICIENT_EVIDENCE/);
-    await p.getByRole("button", { name: "Delivery" }).click();
-    assert.match(await p.locator(".o-replay [aria-live='polite']").innerText(), /failed the forecast check/);
+    await p.getByRole("heading", { level: 1, name: /One agent learns\. Every agent benefits\./ }).waitFor();
+    assert.match(await p.locator("body").innerText(), /Give autonomous agents a shared memory of verified purchases/);
+    assert.match(await p.locator("body").innerText(), /Launch experiment/);
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "landing overflow at " + width);
     await p.screenshot({ path: `${SHOTS}/landing-${label}.png`, fullPage: true });
     assert.deepEqual(errors, [], "page errors on landing " + label);

@@ -10,9 +10,9 @@ Orbit strictly separates four distinct evidence tiers:
 ## 2. Controlled Testnet Experiment Results
 Executed via `node scripts/orbit-hardening-e2e-testnet.mjs` (recorded in [hardening-testnet-evidence.json](file:///C:/Users/dev/OrbitLens/docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json)):
 - **Distinct Testnet Keypairs**: `payerA` (`GDR7...AN2`), `payerB` (`GBBD...XOA5`), `merchantRecipient` (`GCGP...QLZJ`), `registryAttester` (`GB5G...ZAK7`). Disclosed clearly as **team-operated**.
-- **Measured Execution**:
-  - 5 genuine server-observed purchases (2 MPP invalid @ 20,000 stroops / \$0.002 equiv; 3 x402 acceptable @ 30,000 stroops / \$0.003 equiv; ledgers `6468039`–`6468053`).
-  - 1 Soroban contract deployment (`CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH`, ledger `6468036`, deploy fee `261,028` stroops).
+- **Measured Execution (Native Testnet XLM vs Synthetic USD — Never Conflated)**:
+  - 5 genuine server-observed purchases on Stellar Testnet: 2 MPP invalid @ **20,000 stroops (0.002 native XLM)** and 3 x402 acceptable @ **30,000 stroops (0.003 native XLM)** (ledgers `6468039`–`6468053`). *Unit note:* `20,000 stroops = 0.002 XLM` is a native XLM testnet amount, **not** automatically `\$0.002 USD` (at an illustrative reference rate of \$0.12/XLM, 0.002 XLM ≈ \$0.00024 USD; synthetic benchmark prices in micro-USD are separate from native testnet XLM stroop amounts).
+  - 1 Soroban contract deployment (`CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH`, ledger `6468036`, actual testnet deploy fee **261,028 stroops = 0.0261028 XLM**).
   - 5 Soroban commitment registrations + 1 revocation (`24d32504...`, ledger `6468055`) + 1 supersession (`f4debb9e...`, ledger `6468056`).
 - **Cross-Org Learning Proven**: Agent B (`org-beta`) abstained cold (`INSUFFICIENT_EVIDENCE`), retrieved Agent A's (`org-alpha`) 4 server-observed, merchant-signed, Soroban-anchored observations (honestly flagged `CONCENTRATED_EVIDENCE` at 1 contributor), selected Northstar Forecast, and contributed its own 5th verified observation.
 

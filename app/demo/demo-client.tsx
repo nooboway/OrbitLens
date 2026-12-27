@@ -1,60 +1,29 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { OrbitNav } from "../orbit/orbit-nav";
+import type { ExperimentEvent, ExperimentStreamBundle, StressScenarioId } from "../orbit-lib/experiment-stream";
 import "../orbit/orbit.css";
 import "./demo.css";
 
 type Json = Record<string, unknown>;
-type Strategy = {
-  key: string;
-  name: string;
-  totalCostMicros: string;
-  totalCostUsd: string;
-  costPerAcceptableMicros: string | null;
-  costPerAcceptableUsd: string;
-  acceptable: number;
-  invalid: number;
-  attempts: number;
-  abstentions: number;
-  acceptableRate: number | null;
-  completionRate: number;
-  calibrationSpendMicros: string;
-  verificationOverheadMicros: string;
-  coordinationOverheadMicros?: string;
-  registryOverheadMicros?: string;
-  storageOverheadMicros: string;
-  evaluationSpendMicros: string;
-  repeatedCalibrationAttempts: number;
-  contributions: number;
-  independentVerification?: boolean;
-  crossOrgPortability?: boolean;
-  trustedOperatorDependence?: string;
-  decisions: Array<Record<string, unknown>>;
-  description?: string;
-  integrity?: Record<string, unknown>;
-};
 
-type DemoResult = {
-  mode: string;
+type EvidenceCase = {
   label: string;
-  config: {
-    workload: string;
-    workloadTitle: string;
-    problem: string;
-    agents: number;
-    scenario: string;
-    includeShared: boolean;
-    maxAgeSeconds: number;
-    tasksPerAgent: number;
-    calibrationAttemptsPerSupplier: number;
-  };
-  strategies: Strategy[];
-  withoutShared: Strategy;
-  savingsVsIndependentPct: string | null;
-  honestEFComparison: { sameDecisions: boolean; deltaMicros: string; deltaUsd: string; note: string };
-  sharedObservations: Array<Record<string, unknown>>;
-  integrityExplanations: { accepted: string; rejected: string[] };
-  algorithmVersion: string;
+  buyerOrg: string;
+  agent: string;
+  payer?: string;
+  supplierId: string;
+  protocol: string;
+  settlementTxHash: string;
+  settlementLedger: number;
+  acceptance: string;
+  evidenceClass: string;
+  serverObserved?: boolean;
+  merchantSigned?: boolean;
+  evidenceDigest: string;
+  sorobanTxHash?: string;
+  sorobanLedger?: number;
 };
 
 type EvidencePayload = {
@@ -66,20 +35,21 @@ type EvidencePayload = {
       contractId?: string;
       deployTxHash?: string;
       deployLedger?: number;
-      contractExplorerUrl?: string;
-      verificationDemo?: Record<string, unknown>;
+      verificationDemo?: {
+        activeCommitment?: string;
+        revocation?: { commitment: string; txHash: string; ledger: number; verifiedState: string };
+        supersession?: { oldCommitment: string; newCommitment: string; txHash: string; ledger: number; oldState: string; newRevision: number };
+      };
     };
-    cases?: Array<Record<string, unknown>>;
-    summary?: Record<string, unknown>;
-    disclosure?: string;
+    cases?: EvidenceCase[];
   };
-  evidence?: { cases?: Array<Record<string, unknown>>; summary?: Record<string, unknown>; learningStep?: string; ledgerRange?: unknown };
 };
 
 type SorobanVerifyResp = {
   verified?: boolean;
   error?: string;
   label?: string;
+  latencyMs?: number;
   status?: {
     exists: boolean;
     active: boolean;
@@ -99,475 +69,767 @@ const money = (micros: string | null | undefined) => {
     const abs = neg ? -v : v;
     const w = abs / 1_000_000n;
     const f = (abs % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "");
-    return `${neg ? "-" : ""}$${w}${f ? "." + f : ""}`;
+    return `${neg ? "-" : ""}$${w}${f ? `.${f}` : ""}`;
   } catch {
     return String(micros);
   }
 };
 
-function Mark() {
+const STRESS_SCENARIOS: Array<{ id: StressScenarioId; label: string }> = [
+  { id: "unreliable_supplier", label: "Unreliable supplier" },
+  { id: "reputation_manipulation", label: "Reputation manipulation" },
+  { id: "expired_intelligence", label: "Expired intelligence" },
+  { id: "tampered_evidence", label: "Tampered evidence" },
+  { id: "revoked_attestation", label: "Revoked attestation" },
+  { id: "reliable_cheapest", label: "Reliable cheapest supplier" },
+];
+
+function NetworkSvg({
+  arm,
+  bundle,
+  currentEvent,
+}: {
+  arm: "independent" | "orbit";
+  bundle: ExperimentStreamBundle;
+  currentEvent: ExperimentEvent | null;
+}) {
+  const count = bundle.visibleAgents;
+  const sups = bundle.suppliers.slice(0, 2);
+  const cheap = sups[0];
+  const reliable = sups[1] ?? sups[0];
+  const activeHere = currentEvent && (currentEvent.arm === arm || currentEvent.arm === "both");
+  const activeAgent = activeHere ? currentEvent.agentIndex : 0;
+  const evType = activeHere ? currentEvent.type : null;
+  const completed = currentEvent?.type === "EXPERIMENT_COMPLETED";
+  const abstained = arm === "orbit" && (evType === "AGENT_ABSTAINED" || (completed && bundle.benchmark.strategies.find((s) => s.key === "F")?.acceptable === 0));
+  const rejected = arm === "orbit" && evType === "EVIDENCE_REJECTED";
+
   return (
-    <svg aria-hidden="true" viewBox="0 0 44 44" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2.6">
-      <circle cx="22" cy="22" r="13" />
-      <ellipse cx="22" cy="22" rx="20" ry="7" transform="rotate(-35 22 22)" />
-      <circle cx="22" cy="22" r="3" fill="currentColor" />
+    <svg
+      className="exp-svg"
+      viewBox="0 0 460 225"
+      role="img"
+      aria-label={arm === "independent" ? "Independent agents calibrating suppliers separately" : "Agents sharing verified purchasing intelligence via Orbit"}
+    >
+      <text x="52" y="18" textAnchor="middle" fill="#42536b" fontSize="10.5" fontWeight="600">Agents</text>
+      {arm === "orbit" && (
+        <text x="225" y="18" textAnchor="middle" fill="#164bb8" fontSize="10.5" fontWeight="600">Orbit memory</text>
+      )}
+      <text x="386" y="18" textAnchor="middle" fill="#42536b" fontSize="10.5" fontWeight="600">Suppliers</text>
+
+      {/* Connections */}
+      {Array.from({ length: count }, (_, idx) => {
+        const i = idx + 1;
+        const y = 34 + idx * 36;
+        const isCurrent = activeAgent === i;
+        const reached = completed || (currentEvent != null && i <= currentEvent.agentIndex);
+
+        if (arm === "independent") {
+          return (
+            <g key={i}>
+              <line
+                x1="92"
+                y1={y + 12}
+                x2="318"
+                y2="66"
+                stroke={isCurrent && evType === "DELIVERY_REJECTED" ? "#9b1c2c" : reached ? "#d7a79f" : "#dbe3ee"}
+                strokeWidth={isCurrent && (evType === "PURCHASE_ATTEMPTED" || evType === "DELIVERY_REJECTED") ? 2.4 : 1.2}
+                strokeDasharray="4 3"
+              />
+              <line
+                x1="92"
+                y1={y + 14}
+                x2="318"
+                y2="162"
+                stroke={isCurrent && evType === "DELIVERY_ACCEPTED" ? "#08614a" : reached ? "#8fc4b2" : "#dbe3ee"}
+                strokeWidth={isCurrent && evType === "DELIVERY_ACCEPTED" ? 2.4 : 1.2}
+              />
+            </g>
+          );
+        }
+
+        // Orbit arm: Agent 1 calibrates; Agents 2..N verify through Orbit hub
+        return (
+          <g key={i}>
+            <line
+              x1="92"
+              y1={y + 13}
+              x2="176"
+              y2="112"
+              stroke={isCurrent ? "#164bb8" : reached ? "#8fb0e3" : "#dbe3ee"}
+              strokeWidth={isCurrent ? 2.5 : 1.3}
+            />
+          </g>
+        );
+      })}
+
+      {/* Orbit Hub to Suppliers */}
+      {arm === "orbit" && (
+        <>
+          <line
+            x1="274"
+            y1="96"
+            x2="318"
+            y2="66"
+            stroke={rejected ? "#9b1c2c" : "#d7a79f"}
+            strokeWidth={rejected ? 2.6 : 1.2}
+            strokeDasharray="4 3"
+          />
+          <line
+            x1="274"
+            y1="126"
+            x2="318"
+            y2="162"
+            stroke={abstained ? "#9fb1c7" : "#08614a"}
+            strokeWidth={abstained ? 1.2 : 2.6}
+          />
+          <rect
+            x="176"
+            y="78"
+            width="98"
+            height="68"
+            rx="10"
+            fill={rejected ? "#9b1c2c" : abstained ? "#1e3a5f" : "#0e1a2b"}
+          />
+          <text x="225" y="103" textAnchor="middle" fill="#ffffff" fontSize="12" fontWeight="600">Orbit</text>
+          <text x="225" y="120" textAnchor="middle" fill="#dbe7f7" fontSize="9.5">
+            {rejected ? "Attack blocked" : abstained ? "Abstained safely" : "Verified memory"}
+          </text>
+          <text x="225" y="134" textAnchor="middle" fill="#8fc4b2" fontSize="9">
+            Soroban anchor
+          </text>
+        </>
+      )}
+
+      {/* Agent Nodes */}
+      {Array.from({ length: count }, (_, idx) => {
+        const i = idx + 1;
+        const y = 34 + idx * 36;
+        const isCurrent = activeAgent === i;
+        return (
+          <g key={i}>
+            <rect
+              x="12"
+              y={y}
+              width="80"
+              height="26"
+              rx="6"
+              fill={isCurrent ? "#e4edfb" : "#ffffff"}
+              stroke={isCurrent ? "#164bb8" : "#9fb1c7"}
+              strokeWidth={isCurrent ? 1.8 : 1.2}
+            />
+            <text x="52" y={y + 17} textAnchor="middle" fill="#0e1a2b" fontSize="11" fontWeight="600">
+              Agent {i}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Supplier Nodes */}
+      {cheap && (
+        <g>
+          <rect x="318" y="38" width="130" height="54" rx="8" fill={cheap.reliabilityPct < 60 ? "#fbeeeb" : "#eaf5f1"} stroke={cheap.reliabilityPct < 60 ? "#d7a79f" : "#8fc4b2"} strokeWidth="1.4" />
+          <text x="383" y="57" textAnchor="middle" fill="#0e1a2b" fontSize="11" fontWeight="600">
+            {cheap.name.split(" (")[0]}
+          </text>
+          <text x="383" y="73" textAnchor="middle" fill={cheap.reliabilityPct < 60 ? "#9b1c2c" : "#08614a"} fontSize="10">
+            {cheap.priceUsd} / {cheap.reliabilityPct}% valid
+          </text>
+        </g>
+      )}
+      {reliable && reliable.id !== cheap?.id && (
+        <g>
+          <rect x="318" y="134" width="130" height="54" rx="8" fill="#eaf5f1" stroke="#8fc4b2" strokeWidth="1.5" />
+          <text x="383" y="153" textAnchor="middle" fill="#0e1a2b" fontSize="11" fontWeight="600">
+            {reliable.name.split(" (")[0]}
+          </text>
+          <text x="383" y="169" textAnchor="middle" fill="#08614a" fontSize="10">
+            {reliable.priceUsd} / {reliable.reliabilityPct}% valid
+          </text>
+        </g>
+      )}
     </svg>
   );
 }
 
 export default function DemoClient() {
+  const [scenarioId, setScenarioId] = useState<StressScenarioId>("unreliable_supplier");
   const [workload, setWorkload] = useState("weather");
   const [agents, setAgents] = useState(10);
-  const [scenario, setScenario] = useState("honest");
   const [includeShared, setIncludeShared] = useState(true);
-  const [simulateDuplicate, setSimulateDuplicate] = useState(false);
   const [maxAgeSeconds, setMaxAgeSeconds] = useState(3600);
-  const [result, setResult] = useState<DemoResult | null>(null);
+  const [simulateDuplicate, setSimulateDuplicate] = useState(false);
+
+  const [bundle, setBundle] = useState<ExperimentStreamBundle | null>(null);
+  const [stepIdx, setStepIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [speedMs, setSpeedMs] = useState(320);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
   const [evidence, setEvidence] = useState<EvidencePayload | null>(null);
-  const [actionNote, setActionNote] = useState("");
-  const [workloads, setWorkloads] = useState<Array<{ id: string; title: string }>>([]);
+  const [selectedCaseIdx, setSelectedCaseIdx] = useState(2); // Active Northstar x402 case by default
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyResult, setVerifyResult] = useState<SorobanVerifyResp | null>(null);
 
-  const run = useCallback(
-    async (over: Partial<{ workload: string; agents: number; scenario: string; includeShared: boolean; simulateDuplicate: boolean; maxAgeSeconds: number }> = {}) => {
+  const runTokenRef = useRef(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const loadExperiment = useCallback(
+    async (opts: {
+      scenarioId?: StressScenarioId;
+      workload?: string;
+      agents?: number;
+      includeShared?: boolean;
+      maxAgeSeconds?: number;
+      simulateDuplicate?: boolean;
+      autoPlay?: boolean;
+    } = {}) => {
+      clearTimer();
+      const token = ++runTokenRef.current;
       setBusy(true);
       setError("");
-      const cfg = {
-        workload: over.workload ?? workload,
-        agents: over.agents ?? agents,
-        scenario: over.scenario ?? scenario,
-        includeShared: over.includeShared ?? includeShared,
-        simulateDuplicate: over.simulateDuplicate ?? simulateDuplicate,
-        maxAgeSeconds: over.maxAgeSeconds ?? maxAgeSeconds,
+
+      const payload: Record<string, unknown> = {
+        includeStream: true,
+        scenarioId: opts.scenarioId ?? scenarioId,
+        agents: opts.agents ?? agents,
+        maxAgeSeconds: opts.maxAgeSeconds ?? maxAgeSeconds,
+        simulateDuplicate: opts.simulateDuplicate ?? simulateDuplicate,
       };
+      if (opts.workload) payload.workload = opts.workload;
+      if (opts.includeShared !== undefined) payload.includeShared = opts.includeShared;
+
       try {
         const res = await fetch("/api/demo/experiment", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(cfg),
+          body: JSON.stringify(payload),
         });
         const json = await res.json();
+        if (token !== runTokenRef.current) return; // Cancelled by newer interaction
         if (!res.ok) throw Error(json.error || "Experiment failed");
-        setResult(json as DemoResult);
+        const stream = json.stream as ExperimentStreamBundle;
+        setBundle(stream);
+        setWorkload(stream.workload);
+        const prefersReduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReduced || speedMs === 0) {
+          setStepIdx(Math.max(0, stream.events.length - 1));
+          setPlaying(false);
+        } else {
+          setStepIdx(0);
+          setPlaying(opts.autoPlay !== false);
+        }
       } catch (e) {
+        if (token !== runTokenRef.current) return;
         setError(e instanceof Error ? e.message : "Experiment failed");
       } finally {
-        setBusy(false);
+        if (token === runTokenRef.current) setBusy(false);
       }
     },
-    [workload, agents, scenario, includeShared, simulateDuplicate, maxAgeSeconds],
+    [scenarioId, agents, maxAgeSeconds, simulateDuplicate, speedMs, clearTimer],
   );
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: initial experiment load
+  // Initial load on mount
+  // biome-ignore lint/correctness/useExhaustiveDependencies: run once on mount
   useEffect(() => {
-    void fetch("/api/demo/experiment").then((r) => r.json()).then((j) => setWorkloads(j.workloads ?? [])).catch(() => {});
-    void fetch("/api/demo/evidence").then((r) => r.json()).then((j) => setEvidence(j)).catch(() => setEvidence({ available: false, note: "Controlled evidence endpoint unavailable." }));
-    void run({ workload: "weather", agents: 10, scenario: "honest", includeShared: true, simulateDuplicate: false });
+    void fetch("/api/demo/evidence")
+      .then((r) => r.json())
+      .then((j) => setEvidence(j as EvidencePayload))
+      .catch(() => setEvidence({ available: false, note: "Controlled evidence endpoint unavailable." }));
+    void loadExperiment({ scenarioId: "unreliable_supplier", agents: 10, autoPlay: true });
+    return () => clearTimer();
   }, []);
+
+  // Deterministic playback timer with strict cleanup
+  useEffect(() => {
+    clearTimer();
+    if (!playing || !bundle || !bundle.events.length) return;
+    if (stepIdx >= bundle.events.length - 1) {
+      setPlaying(false);
+      return;
+    }
+    if (speedMs === 0) {
+      setStepIdx(bundle.events.length - 1);
+      setPlaying(false);
+      return;
+    }
+    timerRef.current = setTimeout(() => {
+      setStepIdx((prev) => Math.min(bundle.events.length - 1, prev + 1));
+    }, speedMs);
+    return () => clearTimer();
+  }, [playing, stepIdx, bundle, speedMs, clearTimer]);
 
   async function verifyOnSoroban(contractId: string, commitment: string, label: string) {
     setVerifyBusy(true);
     setVerifyResult(null);
+    const t0 = performance.now();
     try {
       const res = await fetch(`/api/demo/verify-soroban?contractId=${encodeURIComponent(contractId)}&commitment=${encodeURIComponent(commitment)}`);
       const json = (await res.json()) as SorobanVerifyResp;
-      setVerifyResult({ ...json, label });
+      setVerifyResult({ ...json, label, latencyMs: Math.round(performance.now() - t0) });
     } catch {
-      setVerifyResult({ error: "Soroban Testnet RPC unavailable.", label });
+      setVerifyResult({ error: "Stellar Testnet Soroban RPC is currently unreachable.", label });
     } finally {
       setVerifyBusy(false);
     }
   }
 
-  const strategies = result?.strategies ?? [];
-  const F = strategies.find((s) => s.key === "F");
-  const E = strategies.find((s) => s.key === "E");
+  const events = bundle?.events ?? [];
+  const currentEvent = events[Math.min(stepIdx, Math.max(0, events.length - 1))] ?? null;
+  const isComplete = Boolean(bundle && stepIdx >= events.length - 1);
+  const progressPct = events.length > 1 ? Math.round((stepIdx / (events.length - 1)) * 100) : 0;
+
+  const strategies = bundle?.benchmark.strategies ?? [];
   const maxCpa = Math.max(1, ...strategies.filter((s) => s.costPerAcceptableMicros).map((s) => Number(s.costPerAcceptableMicros)));
-  const hardened = evidence?.hardened;
-  const cases = (hardened?.cases ?? evidence?.evidence?.cases ?? []) as Array<Record<string, unknown>>;
-  const sorobanContractId = hardened?.soroban?.contractId ?? null;
-  const activeCommitment = (hardened?.soroban?.verificationDemo as Json | undefined)?.activeCommitment as string | undefined;
+
+  const cases = evidence?.hardened?.cases ?? [];
+  const selectedCase = cases[selectedCaseIdx] ?? cases[0] ?? null;
+  const sorobanContractId = evidence?.hardened?.soroban?.contractId ?? null;
+  const revDemo = evidence?.hardened?.soroban?.verificationDemo?.revocation;
+  const supDemo = evidence?.hardened?.soroban?.verificationDemo?.supersession;
 
   return (
-    <div className="orbit-site demo-site">
-      <header className="o-header">
-        <div className="o-wrap o-header-inner">
-          <Link href="/" className="o-brand" aria-label="Orbit home"><Mark /> Orbit</Link>
-          <nav className="o-nav" aria-label="Primary">
-            <a href="#experiment" aria-current="page">Experiment</a>
-            <a href="#how">How it works</a>
-            <a href="#evidence">Stellar evidence</a>
-            <a href="#limits">Boundaries</a>
-            <Link href="/orbit">Workspace</Link>
-          </nav>
-          <button
-            type="button"
-            className="o-btn"
-            onClick={() => {
-              setActionNote("");
-              setScenario("honest");
-              setSimulateDuplicate(false);
-              setIncludeShared(true);
-              void run({ workload, agents, scenario: "honest", includeShared: true, simulateDuplicate: false });
-              document.getElementById("experiment")?.scrollIntoView({ behavior: "smooth" });
-            }}
-          >
-            Run experiment
-          </button>
-        </div>
-      </header>
+    <div className="orbit-site">
+      <OrbitNav current="experiment" />
 
-      <main>
-        <section className="demo-hero">
-          <div className="o-wrap demo-hero-grid">
+      <main className="exp-main">
+        <div className="o-wrap">
+          <div className="exp-top">
             <div>
-              <h1>Why should a thousand AI agents pay to learn the same thing?</h1>
-              <p className="demo-lede">
-                Orbit turns verified purchases into collective procurement intelligence. When one agent verifies a supplier delivery on Stellar, other organizations can reuse that evidence without paying to calibrate the same supplier again—backed by server-observed validation and a portable Soroban commitment registry.
-              </p>
-              <div className="o-actions">
-                <button type="button" className="o-btn demo-cta" onClick={() => { document.getElementById("experiment")?.scrollIntoView({ behavior: "smooth" }); void run(); }}>
-                  Run experiment
-                </button>
-                <a href="#evidence" className="o-btn secondary">Inspect Stellar evidence</a>
-              </div>
-              <p className="o-fine demo-tagline">One agent learns. Every agent benefits. No wallet, account, or testnet funding required to test.</p>
+              <h1>Interactive procurement network</h1>
+              <p>Compare independent calibration against Orbit&apos;s verified shared memory using the real decision engine.</p>
             </div>
-            <aside className="o-card demo-proof" aria-label="How collective procurement intelligence works">
-              <div className="demo-proof-head">The repeated calibration problem</div>
-              <div className="demo-agent-row"><span className="demo-dot a">A</span><div><strong>Agent A</strong> pays a supplier on Stellar (x402 or MPP). Orbit observes the supplier response directly, verifies settlement, and runs frozen acceptance criteria.</div></div>
-              <div className="demo-flow-line" />
-              <div className="demo-agent-row"><span className="demo-dot b">B</span><div><strong>Agent B</strong> starts cold with no supplier history. Without shared evidence it must pay to calibrate every supplier again or risk an unreliable endpoint.</div></div>
-              <div className="demo-flow-line" />
-              <div className="demo-agent-row"><span className="demo-dot c">✓</span><div><strong>Orbit</strong> anchors a commitment on Soroban so Agent B can verify freshness, integrity, and revocation status independently before buying.</div></div>
-              <div className="demo-honest">
-                Honest trade-off: a hardened centralized cache with identical validation controls is slightly cheaper than Orbit. Orbit adds cross-organization portability and independent verification without trusting a single database operator.
-              </div>
-            </aside>
+            <span className="o-tag warn">Deterministic engine replay</span>
           </div>
-        </section>
 
-        <section className="o-evidence-band" id="how">
-          <div className="o-wrap">
-            <div className="demo-steps">
-              <div><strong>Observe and validate</strong><p>Orbit sends the paid request directly to the supplier, verifies Stellar settlement on RPC, checks Ed25519 merchant signatures when present, and validates delivery against frozen criteria.</p></div>
-              <div><strong>Anchor portable commitments</strong><p>Only metadata digests and verdicts enter shared intelligence. A Soroban contract anchors commitments and revocation state while keeping private payloads off-chain.</p></div>
-              <div><strong>Harden cross-agent reuse</strong><p>Correlated payer detection, self-purchase blocking, per-contributor caps, freshness cutoffs, and conflict detection protect downstream agents from reputation manipulation.</p></div>
+          {/* Essential controls */}
+          <section className="exp-controls" aria-label="Experiment controls">
+            <label className="exp-field">
+              Purchasing task
+              <select
+                value={workload}
+                onChange={(e) => {
+                  const nextW = e.target.value;
+                  const nextScen: StressScenarioId = nextW === "extraction" ? "reliable_cheapest" : "unreliable_supplier";
+                  setWorkload(nextW);
+                  setScenarioId(nextScen);
+                  void loadExperiment({ scenarioId: nextScen, workload: nextW, agents, includeShared });
+                }}
+              >
+                <option value="weather">Weather and market data API</option>
+                <option value="extraction">Structured extraction API</option>
+                <option value="summarize">Summarization API</option>
+              </select>
+            </label>
+
+            <label className="exp-field" style={{ maxWidth: 180 }}>
+              Participating agents
+              <select
+                value={agents}
+                onChange={(e) => {
+                  const n = Number(e.target.value);
+                  setAgents(n);
+                  void loadExperiment({ scenarioId, workload, agents: n, includeShared });
+                }}
+              >
+                {[5, 10, 25, 100].map((n) => (
+                  <option key={n} value={n}>{n} agents</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="exp-field" style={{ maxWidth: 160 }}>
+              Playback speed
+              <select value={speedMs} onChange={(e) => setSpeedMs(Number(e.target.value))}>
+                <option value={480}>1x (Detailed)</option>
+                <option value={260}>2x (Balanced)</option>
+                <option value={110}>4x (Fast)</option>
+                <option value={0}>Instant</option>
+              </select>
+            </label>
+
+            <div className="exp-playback">
+              <button
+                type="button"
+                className="o-btn"
+                disabled={busy || !bundle}
+                onClick={() => {
+                  if (!bundle) return;
+                  if (isComplete) {
+                    setStepIdx(0);
+                    setPlaying(true);
+                  } else {
+                    setPlaying((p) => !p);
+                  }
+                }}
+              >
+                {playing ? "Pause" : isComplete ? "Replay experiment" : "Resume"}
+              </button>
+              <button
+                type="button"
+                className="o-btn secondary"
+                disabled={busy || !bundle}
+                onClick={() => {
+                  if (!bundle) return;
+                  clearTimer();
+                  setStepIdx(bundle.events.length - 1);
+                  setPlaying(false);
+                }}
+              >
+                Skip to result
+              </button>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className="o-section" id="experiment">
-          <div className="o-wrap">
-            <div className="demo-workspace-head">
-              <div>
-                <h2>Run the collective procurement experiment</h2>
-                <p>Deterministic simulation powered by the real Orbit decision engine across all six baselines (A through F). Simulated observations are clearly labelled and kept separate from genuine Stellar Testnet transactions below.</p>
+          {error && <div className="o-alert bad" role="alert">{error}</div>}
+
+          {/* Side-by-side Procurement Network Visualization */}
+          {bundle && currentEvent && (
+            <>
+              <div className="exp-split">
+                <section className="exp-arm" aria-label="Independent agents">
+                  <div className="exp-arm-head">
+                    <h2>Independent agents</h2>
+                    <span className="o-tag">Baseline C</span>
+                  </div>
+                  <p className="exp-arm-sub">Each agent pays to calibrate every supplier on its own.</p>
+                  <NetworkSvg arm="independent" bundle={bundle} currentEvent={currentEvent} />
+                  <div className="exp-metrics">
+                    <div className="exp-metric"><span>Total spend</span><strong>{money(currentEvent.independent.totalSpendMicros)}</strong></div>
+                    <div className="exp-metric"><span>Calibration spend</span><strong>{money(currentEvent.independent.calibrationMicros)}</strong></div>
+                    <div className="exp-metric"><span>Cost / acceptable</span><strong>{currentEvent.independent.costPerAcceptableUsd}</strong></div>
+                    <div className="exp-metric is-good"><span>Successful</span><strong>{currentEvent.independent.acceptable}</strong></div>
+                    <div className="exp-metric is-bad"><span>Failed</span><strong>{currentEvent.independent.failed}</strong></div>
+                    <div className="exp-metric"><span>Shared reused</span><strong>0</strong></div>
+                  </div>
+                </section>
+
+                <section className="exp-arm is-orbit" aria-label="Agents using Orbit">
+                  <div className="exp-arm-head">
+                    <h2>Agents using Orbit</h2>
+                    <span className="o-tag good">Baseline F</span>
+                  </div>
+                  <p className="exp-arm-sub">Agents reuse verified, fresh, non-revoked purchasing observations.</p>
+                  <NetworkSvg arm="orbit" bundle={bundle} currentEvent={currentEvent} />
+                  <div className="exp-metrics">
+                    <div className="exp-metric"><span>Total spend</span><strong>{money(currentEvent.orbit.totalSpendMicros)}</strong></div>
+                    <div className="exp-metric"><span>Calibration spend</span><strong>{money(currentEvent.orbit.calibrationMicros)}</strong></div>
+                    <div className="exp-metric is-good"><span>Cost / acceptable</span><strong>{currentEvent.orbit.costPerAcceptableUsd}</strong></div>
+                    <div className="exp-metric is-good"><span>Successful</span><strong>{currentEvent.orbit.acceptable}</strong></div>
+                    <div className="exp-metric is-bad"><span>Failed</span><strong>{currentEvent.orbit.failed}</strong></div>
+                    <div className="exp-metric"><span>Shared reused</span><strong>{currentEvent.orbit.sharedReused}</strong></div>
+                  </div>
+                </section>
               </div>
-            </div>
 
-            <form className="o-card demo-form" onSubmit={(e) => { e.preventDefault(); setActionNote(""); void run(); }}>
-              <label>
-                Purchasing task
-                <select value={workload} onChange={(e) => setWorkload(e.target.value)}>
-                  {(workloads.length ? workloads : [{ id: "weather", title: "Weather & market data API" }, { id: "extraction", title: "Structured extraction API" }, { id: "summarize", title: "Summarization API" }]).map((w) => (
-                    <option key={w.id} value={w.id}>{w.title}</option>
+              {/* Engine Event Readout & Progress */}
+              <div className="exp-status-bar" aria-live="polite">
+                <div className="exp-status-top">
+                  <div>
+                    <span className="o-tag" style={{ marginRight: 8 }}>{currentEvent.type}</span>
+                    <span>{currentEvent.summary}</span>
+                  </div>
+                  <span className="o-fine">Event {stepIdx + 1} of {events.length} ({progressPct}%)</span>
+                </div>
+                <div className="exp-progress-track">
+                  <div className="exp-progress-fill" style={{ width: `${progressPct}%` }} />
+                </div>
+              </div>
+
+              {/* Result Takeaway */}
+              {isComplete && (
+                <div className="exp-takeaway" role="status">
+                  <strong>Result:</strong> {bundle.takeaway}
+                </div>
+              )}
+
+              {/* Phase E: Intuitive Adversarial Stress-Testing */}
+              <section className="exp-section" id="stress-test" aria-labelledby="stress-title">
+                <div className="exp-section-head">
+                  <div>
+                    <h2 id="stress-title">Stress-test Orbit&apos;s resilience</h2>
+                    <p>Introduce real failure modes, Sybil manipulation, expired or revoked attestations, and no-benefit workloads.</p>
+                  </div>
+                </div>
+                <div className="exp-scenario-strip">
+                  {STRESS_SCENARIOS.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className="exp-scenario-btn"
+                      aria-pressed={scenarioId === s.id}
+                      disabled={busy}
+                      onClick={() => {
+                        setScenarioId(s.id);
+                        void loadExperiment({ scenarioId: s.id, agents, autoPlay: true });
+                      }}
+                    >
+                      {s.label}
+                    </button>
                   ))}
-                </select>
-              </label>
-              <label>
-                Participating agents
-                <select value={agents} onChange={(e) => setAgents(Number(e.target.value))}>
-                  {[1, 5, 10, 25, 50, 100].map((n) => <option key={n} value={n}>{n} agent{n > 1 ? "s" : ""}</option>)}
-                </select>
-              </label>
-              <label>
-                Adversarial scenario
-                <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
-                  <option value="honest">Honest contributors and stable suppliers</option>
-                  <option value="untrusted">Untrusted contributors injecting fake claims</option>
-                  <option value="sybil">Sybil burst from correlated identities</option>
-                  <option value="stale">Stale history after supplier degradation</option>
-                  <option value="degrading">Live supplier quality degradation</option>
-                </select>
-              </label>
-              <button type="submit" className="o-btn" disabled={busy}>{busy ? "Running engine…" : "Run experiment"}</button>
-
-              <label className="demo-check">
-                <input type="checkbox" checked={includeShared} onChange={(e) => setIncludeShared(e.target.checked)} />
-                Enable shared collective intelligence for Orbit
-              </label>
-
-              <details className="demo-advanced">
-                <summary>Advanced parameters</summary>
-                <div className="demo-advanced-grid">
-                  <label>
-                    Freshness window (seconds)
-                    <input type="number" min="60" max="86400" value={maxAgeSeconds} onChange={(e) => setMaxAgeSeconds(Number(e.target.value) || 3600)} />
-                  </label>
-                  <label className="demo-check" style={{ paddingTop: 22 }}>
-                    <input type="checkbox" checked={simulateDuplicate} onChange={(e) => setSimulateDuplicate(e.target.checked)} />
-                    Inject duplicate settlement replay attempt
-                  </label>
                 </div>
-              </details>
-            </form>
-
-            {error && <div className="o-alert bad" role="alert" style={{ marginTop: 12 }}>{error}</div>}
-
-            <div className="demo-integrity-actions">
-              <span className="demo-integrity-label">Stress-test integrity:</span>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setSimulateDuplicate(true); setScenario("honest"); setIncludeShared(true); setActionNote("Duplicate settlement contribution attempted"); void run({ simulateDuplicate: true, scenario: "honest", includeShared: true }); }}>Try duplicate observation</button>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setScenario("untrusted"); setSimulateDuplicate(false); setIncludeShared(true); setActionNote("Untrusted fabricated claims injected"); void run({ scenario: "untrusted", includeShared: true, simulateDuplicate: false }); }}>Inject untrusted claims</button>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setScenario("sybil"); setSimulateDuplicate(false); setIncludeShared(true); setActionNote("Sybil identity burst injected"); void run({ scenario: "sybil", includeShared: true, simulateDuplicate: false }); }}>Simulate Sybil burst</button>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setScenario("stale"); setSimulateDuplicate(false); setIncludeShared(true); setActionNote("Expired observations excluded by freshness cutoff"); void run({ scenario: "stale", includeShared: true, simulateDuplicate: false }); }}>Exclude stale evidence</button>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setIncludeShared(false); setScenario("honest"); setSimulateDuplicate(false); setActionNote("Cold-start agent with shared intelligence disabled"); void run({ includeShared: false, scenario: "honest", simulateDuplicate: false }); }}>Cold start without shared evidence</button>
-              <button type="button" className="o-btn secondary small" disabled={busy} onClick={() => { setWorkload("extraction"); setAgents(10); setScenario("honest"); setIncludeShared(true); setSimulateDuplicate(false); setActionNote("No-benefit workload where cheapest supplier is already reliable"); void run({ workload: "extraction", agents: 10, scenario: "honest", includeShared: true, simulateDuplicate: false }); }}>Show no-benefit case</button>
-            </div>
-            {actionNote && <div className="o-alert" style={{ marginTop: 10 }} role="status"><strong>Active test:</strong> {actionNote}. Compare Baselines D, E, and F below.</div>}
-
-            {result && (
-              <div className="demo-results" aria-live="polite">
-                <div className="demo-mode-line">
-                  <span className="o-tag warn">SIMULATION</span>
-                  <span className="small muted">{result.label}</span>
+                <div className="exp-impact-grid">
+                  <div className="exp-impact-item"><strong>What changed</strong><p>{bundle.impact.whatChanged}</p></div>
+                  <div className="exp-impact-item"><strong>Affected agents</strong><p>{bundle.impact.affectedAgents}</p></div>
+                  <div className="exp-impact-item"><strong>What Orbit detected</strong><p>{bundle.impact.whatOrbitDetected}</p></div>
+                  <div className="exp-impact-item"><strong>Ineligible evidence</strong><p>{bundle.impact.ineligibleEvidence}</p></div>
+                  <div className="exp-impact-item"><strong>Decision response</strong><p>{bundle.impact.decisionResponse}</p></div>
+                  <div className="exp-impact-item"><strong>Economic and operational trade-off</strong><p>{bundle.impact.tradeOff}</p></div>
                 </div>
-                <div className="demo-problem">
-                  <strong>{result.config.workloadTitle}:</strong> {result.config.problem}{" "}
-                  <span className="muted">
-                    {result.config.agents} agents × {result.config.tasksPerAgent} tasks each; {result.config.calibrationAttemptsPerSupplier}-attempt calibration per supplier; scenario: {result.config.scenario}; shared intelligence {result.config.includeShared ? "enabled" : "disabled"}.
-                  </span>
-                </div>
+              </section>
 
-                <div className="demo-stat-row">
-                  <div className="demo-stat">
-                    <span>Orbit (F) vs independent calibration (C)</span>
-                    <strong>{result.savingsVsIndependentPct != null ? `${result.savingsVsIndependentPct}% lower cost per acceptable outcome` : "Abstained (insufficient fresh evidence)"}</strong>
+              {/* Phase D: Progressive Disclosure — Advanced Settings & Six-Baseline Benchmark (A-F) */}
+              <details className="exp-advanced">
+                <summary>Advanced comparison (all six baselines A through F) and configuration</summary>
+                <div className="exp-advanced-body">
+                  <div className="exp-adv-controls">
+                    <label className="exp-field">
+                      Evidence freshness window (seconds)
+                      <input
+                        type="number"
+                        min={60}
+                        max={86400}
+                        value={maxAgeSeconds}
+                        onChange={(e) => {
+                          const v = Number(e.target.value) || 3600;
+                          setMaxAgeSeconds(v);
+                          void loadExperiment({ scenarioId, workload, agents, includeShared, maxAgeSeconds: v, simulateDuplicate });
+                        }}
+                      />
+                    </label>
+                    <label className="exp-check-label">
+                      <input
+                        type="checkbox"
+                        checked={includeShared}
+                        onChange={(e) => {
+                          const next = e.target.checked;
+                          setIncludeShared(next);
+                          void loadExperiment({ scenarioId, workload, agents, includeShared: next, maxAgeSeconds, simulateDuplicate });
+                        }}
+                      />
+                      Enable shared intelligence for Orbit
+                    </label>
+                    <label className="exp-check-label">
+                      <input
+                        type="checkbox"
+                        checked={simulateDuplicate}
+                        onChange={(e) => {
+                          const next = e.target.checked;
+                          setSimulateDuplicate(next);
+                          void loadExperiment({ scenarioId, workload, agents, includeShared, maxAgeSeconds, simulateDuplicate: next });
+                        }}
+                      />
+                      Inject duplicate settlement replay
+                    </label>
                   </div>
-                  <div className="demo-stat">
-                    <span>Hardened central cache (E) vs Orbit (F)</span>
-                    <strong>{E && F ? (result.honestEFComparison.sameDecisions ? `Same decisions; Orbit adds ${result.honestEFComparison.deltaUsd} for Soroban portability` : "Different outcomes") : "—"}</strong>
-                  </div>
-                  <div className="demo-stat">
-                    <span>Orbit Soroban registry overhead</span>
-                    <strong>{F ? money(F.registryOverheadMicros ?? "0") : "—"}</strong>
-                  </div>
-                </div>
 
-                <div className="demo-grid">
-                  <section className="o-panel">
-                    <h3>Six-baseline comparison (A through F)</h3>
-                    <div className="demo-bars">
+                  <div>
+                    <h3 style={{ marginBottom: 8 }}>Six-baseline benchmark (A through F)</h3>
+                    <p className="o-fine" style={{ marginBottom: 12 }}>
+                      {bundle.benchmark.honestEFComparison.note} Soroban anchors tamper-evident commitments and revocation state; it does not prove truthfulness of arbitrary off-chain responses.
+                    </p>
+                    <div className="exp-bars" style={{ marginBottom: 14 }}>
                       {strategies.map((s) => (
-                        <div key={s.name} className="demo-bar-row">
-                          <div className="demo-bar-label">{s.name.split(":")[0]} ({s.key})</div>
-                          <div className="demo-bar-track">
+                        <div key={s.name} className="exp-bar-row">
+                          <div>{s.name.split(":")[0]} ({s.key})</div>
+                          <div className="exp-bar-track">
                             <div
-                              className={`demo-bar-fill ${s.key === "F" ? "orbit" : s.key === "E" ? "hardened" : s.key === "C" ? "independent" : ""}`}
+                              className={`exp-bar-fill ${s.key === "F" ? "is-f" : s.key === "E" ? "is-e" : s.key === "C" ? "is-c" : ""}`}
                               style={{ width: s.costPerAcceptableMicros ? `${Math.max(2, (Number(s.costPerAcceptableMicros) / maxCpa) * 100)}%` : "0%" }}
                             />
                           </div>
-                          <div className="demo-bar-value">{s.costPerAcceptableMicros ? `${money(s.costPerAcceptableMicros)} / acceptable` : "abstained"}</div>
+                          <div className="exp-bar-val">{s.costPerAcceptableUsd}</div>
                         </div>
                       ))}
                     </div>
-                    <div className="o-table-wrap">
-                      <table>
+                    <div className="exp-table-wrap">
+                      <table className="exp-table">
                         <thead>
                           <tr>
                             <th>Strategy</th>
-                            <th>Cost / acceptable</th>
                             <th>Total cost</th>
-                            <th>Calibration</th>
-                            <th>Verification + Registry</th>
-                            <th>Accepted / invalid / abstained</th>
-                            <th>Independent verify</th>
+                            <th>Cost / acceptable</th>
+                            <th>Verify + Registry</th>
+                            <th>Accepted / Abstained</th>
+                            <th>Operator dependence</th>
+                            <th>Portable verify</th>
                           </tr>
                         </thead>
                         <tbody>
                           {strategies.map((s) => (
-                            <tr key={s.name}>
-                              <td><strong>{s.name}</strong><div className="small muted">{s.description}</div></td>
-                              <td className="num">{s.costPerAcceptableUsd}</td>
-                              <td className="num">{money(s.totalCostMicros)}</td>
-                              <td className="num">{money(s.calibrationSpendMicros)}</td>
-                              <td className="num">{money((BigInt(s.verificationOverheadMicros || "0") + BigInt(s.registryOverheadMicros || "0")).toString())}</td>
-                              <td className="num">{s.acceptable} / {s.invalid} / {s.abstentions}</td>
+                            <tr key={s.name} className={s.key === "F" || s.key === "E" ? "is-highlight" : ""}>
+                              <td><strong>{s.name}</strong><div className="o-fine">{s.description}</div></td>
+                              <td>{money(s.totalCostMicros)}</td>
+                              <td>{s.costPerAcceptableUsd}</td>
+                              <td>{money((BigInt(s.verificationOverheadMicros || "0") + BigInt(s.registryOverheadMicros || "0")).toString())}</td>
+                              <td>{s.acceptable} / {s.abstentions}</td>
+                              <td>{s.trustedOperatorDependence ?? "—"}</td>
                               <td>{s.independentVerification ? <span className="o-tag good">Yes (Soroban)</span> : <span className="o-tag">No</span>}</td>
                             </tr>
                           ))}
                         </tbody>
                       </table>
                     </div>
-                    <p className="small muted" style={{ marginTop: 10 }}>
-                      {result.honestEFComparison.note} Without shared evidence, cold-start Orbit abstains {result.withoutShared.abstentions} task decisions.
-                    </p>
-                  </section>
-
-                  <section className="o-panel">
-                    <h3>Integrity filter: accepted vs rejected</h3>
-                    <p className="small">{result.integrityExplanations.accepted}</p>
-                    <ul className="o-reasons" style={{ paddingLeft: 18 }}>
-                      {result.integrityExplanations.rejected.map((r) => <li key={r}>{r}</li>)}
-                    </ul>
-                    {F?.integrity && (
-                      <dl className="demo-kv">
-                        <dt>Duplicate rejected</dt><dd>{String((F.integrity as Json).duplicateRejected ?? 0)}</dd>
-                        <dt>Untrusted claims rejected</dt><dd>{String((F.integrity as Json).untrustedClaimsRejected ?? 0)}</dd>
-                        <dt>Sybil burst capped</dt><dd>{String((F.integrity as Json).sybilBurstCapped ?? 0)}</dd>
-                        <dt>Stale excluded</dt><dd>{String((F.integrity as Json).staleObservationsExcluded ?? 0)}</dd>
-                        <dt>Trust scope</dt><dd>{String((F.integrity as Json).scope ?? "")}</dd>
-                      </dl>
-                    )}
-                  </section>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        </section>
+              </details>
+            </>
+          )}
+        </div>
 
-        <section className="o-section o-band-alt" id="evidence">
+        {/* Phase F: Genuine Stellar Testnet Evidence Lifecycle & One-Click Live Soroban Verification */}
+        <section className="exp-evidence-band" id="evidence" aria-labelledby="stellar-evidence-title">
           <div className="o-wrap">
-            <div className="demo-workspace-head">
+            <div className="exp-section-head">
               <div>
-                <h2>Genuine Stellar Testnet and Soroban registry evidence</h2>
-                <p>Separate from the simulation above: every row below is a real Stellar Testnet transaction executed through Orbit&apos;s server-observed path (x402 and MPP), signed by the merchant with Ed25519, and anchored in our deployed Soroban commitment registry.</p>
+                <h2 id="stellar-evidence-title">Genuine Stellar Testnet and Soroban verification</h2>
+                <p>
+                  Separate from the deterministic replay above: inspect real controlled Stellar Testnet purchases (x402 and MPP) and query our deployed Soroban contract directly on live Testnet RPC with zero wallet required.
+                </p>
               </div>
-              <span className="o-tag good">CONTROLLED TESTNET</span>
+              <span className="o-tag good">Recorded Testnet + Live RPC</span>
             </div>
 
-            {evidence?.available && cases.length ? (
+            <ol className="o-lifecycle-row" style={{ listStyle: "none", padding: 0 }} aria-label="Evidence verification lifecycle">
+              <li className="o-lifecycle-step"><strong>1. Request</strong><span>Frozen acceptance criteria</span></li>
+              <li className="o-lifecycle-step"><strong>2. Payment</strong><span>x402 / MPP native XLM transfer</span></li>
+              <li className="o-lifecycle-step"><strong>3. Response</strong><span>Server-observed raw bytes</span></li>
+              <li className="o-lifecycle-step"><strong>4. Validation</strong><span>Deterministic delivery verdict</span></li>
+              <li className="o-lifecycle-step"><strong>5. Soroban</strong><span>Commitment on Testnet ledger</span></li>
+              <li className="o-lifecycle-step"><strong>6. Reuse</strong><span>Portable across organizations</span></li>
+            </ol>
+
+            {evidence?.available && cases.length > 0 && selectedCase ? (
               <>
-                <div className="demo-evidence-meta">
-                  {sorobanContractId && (
-                    <a className="o-tag good" href={`https://stellar.expert/explorer/testnet/contract/${sorobanContractId}`} target="_blank" rel="noreferrer">
-                      Soroban Contract: {sorobanContractId.slice(0, 12)}…{sorobanContractId.slice(-6)}
-                    </a>
-                  )}
-                  <span className="small muted">{evidence.note}</span>
+                <div className="exp-case-list">
+                  {cases.map((c, idx) => (
+                    <button
+                      key={c.settlementTxHash}
+                      type="button"
+                      className="exp-case-btn"
+                      aria-pressed={selectedCaseIdx === idx}
+                      onClick={() => {
+                        setSelectedCaseIdx(idx);
+                        setVerifyResult(null);
+                      }}
+                    >
+                      <strong>{c.buyerOrg === "org-alpha" ? "Agent A" : "Agent B"} ({c.protocol.toUpperCase()})</strong>
+                      <span>{c.supplierId}</span>
+                      <span className={`o-tag ${c.acceptance === "acceptable" ? "good" : "bad"}`} style={{ width: "fit-content", marginTop: 2 }}>
+                        {c.acceptance}
+                      </span>
+                    </button>
+                  ))}
                 </div>
 
-                <div className="o-table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Execution step</th>
-                        <th>Buyer org</th>
-                        <th>Protocol</th>
-                        <th>Settlement tx</th>
-                        <th>Ledger</th>
-                        <th>Verdict</th>
-                        <th>Trust class</th>
-                        <th>Soroban anchor</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {cases.map((c, i) => {
-                        const tx = String(c.settlementTxHash ?? c.transaction ?? "");
-                        const stx = String(c.sorobanTxHash ?? "");
-                        return (
-                          <tr key={tx || i}>
-                            <td>{String(c.label ?? `Case ${i + 1}`)}</td>
-                            <td>{String(c.buyerOrg ?? "controlled")}</td>
-                            <td>{String(c.protocol ?? "")}</td>
-                            <td>
-                              <code className="demo-tx">{tx.slice(0, 16)}…</code>
-                              <div><a href={`https://stellar.expert/explorer/testnet/tx/${tx}`} target="_blank" rel="noreferrer">Stellar Expert</a></div>
-                            </td>
-                            <td className="num">{String(c.settlementLedger ?? c.ledger ?? "")}</td>
-                            <td><span className={`o-tag ${c.acceptance === "acceptable" ? "good" : "bad"}`}>{String(c.acceptance ?? "")}</span></td>
-                            <td>
-                              <span className="o-tag good">{String(c.evidenceClass ?? c.provenance ?? "")}</span>
-                              {c.serverObserved === true && <div className="small muted">server-observed</div>}
-                              {c.merchantSigned === true && <div className="small muted">Ed25519 merchant signed</div>}
-                            </td>
-                            <td>
-                              {stx ? (
-                                <>
-                                  <code className="demo-tx">{stx.slice(0, 14)}…</code>
-                                  <div><a href={`https://stellar.expert/explorer/testnet/tx/${stx}`} target="_blank" rel="noreferrer">Ledger {String(c.sorobanLedger ?? "")}</a></div>
-                                </>
-                              ) : (
-                                <span className="small muted">off-chain only</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {sorobanContractId && activeCommitment && (
-                  <div className="demo-verify-box">
-                    <strong>Live independent Soroban verification (queries Stellar Testnet RPC directly)</strong>
-                    <p className="small muted" style={{ margin: 0 }}>
-                      Verify a recorded commitment directly against the deployed Soroban contract without trusting Orbit&apos;s database, or test a tampered hash to confirm rejection.
-                    </p>
-                    <div className="demo-verify-actions">
-                      <button
-                        type="button"
-                        className="o-btn small"
-                        disabled={verifyBusy}
-                        onClick={() => void verifyOnSoroban(sorobanContractId, activeCommitment, "Genuine active commitment")}
-                      >
-                        {verifyBusy ? "Querying Testnet RPC…" : "Verify genuine commitment on Soroban"}
-                      </button>
-                      <button
-                        type="button"
-                        className="o-btn secondary small"
-                        disabled={verifyBusy}
-                        onClick={() => void verifyOnSoroban(sorobanContractId, "f".repeat(64), "Tampered commitment")}
-                      >
-                        Test tampered commitment
-                      </button>
-                    </div>
-                    {verifyResult && (
-                      <div className={`o-alert ${verifyResult.verified ? "good" : "bad"}`} role="status" style={{ margin: 0 }}>
-                        <strong>{verifyResult.label}:</strong>{" "}
-                        {verifyResult.error
-                          ? verifyResult.error
-                          : verifyResult.verified
-                            ? `VERIFIED ACTIVE on Stellar Testnet (state: ${verifyResult.status?.state}, ledger: ${verifyResult.status?.ledgerSequence}, revision: ${verifyResult.status?.revision}, attester: ${verifyResult.status?.attester?.slice(0, 12)}…)`
-                            : `NOT ACTIVE / REJECTED (exists: ${String(verifyResult.status?.exists)}, state: ${verifyResult.status?.state})`}
-                      </div>
-                    )}
+                <div className="exp-inspector">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <strong>{selectedCase.label}</strong>
+                    <span className="o-tag good">{selectedCase.evidenceClass}</span>
                   </div>
-                )}
+
+                  <dl className="exp-kv-grid">
+                    <div>
+                      <dt>Settlement transaction (Stellar Testnet)</dt>
+                      <dd>
+                        <code>{selectedCase.settlementTxHash}</code>{" "}
+                        <a href={`https://stellar.expert/explorer/testnet/tx/${selectedCase.settlementTxHash}`} target="_blank" rel="noreferrer">View on Stellar Expert</a>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Settlement ledger and native amount</dt>
+                      <dd>
+                        Ledger {selectedCase.settlementLedger} ({selectedCase.protocol === "mpp" ? "20,000 stroops = 0.002 XLM" : "30,000 stroops = 0.003 XLM"}; native testnet XLM, not USD)
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Evidence commitment digest (SHA-256)</dt>
+                      <dd><code>{selectedCase.evidenceDigest}</code></dd>
+                    </div>
+                    <div>
+                      <dt>Soroban registry contract and anchor</dt>
+                      <dd>
+                        {sorobanContractId && (
+                          <a href={`https://stellar.expert/explorer/testnet/contract/${sorobanContractId}`} target="_blank" rel="noreferrer">
+                            <code>{sorobanContractId}</code>
+                          </a>
+                        )}
+                        {selectedCase.sorobanLedger ? ` (Anchored at ledger ${selectedCase.sorobanLedger})` : ""}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Authenticity classification</dt>
+                      <dd>Server-observed: {selectedCase.serverObserved ? "Yes" : "No"} | Ed25519 merchant signed: {selectedCase.merchantSigned ? "Yes" : "No"}</dd>
+                    </div>
+                    <div>
+                      <dt>Lifecycle state notes</dt>
+                      <dd>
+                        {revDemo && selectedCase.evidenceDigest === revDemo.commitment
+                          ? `Revoked on-chain at ledger ${revDemo.ledger} (tx ${revDemo.txHash.slice(0, 14)}…)`
+                          : supDemo && selectedCase.evidenceDigest === supDemo.oldCommitment
+                            ? `Superseded on-chain at ledger ${supDemo.ledger} -> revision ${supDemo.newRevision}`
+                            : "Active on Stellar Testnet Soroban registry"}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {sorobanContractId && (
+                    <div className="exp-verify-panel">
+                      <strong>One-click independent Soroban verification (live Testnet RPC)</strong>
+                      <p className="o-fine" style={{ margin: 0 }}>
+                        Queries <code>https://soroban-testnet.stellar.org</code> directly without trusting Orbit&apos;s database. Confirms on-chain registration, attester, and active/revoked/superseded state.
+                      </p>
+                      <div className="exp-verify-actions">
+                        <button
+                          type="button"
+                          className="o-btn small"
+                          disabled={verifyBusy}
+                          onClick={() => void verifyOnSoroban(sorobanContractId, selectedCase.evidenceDigest, "Selected observation commitment")}
+                        >
+                          {verifyBusy ? "Querying Testnet RPC…" : "Verify selected commitment on Soroban"}
+                        </button>
+                        <button
+                          type="button"
+                          className="o-btn secondary small"
+                          disabled={verifyBusy}
+                          onClick={() => void verifyOnSoroban(sorobanContractId, "f".repeat(64), "Altered commitment (tamper test)")}
+                        >
+                          Test altered commitment
+                        </button>
+                      </div>
+                      {verifyResult && (
+                        <div className={`o-alert ${verifyResult.verified ? "good" : "bad"}`} role="status" style={{ margin: 0 }}>
+                          <strong>{verifyResult.label}:</strong>{" "}
+                          {verifyResult.error
+                            ? verifyResult.error
+                            : verifyResult.verified
+                              ? `VERIFIED ACTIVE on live Stellar Testnet RPC (state: ${verifyResult.status?.state}, ledger: ${verifyResult.status?.ledgerSequence}, revision: ${verifyResult.status?.revision}, attester: ${verifyResult.status?.attester?.slice(0, 14)}…, ${verifyResult.latencyMs ?? 0}ms)`
+                              : `NOT ACTIVE / REJECTED by Soroban registry (exists: ${String(verifyResult.status?.exists)}, state: ${verifyResult.status?.state}, ${verifyResult.latencyMs ?? 0}ms)`}
+                        </div>
+                      )}
+                      <details>
+                        <summary style={{ cursor: "pointer", fontSize: 13, color: "var(--o-muted)" }}>Independent CLI verification command</summary>
+                        <pre style={{ marginTop: 8, background: "#0e1a2b", color: "#eef4fb", padding: 10, borderRadius: 6, fontSize: 12, overflowX: "auto" }}>
+                          node scripts/orbit-verify-soroban.mjs docs/orbit/final-hardening/evidence/sample-evidence-bundle.json
+                        </pre>
+                      </details>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <div className="o-empty">
-                <strong>Controlled testnet evidence is not present in this checkout.</strong> {evidence?.note}
+                <strong>Controlled testnet evidence is unavailable in this checkout.</strong> {evidence?.note}
               </div>
             )}
-          </div>
-        </section>
-
-        <section className="o-section" id="limits">
-          <div className="o-wrap">
-            <div className="demo-workspace-head">
-              <div>
-                <h2>Honest boundaries</h2>
-                <p>Orbit separates demonstrated capabilities from unproven assumptions.</p>
-              </div>
-            </div>
-            <div className="o-cols">
-              <article className="o-col">
-                <h3>Hardened central cache vs Orbit</h3>
-                <p>When all participants trust a single operator, a hardened centralized cache (Baseline E) achieves the same purchasing decisions at slightly lower cost. Orbit (Baseline F) justifies its small Soroban fee only when organizations require independent verification and tamper-evident revocation.</p>
-              </article>
-              <article className="o-col">
-                <h3>Defense-in-depth, not Sybil immunity</h3>
-                <p>Correlated payer detection, self-purchase blocking, per-contributor caps, and concentration penalties bound manipulation, but wallet addresses and org accounts cannot prove independent real-world ownership.</p>
-              </article>
-              <article className="o-col">
-                <h3>Controlled testnet, not commercial proof</h3>
-                <p>All live transactions run on Stellar Testnet using team-operated test accounts and $0 mainnet funds. External paid supplier pilots require explicit owner authorization before execution.</p>
-              </article>
-            </div>
           </div>
         </section>
       </main>
@@ -578,8 +840,8 @@ export default function DemoClient() {
           <div className="o-status-line">
             <Link href="/">Home</Link>
             <Link href="/demo">Experiment</Link>
-            <Link href="/orbit">Procurement workspace</Link>
-            <Link href="/explorer">Payment archive</Link>
+            <Link href="/orbit">Workspace</Link>
+            <Link href="/explorer">Archive</Link>
           </div>
         </div>
       </footer>

@@ -23,18 +23,18 @@ We benchmark Orbit (**Baseline F**) fairly against five alternatives, including 
 - **x402 & MPP Micro-Settlements**: Low fees and ~5s finality make \$0.001–\$0.003 machine API purchases viable.
 - **Soroban Protocol 30 Registry**: Low-cost on-chain commitment, revocation, and supersession anchoring without putting private supplier payloads on-chain.
 
-## Try the Interactive Demo (30 Seconds, No Wallet or Credentials)
+## Try the Interactive Procurement Network (30 Seconds, No Wallet or Credentials)
 ```bash
 npm ci
 npm run build
 npm start
-# Open http://localhost:3000 -> Click "Run experiment" -> /demo
+# Open http://localhost:3000 -> Click "Launch experiment" -> /demo
 ```
-`/demo` runs completely stateless without `DATABASE_URL`, lets you compare Baselines A–F, stress-test Sybil/untrusted/stale/duplicate attacks, and click **Verify genuine commitment on Soroban** against live Stellar Testnet RPC.
+`/demo` runs completely stateless without `DATABASE_URL`. Watch the side-by-side **Interactive Procurement Network** replay (Independent Agents vs Agents using Orbit), stress-test all six adversarial scenarios, expand **Advanced comparison (A–F)** to inspect Hardened Centralized Cache (E) vs Orbit (F), and click **Verify selected commitment on Soroban** against live Stellar Testnet RPC.
 
 ## Genuine Stellar Testnet Evidence
 - **Soroban Registry Contract**: [`CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH`](https://stellar.expert/explorer/testnet/contract/CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH) (Deploy tx `aa5ea4075d0233782f40374d2c3af26d7336dc576996c5f397f8d5891be67e5f`, ledger `6468036`)
-- **5 Server-Observed, Merchant-Signed Purchases (MPP + x402, ledgers `6468039`–`6468053`)** + **Revocation** (`24d32504...`, ledger `6468055`) + **Supersession** (`f4debb9e...`, ledger `6468056`)
+- **5 Server-Observed, Merchant-Signed Purchases (MPP: 20,000 stroops = 0.002 native XLM; x402: 30,000 stroops = 0.003 native XLM; ledgers `6468039`–`6468053`; native testnet XLM amounts, not USD)** + **Revocation** (`24d32504...`, ledger `6468055`) + **Supersession** (`f4debb9e...`, ledger `6468056`)
 - Full sanitized evidence archive: [`docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json`](docs/orbit/final-hardening/evidence/hardening-testnet-evidence.json)
 
 ## Reproducibility Commands

@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-27T15:17:13.257Z",
+  "downloads": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review",
+  "fileCount": 21,
+  "files": [
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/evidence/browser-metrics.json",
+      "bytes": 693
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/evidence/competitive-benchmark-a-f.json",
+      "bytes": 319814
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/evidence/hardening-testnet-evidence.json",
+      "bytes": 12933
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/evidence/sample-evidence-bundle.json",
+      "bytes": 2650
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Before-After-Comparison.pdf",
+      "bytes": 1586700
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Experience-Visual-Review.pdf",
+      "bytes": 906163
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Experience-Walkthrough.mp4",
+      "bytes": 11470721
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Release-Acceptance.md",
+      "bytes": 4577
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Security-Remediation.md",
+      "bytes": 4459
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Submission.md",
+      "bytes": 4764
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/Orbit-Final-Usability-Report.md",
+      "bytes": 2926
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/01-homepage-desktop.png",
+      "bytes": 142768
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/02-experiment-initial.png",
+      "bytes": 123235
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/03-experiment-in-progress.png",
+      "bytes": 128250
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/04-experiment-completed.png",
+      "bytes": 129216
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/05-shared-evidence-network.png",
+      "bytes": 76498
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/06-adversarial-scenario.png",
+      "bytes": 125155
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/07-six-baseline-advanced.png",
+      "bytes": 136112
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/08-stellar-verification.png",
+      "bytes": 148389
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/09-mobile-homepage.png",
+      "bytes": 66357
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Experience-Review/screenshots/10-mobile-experiment.png",
+      "bytes": 52383
+    }
+  ]
+}

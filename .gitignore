@@ -22,3 +22,5 @@ supabase/.temp/
 public/network.json.lock
 public/network.json.tmp
 contracts/evidence-registry/target/
+docs/orbit/final-hardening/owner-review/video/
+docs/orbit/final-experience/owner-review/video/

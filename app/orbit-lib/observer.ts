@@ -22,6 +22,8 @@ import {
   type KeyObject,
 } from "node:crypto";
 import { lookup } from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
 import { isIP } from "node:net";
 import { stableStringify } from "./engine.ts";
 import { HARD_MAX_RESPONSE_BYTES } from "./validator.ts";
@@ -337,10 +339,20 @@ function isPrivateOrReservedIp(ip: string): boolean {
   return false;
 }
 
+export type DnsResolver = (hostname: string) => Promise<Array<{ address: string; family: number }>>;
+
+const defaultDnsResolver: DnsResolver = async (hostname) => {
+  const records = await lookup(hostname, { all: true });
+  return records.map((r) => ({ address: r.address, family: r.family }));
+};
+
 export async function validateSupplierUrl(
   rawUrl: string,
-  options?: { allowLoopback?: boolean; allowedOrigins?: string[] },
-): Promise<{ ok: true; url: URL; resolvedIps: string[] } | { ok: false; code: string; reason: string }> {
+  options?: { allowLoopback?: boolean; allowedOrigins?: string[]; resolver?: DnsResolver },
+): Promise<
+  | { ok: true; url: URL; resolvedIps: string[]; pinnedAddress: string; pinnedFamily: 4 | 6 }
+  | { ok: false; code: string; reason: string }
+> {
   const allowLoopback = options?.allowLoopback ?? process.env.ORBIT_ALLOW_LOOPBACK_SUPPLIERS === "1";
   let parsed: URL;
   try {
@@ -361,25 +373,29 @@ export async function validateSupplierUrl(
   if (options?.allowedOrigins?.length && !options.allowedOrigins.includes(parsed.origin)) {
     return { ok: false, code: "ORIGIN_NOT_ALLOWLISTED", reason: `Origin ${parsed.origin} is not in allowedOrigins` };
   }
-  if (isIP(host)) {
+  const ipVersion = isIP(host);
+  if (ipVersion) {
     if (isPrivateOrReservedIp(host) && !(allowLoopback && isLoopbackHost)) {
       return { ok: false, code: "SSRF_PRIVATE_IP", reason: `Blocked private/reserved IP address: ${host}` };
     }
-    return { ok: true, url: parsed, resolvedIps: [host] };
+    return { ok: true, url: parsed, resolvedIps: [host], pinnedAddress: host, pinnedFamily: ipVersion === 6 ? 6 : 4 };
   }
-  if (isLoopbackHost && allowLoopback) {
-    return { ok: true, url: parsed, resolvedIps: ["127.0.0.1"] };
+  if (isLoopbackHost && allowLoopback && !options?.resolver) {
+    return { ok: true, url: parsed, resolvedIps: ["127.0.0.1"], pinnedAddress: "127.0.0.1", pinnedFamily: 4 };
   }
   try {
-    const records = await lookup(host, { all: true });
+    const resolveFn = options?.resolver ?? defaultDnsResolver;
+    const records = await resolveFn(host);
     if (!records.length) return { ok: false, code: "DNS_NO_RECORDS", reason: "DNS returned no addresses" };
     const ips = records.map((r) => r.address);
     for (const ip of ips) {
-      if (isPrivateOrReservedIp(ip)) {
+      if (isPrivateOrReservedIp(ip) && !(allowLoopback && (ip === "127.0.0.1" || ip === "::1"))) {
         return { ok: false, code: "SSRF_DNS_PRIVATE_IP", reason: `Hostname ${host} resolved to private/reserved IP ${ip}` };
       }
     }
-    return { ok: true, url: parsed, resolvedIps: ips };
+    const first = records[0];
+    const family: 4 | 6 = first.family === 6 || isIP(first.address) === 6 ? 6 : 4;
+    return { ok: true, url: parsed, resolvedIps: ips, pinnedAddress: first.address, pinnedFamily: family };
   } catch {
     return { ok: false, code: "DNS_RESOLUTION_FAILED", reason: `Failed to resolve hostname ${host}` };
   }
@@ -439,10 +455,13 @@ export async function safeFetchSupplier(params: {
   timeoutMs?: number;
   allowLoopback?: boolean;
   allowedOrigins?: string[];
-}): Promise<BoundedFetchResult> {
+  resolver?: DnsResolver;
+}): Promise<BoundedFetchResult & { pinnedAddress: string }> {
+  const allowLoopback = params.allowLoopback ?? process.env.ORBIT_ALLOW_LOOPBACK_SUPPLIERS === "1";
   const check = await validateSupplierUrl(params.url, {
-    allowLoopback: params.allowLoopback,
+    allowLoopback,
     allowedOrigins: params.allowedOrigins,
+    resolver: params.resolver,
   });
   if (!check.ok) {
     const err = new Error(`${check.code}: ${check.reason}`);
@@ -453,75 +472,117 @@ export async function safeFetchSupplier(params: {
   const timeoutMs = Math.min(30_000, Math.max(1000, params.timeoutMs ?? DEFAULT_SUPPLIER_TIMEOUT_MS));
   const startedMs = Date.now();
   const requestStartedAt = new Date(startedMs).toISOString();
+  const pinnedIp = check.pinnedAddress;
+  const pinnedFam = check.pinnedFamily;
 
-  let response: Response;
-  try {
-    response = await fetch(check.url.href, {
-      method: params.method ?? "GET",
-      headers: params.headers ?? {},
-      redirect: "error", // Block unauthorized redirects
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (e) {
-    const causeMsg = String((e as { cause?: { message?: string } })?.cause?.message ?? "");
-    const msg = `${String((e as Error)?.message ?? e)} ${causeMsg}`.trim();
-    const err = new Error(
-      /redirect/i.test(msg)
-        ? "REDIRECT_BLOCKED: supplier attempted an unauthorized HTTP redirect"
-        : /timeout|abort/i.test(msg)
-          ? `SUPPLIER_TIMEOUT: request exceeded ${timeoutMs}ms`
-          : `SUPPLIER_UNREACHABLE: ${msg}`,
-    );
-    (err as Error & { code?: string }).code = /redirect/i.test(msg)
-      ? "REDIRECT_BLOCKED"
-      : /timeout|abort/i.test(msg)
-        ? "SUPPLIER_TIMEOUT"
-        : "SUPPLIER_UNREACHABLE";
-    throw err;
-  }
-
-  // Stream response with strict byte limit to prevent OOM / oversized payload DoS.
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  if (response.body) {
-    const reader = response.body.getReader();
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (value) {
-          total += value.byteLength;
-          if (total > maxBytes) {
-            await reader.cancel().catch(() => {});
-            const err = new Error(`RESPONSE_TOO_LARGE: supplier response exceeded ${maxBytes} bytes`);
-            (err as Error & { code?: string }).code = "RESPONSE_TOO_LARGE";
-            throw err;
-          }
-          chunks.push(value);
-        }
-      }
-    } finally {
-      reader.releaseLock();
+  // Connection-level address pinning: the socket connects strictly to the
+  // validated IP address without re-querying DNS, closing the TOCTOU DNS
+  // rebinding window while preserving TLS SNI and certificate verification.
+  const pinnedLookup = (
+    _hostname: string,
+    opts: unknown,
+    cb?: (err: NodeJS.ErrnoException | null, address: string | Array<{ address: string; family: number }>, family?: number) => void,
+  ) => {
+    const callback = typeof opts === "function" ? (opts as typeof cb) : cb;
+    const all = typeof opts === "object" && opts !== null && (opts as { all?: boolean }).all === true;
+    if (isPrivateOrReservedIp(pinnedIp) && !(allowLoopback && (pinnedIp === "127.0.0.1" || pinnedIp === "::1"))) {
+      callback?.(Object.assign(new Error(`SSRF_PINNED_IP_REJECTED: ${pinnedIp}`), { code: "SSRF_PINNED_IP_REJECTED" }), "");
+      return;
     }
-  }
+    if (all) {
+      callback?.(null, [{ address: pinnedIp, family: pinnedFam }]);
+    } else {
+      callback?.(null, pinnedIp, pinnedFam);
+    }
+  };
+
+  const isHttps = check.url.protocol === "https:";
+  const transport = isHttps ? https : http;
+
+  const result = await new Promise<{ status: number; headers: Record<string, string>; bodyBytes: Buffer; contentType: string | null }>((resolve, reject) => {
+    let settled = false;
+    const doneErr = (code: string, message: string) => {
+      if (settled) return;
+      settled = true;
+      const err = new Error(`${code}: ${message}`);
+      (err as Error & { code?: string }).code = code;
+      reject(err);
+    };
+
+    const req = transport.request(
+      {
+        protocol: check.url.protocol,
+        hostname: check.url.hostname,
+        port: check.url.port || (isHttps ? 443 : 80),
+        path: `${check.url.pathname}${check.url.search}`,
+        method: params.method ?? "GET",
+        headers: { Host: check.url.host, ...(params.headers ?? {}) },
+        lookup: pinnedLookup as never,
+        ...(isHttps ? { servername: check.url.hostname, rejectUnauthorized: true } : {}),
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        if (status >= 300 && status < 400) {
+          res.resume();
+          req.destroy();
+          doneErr("REDIRECT_BLOCKED", `supplier attempted an unauthorized HTTP ${status} redirect`);
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let total = 0;
+        res.on("data", (chunk: Buffer) => {
+          total += chunk.byteLength;
+          if (total > maxBytes) {
+            res.destroy();
+            req.destroy();
+            doneErr("RESPONSE_TOO_LARGE", `supplier response exceeded ${maxBytes} bytes`);
+            return;
+          }
+          chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        });
+        res.on("end", () => {
+          if (settled) return;
+          settled = true;
+          const headersObj: Record<string, string> = {};
+          for (const [k, v] of Object.entries(res.headers)) {
+            if (v !== undefined) headersObj[k.toLowerCase()] = Array.isArray(v) ? v.join(", ") : v;
+          }
+          resolve({
+            status,
+            headers: headersObj,
+            bodyBytes: Buffer.concat(chunks),
+            contentType: headersObj["content-type"] ?? null,
+          });
+        });
+        res.on("error", (e) => doneErr("SUPPLIER_UNREACHABLE", e.message));
+      },
+    );
+
+    req.setTimeout(timeoutMs, () => {
+      req.destroy();
+      doneErr("SUPPLIER_TIMEOUT", `request exceeded ${timeoutMs}ms`);
+    });
+    req.on("error", (e) => {
+      const code = (e as NodeJS.ErrnoException).code;
+      doneErr(code === "SSRF_PINNED_IP_REJECTED" ? code : "SUPPLIER_UNREACHABLE", e.message);
+    });
+    req.end();
+  });
+
   const finishedMs = Date.now();
   const responseReceivedAt = new Date(finishedMs).toISOString();
-  const bodyBytes = Buffer.concat(chunks.map((c) => Buffer.from(c)));
-  const bodyText = bodyBytes.toString("utf8");
-  const headersObj: Record<string, string> = {};
-  response.headers.forEach((v, k) => {
-    headersObj[k.toLowerCase()] = v;
-  });
+  const bodyText = result.bodyBytes.toString("utf8");
   return {
-    status: response.status,
-    headers: headersObj,
-    bodyBytes,
+    status: result.status,
+    headers: result.headers,
+    bodyBytes: result.bodyBytes,
     bodyText,
-    responseDigest: sha256Hex(bodyBytes),
+    responseDigest: sha256Hex(result.bodyBytes),
     latencyMs: Math.max(0, finishedMs - startedMs),
     requestStartedAt,
     responseReceivedAt,
-    contentType: response.headers.get("content-type"),
+    contentType: result.contentType,
     securityInspection: inspectUntrustedSupplierContent(bodyText),
+    pinnedAddress: pinnedIp,
   };
 }

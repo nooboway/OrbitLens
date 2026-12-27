@@ -1,0 +1,39 @@
+{
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900,
+      "homeOverflow": false,
+      "demoOverflow": false
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "homeOverflow": false,
+      "demoOverflow": false
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "homeOverflow": false,
+      "demoOverflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "homeOverflow": false,
+      "demoOverflow": false
+    },
+    {
+      "width": 360,
+      "height": 800,
+      "homeOverflow": false,
+      "demoOverflow": false
+    }
+  ],
+  "timingsMs": {
+    "homepageLoad": 1432,
+    "experimentInteractive": 227,
+    "sorobanLiveVerify": 1380
+  }
+}

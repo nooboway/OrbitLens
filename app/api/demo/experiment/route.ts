@@ -1,4 +1,5 @@
 import { runCollectiveDemo, DEMO_WORKLOADS, type DemoWorkloadId, type DemoScenario } from "../../../orbit-lib/collective-demo.ts";
+import { buildExperimentStream, type StressScenarioId } from "../../../orbit-lib/experiment-stream.ts";
 import { FixedWindowRateLimiter } from "../../../orbit-lib/rate-limit.ts";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,32 @@ export async function POST(req: Request) {
   if (!["honest", "untrusted", "sybil", "stale", "degrading"].includes(scenario)) return Response.json({ error: "Unknown scenario" }, { status: 400, headers: NO_STORE });
   const maxAgeSeconds = body.maxAgeSeconds == null ? 3600 : Number(body.maxAgeSeconds);
   if (!Number.isFinite(maxAgeSeconds) || maxAgeSeconds < 60 || maxAgeSeconds > 86400) return Response.json({ error: "maxAgeSeconds must be 60..86400" }, { status: 400, headers: NO_STORE });
+  const scenarioIdRaw = typeof body.scenarioId === "string" ? body.scenarioId : null;
+  const validStress: StressScenarioId[] = [
+    "unreliable_supplier",
+    "reputation_manipulation",
+    "expired_intelligence",
+    "tampered_evidence",
+    "revoked_attestation",
+    "reliable_cheapest",
+  ];
+  const scenarioId = scenarioIdRaw && validStress.includes(scenarioIdRaw as StressScenarioId) ? (scenarioIdRaw as StressScenarioId) : undefined;
   try {
+    if (body.includeStream === true || scenarioId) {
+      const stream = buildExperimentStream({
+        scenarioId,
+        workload: body.workload ? workload : undefined,
+        agents,
+        includeShared: body.includeShared !== undefined ? body.includeShared !== false : undefined,
+        maxAgeSeconds,
+        simulateDuplicate: body.simulateDuplicate === true,
+        scenarioOverride: body.scenario ? scenario : undefined,
+      });
+      return Response.json({ ...stream.benchmark, stream }, { headers: NO_STORE });
+    }
     const result = runCollectiveDemo({ workload, agents, scenario, includeShared: body.includeShared !== false, simulateDuplicate: body.simulateDuplicate === true, maxAgeSeconds });
     return Response.json(result, { headers: NO_STORE });
-  } catch (e) {
+  } catch {
     return Response.json({ error: "Demo simulation failed" }, { status: 500, headers: NO_STORE });
   }
 }
