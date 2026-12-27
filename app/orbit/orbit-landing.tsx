@@ -29,14 +29,15 @@ export default function OrbitLanding() {
             <Mark /> Orbit
           </Link>
           <nav className="o-nav" aria-label="Primary">
+            <Link href="/demo">Experiment</Link>
             <a href="#how">How it works</a>
             <a href="#economics">Economics</a>
             <a href="#evidence">Evidence</a>
+            <Link href="/orbit">Workspace</Link>
             <Link href="/explorer">Payment archive</Link>
-            <Link href="/about">About the team</Link>
           </nav>
-          <Link href="/orbit" className="o-btn">
-            Open Orbit
+          <Link href="/demo" className="o-btn">
+            Run experiment
           </Link>
         </div>
       </header>
@@ -45,20 +46,20 @@ export default function OrbitLanding() {
         <section className="o-hero">
           <div className="o-wrap o-hero-grid">
             <div>
-              <h1>Procurement intelligence for autonomous agents.</h1>
+              <h1>Why should a thousand AI agents pay to learn the same thing?</h1>
               <p className="o-lede">
-                Orbit helps agents and organizations decide what to buy, which supplier to use, how much to spend and whether the purchased service delivered an acceptable outcome. It optimizes the total cost of getting the job done, not the headline price of a call.
+                Orbit turns verified purchases into collective procurement intelligence. When one agent verifies that a supplier delivered an acceptable result on Stellar, compatible agents can reuse that evidence instead of paying to evaluate the same supplier again. What one agent learns, every agent benefits from.
               </p>
               <div className="o-actions">
-                <Link href="/orbit" className="o-btn">
+                <Link href="/demo" className="o-btn">
+                  Run experiment
+                </Link>
+                <Link href="/orbit" className="o-btn secondary">
                   Open the procurement workspace
                 </Link>
-                <a href="#how" className="o-btn secondary">
-                  See how a decision is made
-                </a>
               </div>
               <p className="o-fine" style={{ marginTop: 18 }}>
-                Built on Stellar x402 and MPP settlement evidence. No wallet custody. No invented supplier scores.
+                Stellar settlement evidence + server-side delivery validation. Collective evidence is scoped, fresh, deduplicated and provenance-labelled. No wallet custody. No invented supplier scores.
               </p>
             </div>
             <aside className="o-card o-example" id="economics" aria-labelledby="example-title">

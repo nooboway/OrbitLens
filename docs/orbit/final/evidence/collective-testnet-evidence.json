@@ -1,0 +1,309 @@
+{
+  "mode": "controlled_testnet",
+  "startedAt": "2026-12-26T12:08:24.531Z",
+  "network": "stellar:testnet",
+  "expenditure": "disposable friendbot testnet XLM only; no mainnet funds",
+  "note": "Controlled team testnet merchant; both supplier labels share the same team merchant wallet. Multiple agent identities are distinct actors/organizations but not independent external market suppliers. Response bytes are client-submitted then server-validated (not independently server-observed origin).",
+  "cases": [
+    {
+      "label": "Agent A · Budget Forecast · settled MPP payment · invalid delivery · shared",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "supplierId": "budget-forecast",
+      "supplierName": "Budget Forecast (controlled)",
+      "protocol": "mpp",
+      "scenario": "invalid",
+      "requisitionId": "fd516b4f-c7c3-47ed-bfc3-ab5127fb9c28",
+      "orderId": "50243744-7631-4cc2-a507-3b940c7489dc",
+      "attemptId": "6012613e-076b-4727-b438-0e97659c20cb",
+      "trace": "e4dc49d8-6143-4e8a-9d79-a355595a6cb9",
+      "transaction": "39df603d7cf9d89cbce2623c57fbee391d9a69235631d965e125d2ff978c9361",
+      "ledger": 6452634,
+      "status": "SUCCESS",
+      "acceptance": "invalid",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "merchantAttested": true,
+      "serverObserved": false,
+      "responseOrigin": "client_submitted_material_server_validated",
+      "shared": true,
+      "sharedReason": "SERVER_VALIDATED authoritative + settlement verified + opt-in",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/39df603d7cf9d89cbce2623c57fbee391d9a69235631d965e125d2ff978c9361"
+    },
+    {
+      "label": "Agent A · Budget Forecast · second invalid delivery · shared",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "supplierId": "budget-forecast",
+      "supplierName": "Budget Forecast (controlled)",
+      "protocol": "mpp",
+      "scenario": "invalid",
+      "requisitionId": "328991f3-90d4-4d9b-87fd-b7b0a41ae01b",
+      "orderId": "95c0bd4e-155b-4bb2-8cef-d882dfbda444",
+      "attemptId": "63771ba0-e15c-48fa-bbe7-4cfc12f8bb23",
+      "trace": "90215526-363a-46fc-95a8-d24510bd7ef4",
+      "transaction": "f222aed5add2db624fe6b41f48a95d115ef0d24fdc8597b3b8e38aedebd41d67",
+      "ledger": 6452638,
+      "status": "SUCCESS",
+      "acceptance": "invalid",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "merchantAttested": true,
+      "serverObserved": false,
+      "responseOrigin": "client_submitted_material_server_validated",
+      "shared": true,
+      "sharedReason": "SERVER_VALIDATED authoritative + settlement verified + opt-in",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f222aed5add2db624fe6b41f48a95d115ef0d24fdc8597b3b8e38aedebd41d67"
+    },
+    {
+      "label": "Agent A · Northstar Forecast · x402 accepted · shared",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "supplierId": "northstar-forecast",
+      "supplierName": "Northstar Forecast (controlled)",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "1462196c-b5e5-4d34-b88a-db1524a13fbd",
+      "orderId": "fd7c6ace-dd2a-4d6e-9aba-79f9d4462746",
+      "attemptId": "15961a06-bb0e-4a51-a16c-c490b978a416",
+      "trace": "ef614489-de77-4dc3-94f2-3c8fedb38047",
+      "transaction": "028681c8c0e377fab8afb6694fb1815ee3916f77f9c5dbbc8c69f2069c13f666",
+      "ledger": 6452642,
+      "status": "SUCCESS",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "merchantAttested": true,
+      "serverObserved": false,
+      "responseOrigin": "client_submitted_material_server_validated",
+      "shared": true,
+      "sharedReason": "SERVER_VALIDATED authoritative + settlement verified + opt-in",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/028681c8c0e377fab8afb6694fb1815ee3916f77f9c5dbbc8c69f2069c13f666"
+    },
+    {
+      "label": "Agent A · Northstar Forecast · second x402 accepted · shared",
+      "buyerOrg": "org-alpha",
+      "agent": "agent-alpha",
+      "supplierId": "northstar-forecast",
+      "supplierName": "Northstar Forecast (controlled)",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "23b8de3e-25b6-40b7-8c06-c28de6df5bca",
+      "orderId": "faddb777-7b02-4cfc-b6d0-63802e5bd5d6",
+      "attemptId": "dae0727a-1c97-47ae-ae7d-ff9deed486f5",
+      "trace": "64f0eb7c-e83e-4bb8-88db-f090ec2d602b",
+      "transaction": "8a8257d42942f55227df9225ba95906f075e5fdf9763df66231fcbb8420e0fc2",
+      "ledger": 6452646,
+      "status": "SUCCESS",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "merchantAttested": true,
+      "serverObserved": false,
+      "responseOrigin": "client_submitted_material_server_validated",
+      "shared": true,
+      "sharedReason": "SERVER_VALIDATED authoritative + settlement verified + opt-in",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8a8257d42942f55227df9225ba95906f075e5fdf9763df66231fcbb8420e0fc2"
+    },
+    {
+      "label": "Agent B · Northstar Forecast · x402 accepted using shared evidence · contributes new observation",
+      "buyerOrg": "org-beta",
+      "agent": "agent-beta",
+      "supplierId": "northstar-forecast",
+      "supplierName": "Northstar Forecast (controlled)",
+      "protocol": "x402",
+      "scenario": "forecast",
+      "requisitionId": "c759d39e-8eda-42f6-a9a5-9869f87b9726",
+      "orderId": "7bd65dfb-d13f-4008-8f00-94ee9442a020",
+      "attemptId": "b906fee2-b3e4-437f-9a81-384d89d565ba",
+      "trace": "c76f4cc2-9c4e-4584-a507-768f8624bf9c",
+      "transaction": "3967b13826b9be774435e4af75d53e73d191b2df4db699bb077e795f3877c02c",
+      "ledger": 6452650,
+      "status": "SUCCESS",
+      "acceptance": "acceptable",
+      "provenance": "SERVER_VALIDATED",
+      "authoritative": true,
+      "merchantAttested": true,
+      "serverObserved": false,
+      "responseOrigin": "client_submitted_material_server_validated",
+      "shared": true,
+      "sharedReason": "SERVER_VALIDATED authoritative + settlement verified + opt-in",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3967b13826b9be774435e4af75d53e73d191b2df4db699bb077e795f3877c02c"
+    }
+  ],
+  "checks": [
+    {
+      "name": "disposable testnet accounts funded via friendbot",
+      "ok": true,
+      "detail": {
+        "recipient": "GBN6CZFZJGU6DBY2AC4I2JWC6AY2ZXJD5MIIERRKUQ4ZWYJHFGMC7H7E"
+      }
+    },
+    {
+      "name": "isolated database, collector, controlled merchant and Orbit app started",
+      "ok": true
+    },
+    {
+      "name": "Agent A · Budget Forecast · settled MPP payment · invalid delivery · shared",
+      "ok": true,
+      "detail": {
+        "tx": "39df603d7cf9d89cbce2623c57fbee391d9a69235631d965e125d2ff978c9361",
+        "ledger": 6452634,
+        "acceptance": "invalid",
+        "shared": true
+      }
+    },
+    {
+      "name": "Agent A · Budget Forecast · second invalid delivery · shared",
+      "ok": true,
+      "detail": {
+        "tx": "f222aed5add2db624fe6b41f48a95d115ef0d24fdc8597b3b8e38aedebd41d67",
+        "ledger": 6452638,
+        "acceptance": "invalid",
+        "shared": true
+      }
+    },
+    {
+      "name": "Agent A · Northstar Forecast · x402 accepted · shared",
+      "ok": true,
+      "detail": {
+        "tx": "028681c8c0e377fab8afb6694fb1815ee3916f77f9c5dbbc8c69f2069c13f666",
+        "ledger": 6452642,
+        "acceptance": "acceptable",
+        "shared": true
+      }
+    },
+    {
+      "name": "Agent A · Northstar Forecast · second x402 accepted · shared",
+      "ok": true,
+      "detail": {
+        "tx": "8a8257d42942f55227df9225ba95906f075e5fdf9763df66231fcbb8420e0fc2",
+        "ledger": 6452646,
+        "acceptance": "acceptable",
+        "shared": true
+      }
+    },
+    {
+      "name": "Agent B cold start without shared evidence abstains",
+      "ok": true,
+      "detail": {
+        "status": "INSUFFICIENT_EVIDENCE"
+      }
+    },
+    {
+      "name": "Agent B retrieves Agent A's shared verified evidence and recommends Northstar with explanation",
+      "ok": true,
+      "detail": {
+        "matched": 4,
+        "contributors": 1,
+        "explanation": "Collective intelligence: 2 acceptable, 0 invalid, 0 unknown from 2 fresh verified shared observation(s) contributed by 1 pseudonymous contributor(s); own authoritative evidence: 0 acceptable / 0 invalid."
+      }
+    },
+    {
+      "name": "Agent B · Northstar Forecast · x402 accepted using shared evidence · contributes new observation",
+      "ok": true,
+      "detail": {
+        "tx": "3967b13826b9be774435e4af75d53e73d191b2df4db699bb077e795f3877c02c",
+        "ledger": 6452650,
+        "acceptance": "acceptable",
+        "shared": true
+      }
+    }
+  ],
+  "accounts": {
+    "payer": "GAHE2G7RYYY7FZI5MVRJQTCNDM7ONGPUKEFE7PY6E3JVDKLSBQ5AV44U",
+    "recipient": "GBN6CZFZJGU6DBY2AC4I2JWC6AY2ZXJD5MIIERRKUQ4ZWYJHFGMC7H7E",
+    "note": "disposable testnet accounts; secret keys used in-process only and not saved"
+  },
+  "decisions": {
+    "coldStartWithoutShared": {
+      "status": "INSUFFICIENT_EVIDENCE",
+      "outcome": "INSUFFICIENT_EVIDENCE"
+    },
+    "withShared": {
+      "status": "RECOMMENDED",
+      "outcome": "RECOMMENDED",
+      "recommendedOfferId": "offer-northstar-reliable",
+      "sharedIntelligence": {
+        "observationsMatched": 4,
+        "contributors": 1,
+        "criteriaHash": "5d2439c688980c015f731e97fb543639f8b9515af1648989b3a00ce80986386e",
+        "countsBySupplier": {
+          "northstar-forecast": {
+            "acceptable": 2,
+            "invalid": 0,
+            "unknown": 0,
+            "observations": 2,
+            "contributors": 1,
+            "newestObservedAt": "Sat Dec 26 2026 05:08:10 GMT-0700 (Mountain Standard Time)",
+            "oldestObservedAt": "2026-12-26T12:07:50.000Z"
+          },
+          "budget-forecast": {
+            "acceptable": 0,
+            "invalid": 2,
+            "unknown": 0,
+            "observations": 2,
+            "contributors": 1,
+            "newestObservedAt": "Sat Dec 26 2026 05:07:30 GMT-0700 (Mountain Standard Time)",
+            "oldestObservedAt": "2026-12-26T12:07:10.000Z"
+          }
+        }
+      },
+      "explanation": "Collective intelligence: 2 acceptable, 0 invalid, 0 unknown from 2 fresh verified shared observation(s) contributed by 1 pseudonymous contributor(s); own authoritative evidence: 0 acceptable / 0 invalid."
+    }
+  },
+  "sharedSummary": [
+    {
+      "supplierId": "northstar-forecast",
+      "capabilityId": "weather.current",
+      "validatorId": "weather-json-v1",
+      "criteriaHash": "5d2439c688980c015f731e97fb543639f8b9515af1648989b3a00ce80986386e",
+      "network": "stellar:testnet",
+      "protocol": "x402",
+      "nAcceptable": 3,
+      "nInvalid": 0,
+      "nUnknown": 0,
+      "contributors": 2,
+      "observations": 3,
+      "newestObservedAt": "Sat Dec 26 2026 05:08:30 GMT-0700 (Mountain Standard Time)",
+      "oldestObservedAt": "2026-12-26T12:07:50.000Z"
+    },
+    {
+      "supplierId": "budget-forecast",
+      "capabilityId": "weather.current",
+      "validatorId": "weather-json-v1",
+      "criteriaHash": "5d2439c688980c015f731e97fb543639f8b9515af1648989b3a00ce80986386e",
+      "network": "stellar:testnet",
+      "protocol": "mpp",
+      "nAcceptable": 0,
+      "nInvalid": 2,
+      "nUnknown": 0,
+      "contributors": 1,
+      "observations": 2,
+      "newestObservedAt": "Sat Dec 26 2026 05:07:30 GMT-0700 (Mountain Standard Time)",
+      "oldestObservedAt": "2026-12-26T12:07:10.000Z"
+    }
+  ],
+  "sharedStaleExcluded": 0,
+  "summary": {
+    "purchases": 5,
+    "accepted": 3,
+    "invalid": 2,
+    "sharedObservations": 5,
+    "contributors": 2,
+    "protocols": [
+      "mpp",
+      "x402"
+    ],
+    "ledgerRange": [
+      6452634,
+      6452650
+    ]
+  },
+  "learningStep": "Agent A (org-alpha) paid for 4 controlled testnet purchases: Budget Forecast settled but failed delivery twice (MPP); Northstar Forecast delivered twice acceptably (x402). All 4 verified observations entered shared intelligence. Agent B (org-beta) started with no history: without shared evidence it returned INSUFFICIENT_EVIDENCE; with shared evidence it retrieved the 4 observations (1 contributor) and Orbit recommended Northstar Forecast (2 acceptable, 0 invalid vs Budget 0 acceptable, 2 invalid), explaining the shared counts. Agent B then purchased Northstar via x402; its verified observation became the 5th shared observation.",
+  "ledgerRange": [
+    6452634,
+    6452650
+  ],
+  "finishedAt": "2026-12-26T12:10:31.768Z"
+}

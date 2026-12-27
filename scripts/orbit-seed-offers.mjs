@@ -17,6 +17,7 @@ await db.connect();
 try {
   await db.query(readFileSync("migrations/003.sql", "utf8"));
   await db.query(readFileSync("migrations/004.sql", "utf8"));
+  await db.query(readFileSync("migrations/005.sql", "utf8"));
   for (const o of offers) {
     await db.query(
       `INSERT INTO orbit.procurement_offers(id,supplier_id,supplier_name,origin,capability_id,acceptance_validator_id,method,route,description,price_micro,fees_micro,network,protocol,asset,recipient,source,refund_terms,active,metadata)

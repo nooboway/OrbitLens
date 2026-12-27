@@ -33,6 +33,8 @@ export interface ProcurementPolicy {
   dailyBudgetMicros?: Micros;
   maxPerPurchaseMicros?: Micros;
   dailySupplierBudgetMicros?: Micros;
+  /** Freshness window for opt-in cross-organization shared observations (seconds). */
+  sharedEvidenceMaxAgeSeconds?: number;
 }
 
 export interface PurchaseRequisition {

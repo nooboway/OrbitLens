@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-26T12:19:51.408Z",
+  "video": {
+    "duration": 63.789667,
+    "w": 1280,
+    "h": 800,
+    "mime": "video/mp4"
+  },
+  "downloads": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review",
+  "files": [
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/evidence/collective-testnet-evidence.json",
+      "bytes": 12672
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/evidence/final-economic-evaluation.json",
+      "bytes": 197152
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Competitive-Differentiation.md",
+      "bytes": 5325
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Economic-Evaluation.md",
+      "bytes": 5153
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Final-Acceptance.md",
+      "bytes": 5551
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Interactive-Demo.mp4",
+      "bytes": 15881263
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Submission-Draft.md",
+      "bytes": 6734
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/Orbit-Visual-Review.pdf",
+      "bytes": 3009681
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/01-landing-final-desktop.png",
+      "bytes": 543620
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/02-demo-results-desktop.png",
+      "bytes": 991604
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/03-demo-integrity-untrusted-desktop.png",
+      "bytes": 1009384
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/04-demo-stellar-evidence-desktop.png",
+      "bytes": 255429
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/05-demo-mobile.png",
+      "bytes": 965535
+    },
+    {
+      "path": "C:/Users/dev/Downloads/Orbit-Final-Competitive-Review/screenshots/06-landing-final-mobile.png",
+      "bytes": 495030
+    }
+  ]
+}

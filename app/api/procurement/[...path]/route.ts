@@ -8,6 +8,7 @@ import {
   assertMicros,
   computeRealizedSavings,
   projectedSavingsVsBaseline,
+  stableStringify,
   ALGORITHM_VERSION,
   type PurchaseRequisition,
   type SupplierOffer,
@@ -72,6 +73,43 @@ async function audit(client: pg.PoolClient | pg.Pool, orgId: string, entityType:
     "INSERT INTO orbit.procurement_audit(org_id,entity_type,entity_id,event_type,actor_id,payload) VALUES($1,$2,$3,$4,$5,$6)",
     [orgId, entityType, entityId, eventType, actorId, JSON.stringify(payload ?? {})],
   );
+}
+
+const criteriaDigest = (criteria: unknown) => digest(stableStringify(criteria));
+const contributorPseudonym = (orgId: string, actorName: string) => `anon_${digest(`${orgId}|${actorName}`).slice(0, 16)}`;
+const observedIso = (value: unknown): string => {
+  const t = typeof value === "string" || value instanceof Date ? Date.parse(String(value)) : NaN;
+  return Number.isFinite(t) ? new Date(t).toISOString() : new Date().toISOString();
+};
+
+async function insertSharedObservation(db: pg.Pool | pg.PoolClient, p: {
+  contributorOrg: string; contributorPseudonym: string; sourceOrderId: string; sourceAttemptId: string;
+  supplierId: string; capabilityId: string; validatorId: string; validatorVersion: string | null;
+  criteriaHash: string; network: string; protocol: string; priceMicros: string; settlementTxHash: string;
+  acceptance: "acceptable" | "invalid" | "unknown"; observedAt: string; requestDigest: string | null; responseDigest: string | null;
+}): Promise<{ shared: boolean; id?: string; evidenceDigest: string; duplicate?: boolean; reason?: string }> {
+  const evidenceDigest = digest(stableStringify({
+    settlementTxHash: p.settlementTxHash, supplierId: p.supplierId, capabilityId: p.capabilityId,
+    validatorId: p.validatorId, validatorVersion: p.validatorVersion, criteriaHash: p.criteriaHash,
+    network: p.network, protocol: p.protocol, priceMicros: p.priceMicros, acceptance: p.acceptance,
+    contributorPseudonym: p.contributorPseudonym, observedAt: p.observedAt,
+  }));
+  const id = randomUUID();
+  const res = await db.query(
+    `INSERT INTO orbit.procurement_shared_observations
+      (id,contributor_org,contributor_pseudonym,source_order_id,source_attempt_id,supplier_id,capability_id,validator_id,validator_version,criteria_hash,network,protocol,price_micro,settlement_tx_hash,acceptance,provenance,authoritative,simulated,observed_at,request_digest,response_digest,evidence_digest)
+     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,'SERVER_VALIDATED',true,false,$16,$17,$18,$19)
+     ON CONFLICT DO NOTHING RETURNING id`,
+    [id, p.contributorOrg, p.contributorPseudonym, p.sourceOrderId, p.sourceAttemptId, p.supplierId, p.capabilityId,
+     p.validatorId, p.validatorVersion, p.criteriaHash, p.network, p.protocol, p.priceMicros, p.settlementTxHash,
+     p.acceptance, p.observedAt, p.requestDigest, p.responseDigest, evidenceDigest],
+  );
+  if (res.rows.length) return { shared: true, id, evidenceDigest };
+  const existing = await db.query(
+    "SELECT id FROM orbit.procurement_shared_observations WHERE settlement_tx_hash=$1 OR evidence_digest=$2 LIMIT 1",
+    [p.settlementTxHash, evidenceDigest],
+  );
+  return { shared: false, duplicate: true, reason: "DUPLICATE_EVIDENCE", evidenceDigest, id: existing.rows[0]?.id };
 }
 
 function dbOffer(row: Json): SupplierOffer {
@@ -304,13 +342,87 @@ async function handle(req: Request) {
       }
       const perfRes = await pool!.query("SELECT * FROM orbit.procurement_performance WHERE org_id=$1 AND capability_id=$2", [actor.org_id, reqObj.capabilityId]);
       // Only server-validated, authoritative outcomes feed outcome-adjusted ranking.
-      const performance: SupplierPerformance[] = perfRes.rows.map((p) => ({
-        supplierId: p.supplier_id, capabilityId: p.capability_id,
-        nAcceptable: Number(p.n_validated_acceptable ?? 0), nInvalid: Number(p.n_validated_invalid ?? 0),
-        nUnknown: Number(p.n_validated_unknown ?? 0), nSettlementFailed: Number(p.n_validated_settlement_failed ?? 0),
-        confirmedRefundMicros: String(p.confirmed_refund_micro ?? "0"), updatedAt: p.updated_at?.toISOString?.() ?? undefined,
-      }));
+      const ownBySupplier = new Map<string, { nAcceptable: number; nInvalid: number; nUnknown: number; nSettlementFailed: number; refund: string; updatedAt?: string }>();
+      for (const p of perfRes.rows) {
+        ownBySupplier.set(String(p.supplier_id), {
+          nAcceptable: Number(p.n_validated_acceptable ?? 0), nInvalid: Number(p.n_validated_invalid ?? 0),
+          nUnknown: Number(p.n_validated_unknown ?? 0), nSettlementFailed: Number(p.n_validated_settlement_failed ?? 0),
+          refund: String(p.confirmed_refund_micro ?? "0"), updatedAt: p.updated_at?.toISOString?.() ?? undefined,
+        });
+      }
+      const useShared = body.useSharedEvidence !== false;
+      const criteriaHash = criteriaDigest(reqObj.acceptanceCriteria);
+      const maxAgeSeconds = Math.min(2_592_000, Math.max(60, Math.trunc(Number(body.sharedEvidenceMaxAgeSeconds ?? reqObj.policy.sharedEvidenceMaxAgeSeconds ?? 86_400))));
+      const cutoffIso = new Date(Date.now() - maxAgeSeconds * 1000).toISOString();
+      let sharedRows: Json[] = [];
+      let staleExcluded = 0;
+      if (useShared) {
+        const sr = await pool!.query(
+          "SELECT * FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at >= $5 ORDER BY observed_at DESC LIMIT 1000",
+          [actor.org_id, reqObj.capabilityId, reqObj.acceptanceCriteria.validatorId, criteriaHash, cutoffIso],
+        );
+        sharedRows = sr.rows.filter((r) => reqObj.policy.allowedNetworks.includes(String(r.network)) && reqObj.policy.allowedProtocols.includes(String(r.protocol)));
+        const staleRes = await pool!.query(
+          "SELECT COUNT(*)::int AS n FROM orbit.procurement_shared_observations WHERE contributor_org<>$1 AND capability_id=$2 AND validator_id=$3 AND criteria_hash=$4 AND observed_at < $5",
+          [actor.org_id, reqObj.capabilityId, reqObj.acceptanceCriteria.validatorId, criteriaHash, cutoffIso],
+        );
+        staleExcluded = Number(staleRes.rows[0]?.n ?? 0);
+      }
+      type SharedAgg = { nAcceptable: number; nInvalid: number; nUnknown: number; refs: string[]; contributors: Set<string>; newest: string; oldest: string; rows: Json[] };
+      const sharedBySupplier = new Map<string, SharedAgg>();
+      for (const r of sharedRows) {
+        const sid = String(r.supplier_id);
+        const agg = sharedBySupplier.get(sid) ?? { nAcceptable: 0, nInvalid: 0, nUnknown: 0, refs: [], contributors: new Set<string>(), newest: String(r.observed_at), oldest: String(r.observed_at), rows: [] };
+        if (r.acceptance === "acceptable") agg.nAcceptable++; else if (r.acceptance === "invalid") agg.nInvalid++; else agg.nUnknown++;
+        agg.contributors.add(String(r.contributor_pseudonym));
+        agg.refs.push(`shared:${String(r.id)}`);
+        agg.rows.push(r);
+        const obs = observedIso(r.observed_at);
+        if (obs > agg.newest) agg.newest = obs;
+        if (obs < agg.oldest) agg.oldest = obs;
+        sharedBySupplier.set(sid, agg);
+      }
+      const supplierIds = new Set([...ownBySupplier.keys(), ...sharedBySupplier.keys()]);
+      const performance: SupplierPerformance[] = [];
+      for (const sid of supplierIds) {
+        const own = ownBySupplier.get(sid);
+        const sh = sharedBySupplier.get(sid);
+        performance.push({
+          supplierId: sid, capabilityId: reqObj.capabilityId,
+          nAcceptable: (own?.nAcceptable ?? 0) + (sh?.nAcceptable ?? 0),
+          nInvalid: (own?.nInvalid ?? 0) + (sh?.nInvalid ?? 0),
+          nUnknown: (own?.nUnknown ?? 0) + (sh?.nUnknown ?? 0),
+          nSettlementFailed: own?.nSettlementFailed ?? 0,
+          confirmedRefundMicros: own?.refund ?? "0",
+          evidenceRefs: sh ? sh.refs.slice(0, 50) : [],
+          updatedAt: own?.updatedAt,
+        });
+      }
       const decision = evaluateOffers({ requisition: reqObj, offers, performance });
+      const sharedObservations = [...sharedBySupplier.values()].flatMap((a) => a.rows.slice(0, 25).map((r) => ({
+        id: r.id, supplierId: r.supplier_id, contributorPseudonym: r.contributor_pseudonym,
+        acceptance: r.acceptance, observedAt: observedIso(r.observed_at), priceMicros: String(r.price_micro),
+        network: r.network, protocol: r.protocol, validatorId: r.validator_id, validatorVersion: r.validator_version,
+        criteriaHash: r.criteria_hash, settlementTxHash: r.settlement_tx_hash, evidenceDigest: r.evidence_digest,
+        requestDigest: r.request_digest, responseDigest: r.response_digest,
+        provenance: "SERVER_VALIDATED", authoritative: true, simulated: false,
+        relevance: "same capability, validator, acceptance criteria hash, allowed network/protocol, within freshness window",
+      })));
+      const sharedIntelligence: Json = {
+        enabled: useShared, maxAgeSeconds, criteriaHash, validatorId: reqObj.acceptanceCriteria.validatorId,
+        observationsMatched: sharedRows.length, contributors: new Set(sharedRows.map((r) => String(r.contributor_pseudonym))).size,
+        staleExcluded, countsBySupplier: Object.fromEntries([...sharedBySupplier.entries()].map(([sid, a]) => [sid, { acceptable: a.nAcceptable, invalid: a.nInvalid, unknown: a.nUnknown, observations: a.rows.length, contributors: a.contributors.size, newestObservedAt: a.newest, oldestObservedAt: a.oldest }])),
+        observations: sharedObservations,
+        ownAuthoritativePerformance: Object.fromEntries([...ownBySupplier.entries()].map(([sid, o]) => [sid, { acceptable: o.nAcceptable, invalid: o.nInvalid, unknown: o.nUnknown, settlementFailed: o.nSettlementFailed }])),
+        weighting: "Own authoritative outcomes + fresh verified shared observations from other organizations are summed equally per observation; duplicate settlement transactions cannot be counted twice (global unique shared settlement hash and per-order tx uniqueness); own org shared rows excluded here to avoid double counting.",
+        exclusions: ["Different capability/validator/acceptance criteria hash", "Different network/protocol than policy allows", "Stale observations older than maxAgeSeconds", "Caller-asserted/merchant-only/simulated/unverified observations", "Own organization's shared observations (already in own performance)"],
+        trustModel: "Authenticated operator-provisioned contributors; server-verified Stellar settlement and server-validated delivery required. Not Sybil-resistant: multiple orgs/actors can be created by same operator; pseudonyms are not proof of independent economic actors. Evidence digest establishes integrity/attribution scope, not truth of underlying observation.",
+      };
+      for (const c of decision.candidates) {
+        const sh = sharedBySupplier.get(c.supplierId);
+        if (sh) c.explanation.push(`Collective intelligence: ${sh.nAcceptable} acceptable, ${sh.nInvalid} invalid, ${sh.nUnknown} unknown from ${sh.rows.length} fresh verified shared observation(s) contributed by ${sh.contributors.size} pseudonymous contributor(s); own authoritative evidence: ${ownBySupplier.get(c.supplierId)?.nAcceptable ?? 0} acceptable / ${ownBySupplier.get(c.supplierId)?.nInvalid ?? 0} invalid.`);
+      }
+      (decision as unknown as Json).sharedIntelligence = sharedIntelligence;
       const db = await pool!.connect();
       try {
         await db.query("BEGIN");
@@ -318,10 +430,10 @@ async function handle(req: Request) {
           "UPDATE orbit.procurement_requisitions SET status='decided', decision=$3, decision_hash=$4, decision_id=$5, updated_at=now() WHERE id=$1 AND org_id=$2",
           [id, actor.org_id, JSON.stringify(decision), decision.inputsHash, decision.id],
         );
-        await audit(db, actor.org_id, "requisition", id, "decision_recorded", actor.id, { decisionId: decision.id, inputsHash: decision.inputsHash, outcome: decision.outcome, discovery });
+        await audit(db, actor.org_id, "requisition", id, "decision_recorded", actor.id, { decisionId: decision.id, inputsHash: decision.inputsHash, outcome: decision.outcome, discovery, sharedIntelligence: { enabled: useShared, observationsMatched: sharedRows.length, contributors: sharedIntelligence.contributors, staleExcluded } });
         await db.query("COMMIT");
       } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
-      return send({ decision, discovery });
+      return send({ decision, discovery, sharedIntelligence });
     }
 
     // ---------------- orders ----------------
@@ -746,13 +858,29 @@ async function handle(req: Request) {
            JSON.stringify({ savings, projected, algorithmVersion: decision.algorithmVersion, decisionId: decision.id, simulated, provenance, authoritative, validator: { id: validatorId, version: validatorVersion, criteriaVersion, passed: validationPassed }, note: "Projected values are estimates, not realized savings." })],
         );
         await audit(db, actor.org_id, "order", id, "attempt_outcome_recorded", actor.id, { attemptId: a.id, outcomeId, acceptance, provenance, authoritative, txHash: body.txHash, simulated, confirmedRefundMicros, merchantAttested, validatorId, validatorVersion, validationPassed });
+        let sharedObservation: { shared: boolean; id?: string; evidenceDigest?: string; duplicate?: boolean; reason?: string } | null = null;
+        if (body.shareToNetwork === true) {
+          if (authoritative && provenance === "SERVER_VALIDATED" && !simulated) {
+            sharedObservation = await insertSharedObservation(db, {
+              contributorOrg: actor.org_id, contributorPseudonym: contributorPseudonym(actor.org_id, actor.actor),
+              sourceOrderId: id, sourceAttemptId: a.id, supplierId, capabilityId: String(offer.capabilityId),
+              validatorId: String(validatorId ?? (criteria as Json)?.validatorId ?? ""), validatorVersion: validatorVersion ?? null,
+              criteriaHash: criteriaDigest(o.acceptance_criteria_snapshot), network: String(offer.network), protocol: String(offer.protocol),
+              priceMicros: attemptCost.toString(), settlementTxHash: txLower, acceptance,
+              observedAt: observedIso(evidence.closedAt), requestDigest, responseDigest,
+            });
+            await audit(db, actor.org_id, "order", id, "shared_observation_attempted", actor.id, { attemptId: a.id, ...sharedObservation });
+          } else {
+            sharedObservation = { shared: false, reason: "NOT_AUTHORITATIVE_SERVER_VALIDATED_OR_SIMULATED" };
+          }
+        }
         await db.query("COMMIT");
         return send({
           orderId: id, attemptId: a.id, outcomeId, orderStatus, acceptance, provenance, authoritative, simulated,
           validation: { passed: validationPassed, validatorId, validatorVersion, criteriaVersion, requestDigest, responseDigest, responseStatus, responseContentType, responseSize, latencyMs, excerpt, failures: validation.failures ?? [], checks: validation.checks ?? null },
           merchantAttested, merchantEvidence,
           settlement: { transaction: evidence.transaction, ledger: evidence.ledger, status: evidence.status, closedAt: evidence.closedAt },
-          savings, projected, refund: { confirmedRefundMicros },
+          savings, projected, refund: { confirmedRefundMicros }, sharedObservation,
         }, 201);
       } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
     }
@@ -827,6 +955,86 @@ async function handle(req: Request) {
         await db.query("COMMIT");
         return send({ orderId: id, baselineKind: kind, baselineOfferId, baselineCostMicros: baselineCost.toString(), baselineAcceptable, realized });
       } catch (e) { await db.query("ROLLBACK"); throw e; } finally { db.release(); }
+    }
+
+    // ---------------- collective purchasing intelligence ----------------
+    if (resource === "intelligence" && id === "contribute" && !action && req.method === "POST") {
+      let body: Json;
+      try { body = (await req.json()) as Json; } catch { return send({ error: "invalid JSON" }, 400); }
+      if (typeof body.orderId !== "string" || !uuidRe.test(body.orderId) || typeof body.attemptId !== "string" || !uuidRe.test(body.attemptId)) return send({ error: "orderId and attemptId (UUID) required" }, 400);
+      const res = await pool!.query(
+        `SELECT o.id AS order_id, o.org_id, o.offer_snapshot, o.acceptance_criteria_snapshot, a.id AS attempt_id, a.amount_micro,
+                out.acceptance, out.validation_provenance, out.authoritative, out.simulated, out.validator_id, out.validator_version,
+                out.request_digest, out.response_digest, out.settlement_tx_hash, out.evidence, out.created_at AS outcome_created_at
+         FROM orbit.procurement_orders o
+         JOIN orbit.procurement_outcomes out ON out.order_id=o.id
+         JOIN orbit.procurement_attempts a ON a.id=out.attempt_id
+         WHERE o.id=$1 AND o.org_id=$2 AND a.id=$3 LIMIT 1`,
+        [body.orderId, actor.org_id, body.attemptId],
+      );
+      if (!res.rows.length) return send({ error: "order outcome not found in organization" }, 404);
+      const row = res.rows[0] as Json;
+      if (row.authoritative !== true || row.validation_provenance !== "SERVER_VALIDATED" || row.simulated !== false) {
+        return send({ error: "only authoritative server-validated non-simulated outcomes may be shared", provenance: row.validation_provenance, authoritative: row.authoritative, simulated: row.simulated }, 409);
+      }
+      if (!row.settlement_tx_hash || !["acceptable", "invalid", "unknown"].includes(String(row.acceptance))) return send({ error: "outcome lacks verified settlement or valid acceptance" }, 409);
+      const offer = row.offer_snapshot as Json;
+      const criteria = row.acceptance_criteria_snapshot as Json;
+      const evidenceObj = isObj(row.evidence) ? row.evidence : {};
+      const shared = await insertSharedObservation(pool!, {
+        contributorOrg: actor.org_id, contributorPseudonym: contributorPseudonym(actor.org_id, actor.actor),
+        sourceOrderId: String(row.order_id), sourceAttemptId: String(row.attempt_id), supplierId: String(offer.supplierId),
+        capabilityId: String(offer.capabilityId), validatorId: String(row.validator_id ?? criteria.validatorId ?? ""), validatorVersion: row.validator_version == null ? null : String(row.validator_version),
+        criteriaHash: criteriaDigest(criteria), network: String(offer.network), protocol: String(offer.protocol),
+        priceMicros: String(row.amount_micro), settlementTxHash: String(row.settlement_tx_hash), acceptance: String(row.acceptance) as "acceptable" | "invalid" | "unknown",
+        observedAt: observedIso(evidenceObj.closedAt ?? row.outcome_created_at), requestDigest: row.request_digest == null ? null : String(row.request_digest), responseDigest: row.response_digest == null ? null : String(row.response_digest),
+      });
+      await audit(pool!, actor.org_id, "shared_observation", shared.id ?? String(body.orderId), shared.shared ? "shared_observation_contributed" : "shared_observation_duplicate", actor.id, { orderId: body.orderId, attemptId: body.attemptId, result: shared });
+      if (!shared.shared) return send({ error: "DUPLICATE_EVIDENCE: this settlement/evidence is already in shared intelligence", duplicate: true, existingId: shared.id ?? null }, 409);
+      return send({ shared: true, id: shared.id, evidenceDigest: shared.evidenceDigest, scope: "network", trustModel: "Authenticated contributor; server-verified settlement + server-validated delivery; not Sybil-resistant." }, 201);
+    }
+
+    if (resource === "intelligence" && !id && req.method === "GET") {
+      const capability = url.searchParams.get("capability");
+      const validatorId = url.searchParams.get("validatorId");
+      const criteriaHashParam = url.searchParams.get("criteriaHash");
+      const maxAgeSeconds = Math.min(2_592_000, Math.max(60, Math.trunc(Number(url.searchParams.get("maxAgeSeconds") ?? 86_400))));
+      const cutoffIso = new Date(Date.now() - maxAgeSeconds * 1000).toISOString();
+      const where: string[] = ["observed_at >= $1"];
+      const params: unknown[] = [cutoffIso];
+      if (capability) { params.push(capability); where.push(`capability_id=$${params.length}`); }
+      if (validatorId) { params.push(validatorId); where.push(`validator_id=$${params.length}`); }
+      if (criteriaHashParam) { params.push(criteriaHashParam); where.push(`criteria_hash=$${params.length}`); }
+      const rows = (await pool!.query(`SELECT * FROM orbit.procurement_shared_observations WHERE ${where.join(" AND ")} ORDER BY observed_at DESC LIMIT 500`, params)).rows as Json[];
+      const staleWhere = where.map((w) => w.replace("observed_at >= $1", "observed_at < $1"));
+      const staleRes = await pool!.query(`SELECT COUNT(*)::int AS n FROM orbit.procurement_shared_observations WHERE ${staleWhere.join(" AND ")}`, params);
+      const agg = new Map<string, { supplierId: string; capabilityId: string; validatorId: string; criteriaHash: string; network: string; protocol: string; nAcceptable: number; nInvalid: number; nUnknown: number; contributors: Set<string>; observations: number; newestObservedAt: string; oldestObservedAt: string }>();
+      for (const r of rows) {
+        const key = `${String(r.supplier_id)}|${String(r.capability_id)}|${String(r.validator_id)}|${String(r.criteria_hash)}|${String(r.network)}|${String(r.protocol)}`;
+        const a = agg.get(key) ?? { supplierId: String(r.supplier_id), capabilityId: String(r.capability_id), validatorId: String(r.validator_id), criteriaHash: String(r.criteria_hash), network: String(r.network), protocol: String(r.protocol), nAcceptable: 0, nInvalid: 0, nUnknown: 0, contributors: new Set<string>(), observations: 0, newestObservedAt: String(r.observed_at), oldestObservedAt: String(r.observed_at) };
+        if (r.acceptance === "acceptable") a.nAcceptable++; else if (r.acceptance === "invalid") a.nInvalid++; else a.nUnknown++;
+        a.contributors.add(String(r.contributor_pseudonym)); a.observations++;
+        const obs = observedIso(r.observed_at);
+        if (obs > a.newestObservedAt) a.newestObservedAt = obs;
+        if (obs < a.oldestObservedAt) a.oldestObservedAt = obs;
+        agg.set(key, a);
+      }
+      return send({
+        scope: "network opt-in shared observations (metadata/digests/verdicts only; no response bodies, secrets or customer data)",
+        filters: { capability, validatorId, criteriaHash: criteriaHashParam, maxAgeSeconds },
+        trustModel: { contributors: "authenticated operator-provisioned organizations/actors, pseudonymous in output", verification: "server-verified Stellar settlement + server-validated delivery against frozen acceptance criteria; authoritative, non-simulated", sybilResistance: "NOT Sybil-resistant; pseudonyms do not prove independent economic actors", digestMeaning: "SHA-256 evidence digest establishes integrity and deduplication within this service, not truth of underlying observation or supplier origin" },
+        summary: [...agg.values()].map((a) => ({ ...a, contributors: a.contributors.size })),
+        observations: rows.map((r) => ({
+          id: r.id, contributorPseudonym: r.contributor_pseudonym, supplierId: r.supplier_id, capabilityId: r.capability_id,
+          validatorId: r.validator_id, validatorVersion: r.validator_version, criteriaHash: r.criteria_hash,
+          network: r.network, protocol: r.protocol, priceMicros: String(r.price_micro), settlementTxHash: r.settlement_tx_hash,
+          acceptance: r.acceptance, provenance: r.provenance, authoritative: r.authoritative, simulated: r.simulated,
+          observedAt: observedIso(r.observed_at), ageSeconds: Math.max(0, Math.round((Date.now() - Date.parse(observedIso(r.observed_at))) / 1000)),
+          requestDigest: r.request_digest, responseDigest: r.response_digest, evidenceDigest: r.evidence_digest, shareScope: r.share_scope,
+        })),
+        staleExcludedCount: Number(staleRes.rows[0]?.n ?? 0),
+        stalePolicy: { maxAgeSeconds, cutoffIso },
+      });
     }
 
     // ---------------- suppliers / savings / overview ----------------

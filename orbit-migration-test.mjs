@@ -19,6 +19,8 @@ test("003 is additive, idempotent, leaves legacy evidence untouched and seeds no
     await db.exec(read("migrations/003.sql")); // idempotent replay
     await db.exec(read("migrations/004.sql"));
     await db.exec(read("migrations/004.sql")); // idempotent replay
+    await db.exec(read("migrations/005.sql"));
+    await db.exec(read("migrations/005.sql")); // idempotent replay
     for (const [table, count] of [["traces", 15], ["allocations", 10], ["history", 15], ["external", 1]])
       assert.equal((await db.query("select * from orbit." + table)).rows.length, count, table);
     const tables = (await db.query(
@@ -27,7 +29,7 @@ test("003 is additive, idempotent, leaves legacy evidence untouched and seeds no
     assert.deepEqual(tables, [
       "procurement_actors", "procurement_approvals", "procurement_attempts", "procurement_audit",
       "procurement_budgets", "procurement_offers", "procurement_orders", "procurement_outcomes",
-      "procurement_performance", "procurement_requisitions", "procurement_savings", "procurement_supplier_budgets",
+      "procurement_performance", "procurement_requisitions", "procurement_savings", "procurement_shared_observations", "procurement_supplier_budgets",
     ]);
     const cols = (await db.query("select column_name from information_schema.columns where table_schema='orbit' and table_name='procurement_outcomes'")).rows.map((r) => r.column_name);
     for (const c of ["validation_provenance", "authoritative", "validator_id", "validator_version", "criteria_version", "request_digest", "response_digest", "response_status", "response_content_type", "response_size", "latency_ms", "validation", "merchant_attested", "merchant_evidence"])

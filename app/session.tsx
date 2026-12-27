@@ -27,7 +27,7 @@ export function Session({ children }: { children: React.ReactNode }) {
 		mark(false);
 		set((s) => ({ token, version: s.version + 1 }));
 	}
-	if (path === "/" || path === "/orbit" || path.startsWith("/orbit/")) {
+	if (path === "/" || path === "/orbit" || path.startsWith("/orbit/") || path === "/demo" || path.startsWith("/demo/")) {
 		return (
 			<Access.Provider value={session}>
 				<div key={session.version + path}>{children}</div>

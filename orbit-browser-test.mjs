@@ -56,8 +56,8 @@ try {
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(BASE + "/");
-    await p.getByRole("heading", { level: 1, name: /Procurement intelligence for autonomous agents/ }).waitFor();
-    assert.match(await p.locator("body").innerText(), /total cost of getting the job done, not the headline price of a call/);
+    await p.getByRole("heading", { level: 1, name: /Why should a thousand AI agents pay to learn the same thing/ }).waitFor();
+    assert.match(await p.locator("body").innerText(), /Orbit turns verified purchases into collective procurement intelligence/);
     assert.match(await p.locator("#economics").innerText(), /Not a live supplier quote/);
     assert.match(await p.locator("#economics").innerText(), /INSUFFICIENT_EVIDENCE/);
     await p.getByRole("button", { name: "Delivery" }).click();
