@@ -268,6 +268,7 @@ export default function DemoClient() {
   const [error, setError] = useState("");
 
   const [evidence, setEvidence] = useState<EvidencePayload | null>(null);
+  const [evidenceLoading, setEvidenceLoading] = useState(true);
   const [selectedCaseIdx, setSelectedCaseIdx] = useState(2); // Active Northstar x402 case by default
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyResult, setVerifyResult] = useState<SorobanVerifyResp | null>(null);
@@ -343,7 +344,8 @@ export default function DemoClient() {
     void fetch("/api/demo/evidence")
       .then((r) => r.json())
       .then((j) => setEvidence(j as EvidencePayload))
-      .catch(() => setEvidence({ available: false, note: "Controlled evidence endpoint unavailable." }));
+      .catch(() => setEvidence({ available: false, note: "Controlled evidence endpoint unavailable." }))
+      .finally(() => setEvidenceLoading(false));
     void loadExperiment({ scenarioId: "unreliable_supplier", agents: 10, autoPlay: true });
     return () => clearTimer();
   }, []);
@@ -500,7 +502,10 @@ export default function DemoClient() {
                     <h2>Independent agents</h2>
                     <span className="o-tag">Baseline C</span>
                   </div>
-                  <p className="exp-arm-sub">Each agent pays to calibrate every supplier on its own.</p>
+                  <p className="exp-arm-sub">
+                    Each agent pays to calibrate every supplier on its own.
+                    {bundle.totalAgents > bundle.visibleAgents ? ` Showing ${bundle.visibleAgents} representative agents of ${bundle.totalAgents} participants.` : ""}
+                  </p>
                   <NetworkSvg arm="independent" bundle={bundle} currentEvent={currentEvent} />
                   <div className="exp-metrics">
                     <div className="exp-metric"><span>Total spend</span><strong>{money(currentEvent.independent.totalSpendMicros)}</strong></div>
@@ -517,7 +522,10 @@ export default function DemoClient() {
                     <h2>Agents using Orbit</h2>
                     <span className="o-tag good">Baseline F</span>
                   </div>
-                  <p className="exp-arm-sub">Agents reuse verified, fresh, non-revoked purchasing observations.</p>
+                  <p className="exp-arm-sub">
+                    Agents reuse verified, fresh, non-revoked purchasing observations.
+                    {bundle.totalAgents > bundle.visibleAgents ? ` Showing ${bundle.visibleAgents} representative agents of ${bundle.totalAgents} participants.` : ""}
+                  </p>
                   <NetworkSvg arm="orbit" bundle={bundle} currentEvent={currentEvent} />
                   <div className="exp-metrics">
                     <div className="exp-metric"><span>Total spend</span><strong>{money(currentEvent.orbit.totalSpendMicros)}</strong></div>
@@ -707,7 +715,11 @@ export default function DemoClient() {
               <li className="o-lifecycle-step"><strong>6. Reuse</strong><span>Portable across organizations</span></li>
             </ol>
 
-            {evidence?.available && cases.length > 0 && selectedCase ? (
+            {evidenceLoading ? (
+              <div className="o-empty" role="status">
+                <strong>Loading verified Stellar Testnet evidence…</strong> Fetching recorded x402/MPP settlements and Soroban contract metadata.
+              </div>
+            ) : evidence?.available && cases.length > 0 && selectedCase ? (
               <>
                 <div className="exp-case-list">
                   {cases.map((c, idx) => (

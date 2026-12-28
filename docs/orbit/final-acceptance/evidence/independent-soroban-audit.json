@@ -1,0 +1,88 @@
+{
+  "auditedAt": "2026-12-27T20:13:27.478Z",
+  "rpcEndpoint": "https://soroban-testnet.stellar.org",
+  "latestTestnetLedger": 6475724,
+  "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+  "deployTx": {
+    "hash": "aa5ea4075d0233782f40374d2c3af26d7336dc576996c5f397f8d5891be67e5f",
+    "rpcStatus": "SUCCESS",
+    "ledger": 6468036,
+    "note": "Confirmed live on Stellar Testnet RPC."
+  },
+  "expectedAttester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+  "attesterMatchesActive": true,
+  "commitments": {
+    "active": {
+      "exists": true,
+      "active": true,
+      "state": "Active",
+      "schemaVersion": 1,
+      "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+      "ledgerSequence": 6468046,
+      "ledgerTimestamp": 1798363890,
+      "revision": 1,
+      "supersededBy": null,
+      "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+      "rpcEndpoint": "https://soroban-testnet.stellar.org"
+    },
+    "revoked": {
+      "exists": true,
+      "active": false,
+      "state": "Revoked",
+      "schemaVersion": 1,
+      "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+      "ledgerSequence": 6468040,
+      "ledgerTimestamp": 1798363860,
+      "revision": 1,
+      "supersededBy": null,
+      "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+      "rpcEndpoint": "https://soroban-testnet.stellar.org"
+    },
+    "supersededOld": {
+      "exists": true,
+      "active": false,
+      "state": "Superseded",
+      "schemaVersion": 1,
+      "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+      "ledgerSequence": 6468054,
+      "ledgerTimestamp": 1798363930,
+      "revision": 1,
+      "supersededBy": "03cc90aa94748e559b934815ebf1c58461f966dceebe02afcc99f6de958de40f",
+      "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+      "rpcEndpoint": "https://soroban-testnet.stellar.org"
+    },
+    "supersededNew": {
+      "exists": true,
+      "active": true,
+      "state": "Active",
+      "schemaVersion": 1,
+      "attester": "GB5GMT7M3IYRCDR5SNJTQT5CQZGLGNVXNYJHXJ6WOV3TUH7K7CABZAK7",
+      "ledgerSequence": 6468056,
+      "ledgerTimestamp": 1798363940,
+      "revision": 2,
+      "supersededBy": null,
+      "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+      "rpcEndpoint": "https://soroban-testnet.stellar.org"
+    },
+    "altered": {
+      "exists": false,
+      "active": false,
+      "state": "NotFound",
+      "schemaVersion": 0,
+      "attester": null,
+      "ledgerSequence": 0,
+      "ledgerTimestamp": 0,
+      "revision": 0,
+      "supersededBy": null,
+      "contractId": "CDOOJJBOMZOAEMVPYAQO6VYKKFJFRHO53P4HGEYNFN7KUOC3XGQIJSOH",
+      "rpcEndpoint": "https://soroban-testnet.stellar.org"
+    }
+  },
+  "assertions": {
+    "activeVerified": true,
+    "alteredRejected": true,
+    "revokedConfirmed": true,
+    "supersededConfirmed": true
+  },
+  "storageLifetimeNote": "Persistent entries extend TTL by 518,400 ledgers (~30 days) on registration/revocation/supersession. Expired entries archive under Soroban state archival and can be restored via RestoreFootprint."
+}

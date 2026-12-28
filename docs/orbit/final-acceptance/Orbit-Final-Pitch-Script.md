@@ -1,0 +1,11 @@
+# Orbit — Final 60–90 Second Pitch Script
+
+**Total Duration:** ~80–85 seconds (recorded directly from the functioning Orbit application)
+
+- **0–5s (Repeated learning problem):** Open on Orbit's homepage — *"One agent learns. Every agent benefits."* Autonomous agents buying machine APIs on Stellar repeatedly pay to rediscover which cheap endpoints return broken output.
+- **5–20s (Independent agents vs Orbit):** Click **Launch experiment** into `/demo`. Show the side-by-side Interactive Procurement Network (explicitly noting *5 representative agents of 10 participants*): on the left, Independent Agents each pay to calibrate Atlas Weather and absorb repeated failures.
+- **20–35s (Shared evidence influencing decisions):** On the right, Agent 1's verified purchase enters Orbit's shared memory; downstream agents verify and reuse that observation, routing straight to reliable Northstar Weather without repeating calibration.
+- **35–50s (Economic comparison & operational trade-offs):** Show the completed deterministic benchmark (**87.6% lower cost per acceptable outcome** vs independent calibration at 100 agents, break-even at 2 agents), trigger **Reputation manipulation** to show Sybil bursts capped, and open **Advanced comparison (A–F)** to honestly show Hardened Central Cache (E) vs Orbit (F).
+- **50–65s (Genuine Stellar settlement & Soroban verification):** Scroll to `#evidence`, inspect one of the 5 real server-observed, Ed25519 merchant-signed Testnet purchases (MPP `20,000 stroops = 0.002 XLM` / x402 `30,000 stroops = 0.003 XLM`), click **Verify selected commitment on Soroban** (live `VERIFIED ACTIVE` from `CDOOJJ...SOH`), and click **Test altered commitment** (`NOT ACTIVE / REJECTED`).
+- **65–80s (Actual operational procurement workflow):** Open **Try procurement workspace** (`/orbit`), launch the isolated 15-minute demonstration session, create a requisition, compare cold-start vs shared decision, show requester self-approval blocked (`403`) -> separate approver authorization -> deterministic server-side delivery validation -> live Soroban check -> peer Agent B reuse.
+- **80–90s (Final value proposition):** Orbit — collective procurement intelligence for autonomous agents on Stellar. One agent learns. Every agent benefits.

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { DemoWorkspaceSession } from "./demo-workspace-client";
 import "./orbit.css";
 
 type Actor = { id: string; orgId: string; actor: string; role: string };
@@ -39,6 +40,7 @@ const statusTone = (s: string) =>
       : "warn";
 
 export default function OrbitWorkspace() {
+  const [demoMode, setDemoMode] = useState(false);
   const [token, setToken] = useState("");
   const [connectedToken, setConnectedToken] = useState("");
   const [actor, setActor] = useState<Actor | null>(null);
@@ -222,12 +224,21 @@ export default function OrbitWorkspace() {
     finally { setBusy(false); }
   }
 
+  if (demoMode && !connectedToken) {
+    return <DemoWorkspaceSession onExit={() => setDemoMode(false)} />;
+  }
+
   if (!connectedToken) {
     return (
       <div className="orbit-site orbit-app">
         <header className="o-app-header"><div className="o-wrap o-header-inner"><Link href="/" className="o-brand"><Mark /> Orbit</Link><Link href="/" className="o-fine">Back to homepage</Link></div></header>
-        <main><div className="o-wrap" style={{ maxWidth: 640 }}>
-          <div className="o-page-head"><div><h1>Open the procurement workspace</h1><p>Enter an Orbit procurement access token provisioned for your organization. Tokens are held in memory only for this browser tab and are sent as bearer credentials to the procurement API.</p></div></div>
+        <main><div className="o-wrap" style={{ maxWidth: 680 }}>
+          <div className="o-page-head"><div><h1>Open the procurement workspace</h1><p>Try the complete operational workflow in a safe 15-minute public demonstration session, or connect with an organization bearer token.</p></div></div>
+          <div className="o-panel" style={{ borderColor: "var(--o-accent)" }}>
+            <h2>Try procurement workspace (No credentials required)</h2>
+            <p className="small muted">Launch a short-lived, isolated demonstration session backed by Orbit&apos;s real decision engine, frozen server-side validator, approval separation of duties, and live Soroban Testnet RPC verification against recorded Stellar Testnet purchases ($0 spend; never touches production data).</p>
+            <button type="button" className="o-btn" onClick={() => setDemoMode(true)}>Try procurement workspace</button>
+          </div>
           <form className="o-panel o-connect-form" onSubmit={connect}>
             <label>Procurement access token<input className="o-input" type="password" autoComplete="off" value={token} onChange={(e) => setToken(e.target.value)} required placeholder="Provisioned bearer token" /></label>
             <button className="o-btn" type="submit" disabled={busy}>{busy ? "Connecting…" : "Connect"}</button>

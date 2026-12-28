@@ -70,8 +70,8 @@ function HeroCollectiveDiagram() {
 
       <div className="o-visual-metrics">
         <div className="o-visual-metric">
-          <span>Cost vs independent</span>
-          <strong>87.6% lower</strong>
+          <span>Deterministic 100-agent weather benchmark</span>
+          <strong>87.6% lower cost per acceptable outcome</strong>
         </div>
         <div className="o-visual-metric">
           <span>Break-even point</span>
@@ -104,12 +104,15 @@ export default function OrbitLanding() {
                 <Link href="/demo" className="o-btn">
                   Launch experiment
                 </Link>
+                <Link href="/orbit" className="o-btn secondary">
+                  Try procurement workspace
+                </Link>
                 <Link href="/demo#evidence" className="o-btn secondary">
-                  Explore Stellar evidence
+                  Verify Stellar evidence
                 </Link>
               </div>
-              <p className="o-fine" style={{ marginTop: 16 }}>
-                No wallet, account, or testnet funding required. Powered by deterministic engine replays and live Stellar Testnet verification.
+              <p className="o-fine" style={{ marginTop: 14 }}>
+                Launch experiment runs the public benchmark network; Try procurement workspace exercises the operational approval and validation lifecycle; Verify Stellar evidence queries Soroban Testnet live.
               </p>
             </div>
             <HeroCollectiveDiagram />
@@ -212,8 +215,15 @@ node --test orbit-hardening-test.mjs`}</pre>
               </div>
             </div>
             <div className="o-actions" style={{ marginTop: 18 }}>
-              <Link href="/demo" className="o-btn">Launch experiment</Link>
-              <Link href="/orbit" className="o-btn secondary">Open operator workspace</Link>
+              <a href="https://github.com/nooboway/OrbitLens" target="_blank" rel="noreferrer" className="o-btn">
+                View source on GitHub
+              </a>
+              <a href="https://github.com/nooboway/OrbitLens/releases/tag/orbit-v1.0.0-rc1" target="_blank" rel="noreferrer" className="o-btn secondary">
+                Release tag (orbit-v1.0.0-rc1)
+              </a>
+              <Link href="/orbit" className="o-btn secondary">
+                Try procurement workspace
+              </Link>
             </div>
           </div>
         </section>
